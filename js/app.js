@@ -3,6 +3,9 @@
   const C = window.CFG, A = window.API, AN = window.ANALYSIS, M = window.MODELS,
         S = window.SIM, V3 = window.VIEW3D, U = window.UI;
   const $ = U.$;
+  const $o = s => document.querySelector(s);          // olmayabilir
+  const setHTML = (s, html) => { const e = $o(s); if (e) { e.innerHTML = html; e.hidden = false; } };
+  const hide = s => { const e = $o(s); if (e) e.hidden = true; };
 
   let map, STORES = [], SRC = {}, weather = null;
   let gridDrawn = false, huffDrawn = false;
@@ -87,6 +90,93 @@
     tipTimer = setTimeout(() => t.classList.add('hide'), 5200);
   }
 
+  /* ═══════════ HARİTA GÖRÜNÜMLERİ ═══════════
+     Aynı anda tek tematik katman. Katmanları üst üste yığmak yerine
+     görünüm seçilir; başlık ve lejant neye bakıldığını söyler.     */
+
+  let VIEW = 'network';
+  const THEMATIC = ['grid', 'huff', 'gaps'];
+
+  const VIEWS = {
+    network: {
+      t: 'Mağaza ağı',
+      sub: () => `${STORES.filter(s => s.chain === 'migros').length} Migros · ` +
+                 `${STORES.length - STORES.filter(s => s.chain === 'migros').length} rakip nokta`,
+      layers: [], legend: () => null
+    },
+    suit: {
+      t: 'Uygunluk yüzeyi',
+      sub: () => gridDrawn ? '1 km² hücre · ağırlıklı çakıştırma' : 'henüz hesaplanmadı',
+      layers: ['grid', 'cands'],
+      run: () => { if (!gridDrawn) runSuitability(); },
+      legend: () => ramp('Uygunluk skoru', AN.ramp, ['düşük', 'yüksek'],
+        'Sarı üçgenler aday sahalar. Hücre rengi dört kriterin ağırlıklı skoru.')
+    },
+    share: {
+      t: 'Pazar payı',
+      sub: () => huffDrawn ? 'Huff · sepet ağırlıklı Migros payı' : 'henüz hesaplanmadı',
+      layers: ['huff'],
+      run: () => { if (!huffDrawn) runCompetition(); },
+      legend: () => ramp('Migros pazar payı', AN.rampDiv, ['rakip güçlü', 'Migros güçlü'],
+        'Gri orta nokta başa baş. Huff olasılık modeliyle çözülür.')
+    },
+    gaps: {
+      t: 'Hizmet açığı',
+      sub: () => L_.gaps.getLayers().length
+        ? `${L_.gaps.getLayers().length} hücrede açık` : 'henüz hesaplanmadı',
+      layers: ['gaps'],
+      run: () => { if (!L_.gaps.getLayers().length) runGaps(); },
+      legend: () => swatches('Hizmet açığı',
+        [['#D1495B', 'nüfuslu ama en yakın Migros eşikten uzak']],
+        'Koyuluk nüfus potansiyeliyle artar.')
+    },
+    ops: {
+      t: 'Teslimat',
+      sub: () => `${S.active()} aktif kurye · ${S.stats.done} teslim`,
+      layers: [],
+      legend: () => swatches('Teslimat',
+        [['#5B93F0', 'optimize rota — OSRM gerçek yol'],
+         ['#C7941F', 'naif rota — kuş uçuşu atama'],
+         ['#E2596B', 'bekleyen sipariş'], ['#45B47B', 'teslim edildi']])
+    }
+  };
+
+  function ramp(title, fn, ends, note) {
+    const stops = Array.from({ length: 24 }, (_, i) => fn(i / 23)).join(',');
+    return `<div class="lg-t">${title}</div>
+      <div class="lg-ramp" style="background:linear-gradient(90deg,${stops})"></div>
+      <div class="lg-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>
+      ${note ? `<p class="lg-n">${note}</p>` : ''}`;
+  }
+  function swatches(title, rows, note) {
+    return `<div class="lg-t">${title}</div>` +
+      rows.map(([c, l]) => `<div class="lg-r"><i style="background:${c}"></i>${l}</div>`).join('') +
+      (note ? `<p class="lg-n">${note}</p>` : '');
+  }
+
+  function setView(v) {
+    VIEW = v;
+    const cfg = VIEWS[v];
+    document.querySelectorAll('.mv-b').forEach(b =>
+      b.classList.toggle('active', b.dataset.view === v));
+    cfg.run && cfg.run();
+
+    // tematik katmanlardan yalnızca bu görünüme ait olanlar haritada kalır
+    for (const k of THEMATIC) {
+      if (cfg.layers.includes(k)) { if (!map.hasLayer(L_[k])) map.addLayer(L_[k]); }
+      else map.removeLayer(L_[k]);
+    }
+    if (cfg.layers.includes('cands')) { if (!map.hasLayer(L_.cands)) map.addLayer(L_.cands); }
+    else if (v !== 'suit') map.removeLayer(L_.cands);
+
+    $('#maptitle-t').textContent = cfg.t;
+    $('#maptitle-sub').textContent = cfg.sub();
+    const lg = cfg.legend();
+    $('#legend').hidden = !lg;
+    if (lg) $('#legend').innerHTML = lg;
+  }
+  const refreshView = () => { if (VIEWS[VIEW]) $('#maptitle-sub').textContent = VIEWS[VIEW].sub(); };
+
   /* ═══════════ MAĞAZA KATMANLARI ═══════════ */
   function drawStores() {
     L_.migros.clearLayers(); L_.comp.clearLayers();
@@ -115,6 +205,7 @@
       gradient: { .25: '#2A3340', .5: '#4A5C70', .75: '#8A6A3A', 1: '#F36B21' }
     }));
     U.chains(STORES);
+    refreshView();
     if (V3.ready()) V3.setStores(STORES);
   }
 
@@ -461,18 +552,17 @@
     }
     if (V3.ready()) V3.setSurface(surf, HUFF_RAMP, 1200);
 
-    $('#huff-out').hidden = false;
-    $('#huff-kpi').innerHTML =
+    setHTML('#huff-kpi',
       `β = <b>${beta.toFixed(1)}</b> · <u>${r.cells}</u> hücre · ` +
       `seçim kümesi <u>${STORES.length + VIRTUAL.length}</u> mağaza<br>` +
-      `nüfus ağırlıklı <b>Migros pazar payı: %${(r.share * 100).toFixed(1)}</b>`;
+      `nüfus ağırlıklı <b>Migros pazar payı: %${(r.share * 100).toFixed(1)}</b>`);
     const capSum = r.ranked.reduce((a, b) => a + b.capture, 0) || 1;
-    $('#huff-list').innerHTML = r.ranked.slice(0, 10).map((x, i) =>
+    setHTML('#huff-list', r.ranked.slice(0, 10).map((x, i) =>
       `<li data-lat="${x.store.lat}" data-lon="${x.store.lon}">
          <span class="rk">${i + 1}</span>
          <span class="nm">${storeLabel(x.store)}</span>
-         <span class="sc">%${(x.capture / capSum * 100).toFixed(1)}</span></li>`).join('');
-    $('#huff-list').querySelectorAll('li').forEach(li => li.onclick = () =>
+         <span class="sc">%${(x.capture / capSum * 100).toFixed(1)}</span></li>`).join(''));
+    $o('#huff-list')?.querySelectorAll('li').forEach(li => li.onclick = () =>
       map.flyTo([+li.dataset.lat, +li.dataset.lon], 14, { duration: .9 }));
 
     huffDrawn = true;
@@ -618,37 +708,18 @@
       showTip(`${x.r.district} · başarı %${x.s.score.toFixed(0)} · yıllık ${TL(x.r.ebitda)}`, true);
     });
     $('#rec-detail').onclick = () => {
-      const sec = [...document.querySelectorAll('#p-analysis .mod')]
-        .find(s => s.querySelector('.mod-h')?.textContent.includes('YATIRIM'));
-      if (sec) { unfold(sec); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      if (!$('#fin-out') || $('#fin-out').hidden) runFinance();
+      const dr = $o('#dr-fin');
+      if (dr) { dr.open = true; dr.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if ($o('#fin-out')?.hidden !== false) runFinance();
     };
     $('#rec-export').onclick = exportGeoJSON;
 
+    setView('suit');
+    map.flyTo([top.r.site.lat, top.r.site.lon], 12.5, { duration: 1.1 });
     U.log(`öneriler hazır · en iyi saha <b>${top.r.district}</b> · başarı ` +
           `<b>%${top.s.score.toFixed(0)}</b> (${top.s.band[0]}) · yıllık net kâr ` +
           `<b>${TL(top.r.ebitda)}</b> · geri ödeme ` +
           `${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}`, 'ok');
-  }
-
-  /* Katlanabilir modüller — ilerlemeli açığa çıkarma */
-  function unfold(sec) { sec.classList.remove('folded'); sec.querySelector('.mod-h')?.setAttribute('aria-expanded', 'true'); }
-  function setupFolds() {
-    document.querySelectorAll('[data-fold]').forEach(sec => {
-      sec.classList.add('folded');
-      const h = sec.querySelector('.mod-h');
-      h.setAttribute('role', 'button');
-      h.setAttribute('tabindex', '0');
-      h.setAttribute('aria-expanded', 'false');
-      const toggle = () => {
-        const open = sec.classList.toggle('folded');
-        h.setAttribute('aria-expanded', String(!open));
-      };
-      h.addEventListener('click', toggle);
-      h.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
-    });
   }
 
   /* ═══════════ 09 · RAKİP KONUMLANDIRMA ═══════════ */
@@ -693,6 +764,7 @@
     if (V3.ready()) V3.setSurface(surf, AN.rampDiv, 1200);
     huffDrawn = true;
 
+    hide('#comp-empty');
     $('#comp-out').hidden = false;
     $('#comp-out').innerHTML = `
       <div class="cmp-hero">
@@ -1250,11 +1322,13 @@
       el.addEventListener('change', () => { sync(); if (el.checked && after) after(); });
       if (!el.checked) map.removeLayer(L_[layer]);
     };
-    bind('#ly-migros', 'migros'); bind('#ly-comp', 'comp'); bind('#ly-heat', 'heat');
-    bind('#ly-dc', 'dc');
+    bind('#ly-migros', 'migros'); bind('#ly-comp', 'comp');
+    bind('#ly-heat', 'heat'); bind('#ly-dc', 'dc');
     bind('#ly-vor', 'vor', () => !L_.vor.getLayers().length && drawVoronoi());
     bind('#ly-alloc', 'alloc', () => !L_.alloc.getLayers().length && drawAlloc());
 
+    document.querySelectorAll('.mv-b').forEach(b =>
+      b.onclick = () => setView(b.dataset.view));
     $('#btn-rescan').onclick = () => loadData(true);
 
     // uygunluk
@@ -1265,7 +1339,7 @@
         if (gridDrawn) { clearTimeout(el._t); el._t = setTimeout(() => runSuitability(true), 130); }
       });
     });
-    $('#btn-suit').onclick = () => { runSuitability(); showTip('uygunluk yüzeyi çizildi — sarı üçgenler aday sahalar', true); };
+    $('#btn-suit').onclick = () => { runSuitability(); setView('suit'); };
     $('#btn-suit-off').onclick = () => {
       L_.grid.clearLayers(); L_.cands.clearLayers();
       $('#suit-out').hidden = true; gridDrawn = false;
@@ -1276,9 +1350,10 @@
     // kapsama boşlukları
     $('#gapkm').addEventListener('input', e => {
       const v = (+e.target.value / 10).toFixed(1);
-      $('#gapv').textContent = v + ' km'; $('#gap-km-l').textContent = v;
+      $('#gapv').textContent = v + ' km';
+      const l = $o('#gap-km-l'); if (l) l.textContent = v;
     });
-    $('#btn-gap').onclick = () => { runGaps(); showTip('kırmızı hücreler: nüfuslu ama Migros\'a uzak', true); };
+    $('#btn-gap').onclick = () => { runGaps(); setView('gaps'); };
     $('#btn-gap-off').onclick = () => { L_.gaps.clearLayers(); $('#gap-out').hidden = true; };
 
     $('#btn-val').onclick = () => runValidation();
@@ -1310,18 +1385,13 @@
       $('#wide-v').textContent = '%' + e.target.value;
       if (!$('#comp-out').hidden) { clearTimeout(e.target._t); e.target._t = setTimeout(runCompetition, 240); }
     });
-    $('#btn-comp').onclick = runCompetition;
+    $('#btn-comp').onclick = () => { runCompetition(); setView('share'); };
 
     // Huff
     $('#beta').addEventListener('input', e => {
       $('#beta-v').textContent = (+e.target.value / 10).toFixed(1);
-      if (huffDrawn) { clearTimeout(e.target._t); e.target._t = setTimeout(runHuff, 220); }
+      if (huffDrawn) { clearTimeout(e.target._t); e.target._t = setTimeout(runCompetition, 240); }
     });
-    $('#btn-huff').onclick = () => { runHuff(); showTip('Huff pazar payı yüzeyi — pembe = Migros güçlü', true); };
-    $('#btn-huff-off').onclick = () => {
-      L_.huff.clearLayers(); $('#huff-out').hidden = true; huffDrawn = false;
-      if (V3.ready()) V3.clearSurface();
-    };
 
     // duyarlılık
     $('#runs').addEventListener('input', e => $('#runs-v').textContent = e.target.value);
@@ -1333,8 +1403,8 @@
       clickMode = on ? 'scenario' : 'order';
       $('#btn-scn').textContent = on ? 'Mağaza açma modu — AÇIK' : 'Mağaza açma modu — kapalı';
       $('#btn-scn').classList.toggle('live', on);
-      $('#scn-hint').hidden = !on;
-      if (on) { $('#btn-iso').classList.remove('live'); $('#btn-iso').textContent = 'İzokron modu — kapalı'; $('#iso-hint').hidden = true; }
+      const sh = $o('#scn-hint'); if (sh) sh.hidden = !on;
+      if (on) { $('#btn-iso').classList.remove('live'); $('#btn-iso').textContent = 'İzokron modu — kapalı'; const x = $o('#iso-hint'); if (x) x.hidden = true; }
       showTip(on ? 'haritaya tıkla → oraya sanal Migros aç' : 'haritaya tıkla → sipariş oluştur', on);
     };
     $('#btn-scn-clear').onclick = clearScenario;
@@ -1349,8 +1419,8 @@
       clickMode = on ? 'iso' : 'order';
       $('#btn-iso').textContent = on ? 'İzokron modu — AÇIK' : 'İzokron modu — kapalı';
       $('#btn-iso').classList.toggle('live', on);
-      $('#iso-hint').hidden = !on;
-      if (on) { $('#btn-scn').classList.remove('live'); $('#btn-scn').textContent = 'Mağaza açma modu — kapalı'; $('#scn-hint').hidden = true; }
+      const ih = $o('#iso-hint'); if (ih) ih.hidden = !on;
+      if (on) { $('#btn-scn').classList.remove('live'); $('#btn-scn').textContent = 'Mağaza açma modu — kapalı'; const x = $o('#scn-hint'); if (x) x.hidden = true; }
       showTip(on ? 'bir Migros mağazasına tıkla → 5/10/15 dk erişim alanı' : 'haritaya tıkla → sipariş oluştur', on);
     };
     $('#btn-iso-clear').onclick = () => {
@@ -1376,6 +1446,7 @@
     });
     $('#btn-sim').onclick = () => {
       const on = S.isRunning() ? S.stopFlow() : S.startFlow();
+      if (on) setView('ops');
       $('#btn-sim').textContent = on ? 'Akışı durdur' : 'Akışı başlat';
       $('#btn-sim').classList.toggle('live', !!on);
     };
@@ -1429,11 +1500,11 @@
 
   /* ═══════════ BAŞLAT ═══════════ */
   function start() {
-    initMap(); drawDCs(); wire(); setupFolds(); tmApply();
+    initMap(); drawDCs(); wire(); tmApply(); setView('network');
 
     S.init({
       map, layer: L_, log: U.log, opts,
-      onUpdate: throttle(() => { U.telemetry(); if (V3.isVisible()) V3.syncSim(S); }, 220),
+      onUpdate: throttle(() => { U.telemetry(); refreshView(); if (V3.isVisible()) V3.syncSim(S); }, 220),
       get stores() { return STORES; }
     });
 

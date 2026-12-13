@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İZMİR GIS COMMAND · Migros Mekânsal Karar Destek Sistemi</title>
-<meta name="description" content="Migros Ticaret A.Ş. İzmir vaka çalışması — canlı CBS tabanlı mağaza yeri planlama, Huff pazar payı modeli ve teslimat rotası optimizasyonu.">
+<meta name="description" content="Migros Ticaret A.Ş. İzmir vaka çalışması — mağaza yeri planlama, Huff pazar payı modeli ve teslimat rotası optimizasyonu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
 
-<!-- ══ AÇILIŞ ══ -->
 <div id="boot">
   <div class="boot-inner">
     <h1 class="boot-title">İZMİR <span>GIS</span> COMMAND</h1>
@@ -26,317 +25,328 @@
   </div>
 </div>
 
-<!-- ══ ÜST BAR ══ -->
 <header id="topbar">
   <div class="tb-brand">
     <span class="tb-dot"></span>
     <strong>İZMİR GIS COMMAND</strong>
     <span class="tb-sep">/</span>
-    <span class="tb-sub">Migros Mekânsal Karar Destek Sistemi</span>
+    <span class="tb-sub">Migros · İzmir vaka çalışması</span>
   </div>
-
   <div class="tb-feeds">
-    <div class="feed" id="feed-osm"   title="OpenStreetMap / Overpass veri kaynağı"><i></i><span>OSM</span></div>
-    <div class="feed" id="feed-osrm"  title="OSRM gerçek yol ağı rota motoru"><i></i><span>OSRM</span></div>
+    <div class="feed" id="feed-osm"   title="OpenStreetMap veri kaynağı"><i></i><span>OSM</span></div>
+    <div class="feed" id="feed-osrm"  title="OSRM yol ağı rota motoru"><i></i><span>OSRM</span></div>
     <div class="feed" id="feed-iso"   title="Valhalla izokron servisi"><i></i><span>ISO</span></div>
     <div class="feed" id="feed-meteo" title="Open-Meteo canlı hava durumu"><i></i><span>METEO</span></div>
   </div>
-
   <div class="tb-right">
-    <button class="tb-3d" id="btn-3d" type="button" title="3D şehir görünümüne geç">3D</button>
-    <div class="tb-wx" id="tb-wx" title="İzmir canlı hava durumu — teslimat hızını etkiler">
-      <span class="wx-t">--°</span><span class="wx-d">bağlanıyor</span>
-    </div>
+    <button class="tb-3d" id="btn-3d" type="button" title="3D şehir görünümü">3D</button>
+    <div class="tb-wx" id="tb-wx"><span class="wx-t">--°</span><span class="wx-d">bağlanıyor</span></div>
     <div class="tb-clock"><span id="tb-time">--:--:--</span><small id="tb-date">—</small></div>
   </div>
 </header>
 
-<!-- ══ SOL PANEL ══ -->
+<!-- ══ SOL PANEL — üç soru ══ -->
 <aside id="left" class="panel">
   <nav class="tabs" role="tablist">
-    <button class="tab active" data-pane="p-layers"   role="tab" type="button">KATMANLAR</button>
-    <button class="tab"        data-pane="p-analysis" role="tab" type="button">ANALİZ</button>
-    <button class="tab"        data-pane="p-sim"      role="tab" type="button">SİMÜLASYON</button>
+    <button class="tab active" data-pane="p-site" role="tab" type="button">
+      <b>Şube aç</b><small>nereye, kâr eder mi</small></button>
+    <button class="tab" data-pane="p-market" role="tab" type="button">
+      <b>Pazar</b><small>pay ve rekabet</small></button>
+    <button class="tab" data-pane="p-ops" role="tab" type="button">
+      <b>Teslimat</b><small>kurye ve filo</small></button>
   </nav>
 
   <div class="panel-scroll">
 
-  <!-- ─── KATMANLAR ─── -->
-  <div class="pane active" id="p-layers">
-    <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">01</span>VERİ KATMANLARI</h2>
-      <div class="mod-b">
-        <label class="lyr"><input type="checkbox" id="ly-migros" checked><i style="--c:#FF6B1A"></i><span>Migros mağazaları</span><b id="n-migros">0</b></label>
-        <label class="lyr"><input type="checkbox" id="ly-comp"><i style="--c:#7A8CA3"></i><span>Rakip marketler</span><b id="n-comp">0</b></label>
-        <label class="lyr"><input type="checkbox" id="ly-heat"><i style="--c:#FF2D78"></i><span>Rekabet ısı haritası</span><b>HEAT</b></label>
-        <label class="lyr"><input type="checkbox" id="ly-vor"><i style="--c:#00E5FF"></i><span>Etki alanı (Voronoi)</span><b>POLY</b></label>
-        <label class="lyr"><input type="checkbox" id="ly-dc"><i style="--c:#00FFA3"></i><span>Dağıtım merkezleri</span><b id="n-dc">0</b></label>
-        <label class="lyr"><input type="checkbox" id="ly-alloc"><i style="--c:#00FFA3"></i><span>Mağaza→DM tahsisi</span><b>LINK</b></label>
-        <div class="lyr-foot">
-          <button class="btn btn-ghost" id="btn-rescan" type="button">Canlı yeniden tara</button>
-          <span class="src" id="src-label">kaynak: —</span>
-        </div>
+  <!-- 1 · ŞUBE AÇ -->
+  <div class="pane active" id="p-site">
+    <div class="task">
+      <div class="task-q">Nereye şube açmalıyız?</div>
+      <div id="rec-empty" class="empty-state">
+        <p>Sistem uygunluk yüzeyini çözer, aday sahaları çıkarır ve her biri için
+           Huff talebini paraya çevirerek <b>yıllık kâr, geri ödeme süresi ve başarı
+           skoru</b> hesaplar.</p>
+        <button class="btn btn-prim btn-lg" id="btn-rec" type="button">
+          Şube önerilerini hesapla</button>
+        <small>~10 saniye · varsayımlar aşağıdan değiştirilebilir</small>
       </div>
-    </section>
+      <div class="gauge-bar sens-bar" id="rec-prog" hidden><i></i></div>
+      <div id="rec-out" hidden></div>
+    </div>
 
-    <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">02</span>İZOKRON<em>gerçek sürüş erişimi</em></h2>
-      <div class="mod-b">
-        <p class="hint">Valhalla yol ağı motorundan <b>gerçek sürüş süresi poligonları</b>. Voronoi'nin kuş uçuşu varsayımının aksine, asıl servis alanını gösterir.</p>
-        <div class="seg seg-3" role="group">
-          <button class="seg-b active" data-iso="auto" type="button">Araç<small>sürüş</small></button>
-          <button class="seg-b" data-iso="bicycle" type="button">Kurye<small>motor/bisiklet</small></button>
-          <button class="seg-b" data-iso="pedestrian" type="button">Yaya<small>yürüme</small></button>
-        </div>
-        <button class="btn btn-prim" id="btn-iso" type="button">İzokron modu — kapalı</button>
-        <p class="hint" id="iso-hint" hidden>Haritada bir <b>Migros mağazasına tıklayın</b> — 5 / 10 / 15 dakikalık erişim alanı çizilir.</p>
-        <div id="iso-out" class="kpi-mini" hidden></div>
-        <button class="btn btn-ghost sm" id="btn-iso-clear" type="button">İzokronları temizle</button>
+    <details class="drawer">
+      <summary>Varsayımlar <span>maliyet, ciro, mağaza boyutu</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">Ciro tahmin edilmez, <b>çapalanır</b>: modeldeki ortalama
+          Migros mağazasının yakaladığı müşteri, Migros'un yayımladığı ortalama mağaza
+          cirosuna eşitlenir. Maliyet kalemleri varsayımdır.</p>
+        <div class="sld"><label>Satış alanı<b id="f-area-v">800 m²</b></label>
+          <input type="range" id="f-area" min="300" max="2500" step="50" value="800"></div>
+        <div class="sld"><label>Migros ortalama mağaza cirosu<b id="f-anchor-v">120 mn ₺</b></label>
+          <input type="range" id="f-anchor" min="30" max="400" step="5" value="120"></div>
+        <div class="sld"><label>m² başına yıllık satış tavanı<b id="f-spm-v">120.000 ₺</b></label>
+          <input type="range" id="f-spm" min="40000" max="300000" step="5000" value="120000"></div>
+        <div class="sld"><label>Brüt marj<b id="f-margin-v">%25</b></label>
+          <input type="range" id="f-margin" min="10" max="45" value="25"></div>
+        <div class="sld"><label>Kira <small>(şehir ort. ₺/m²/ay)</small><b id="f-rent-v">450 ₺</b></label>
+          <input type="range" id="f-rent" min="100" max="1500" step="25" value="450"></div>
+        <div class="sld"><label>Personel sayısı<b id="f-staff-v">28</b></label>
+          <input type="range" id="f-staff" min="6" max="80" value="28"></div>
+        <div class="sld"><label>Personel maliyeti <small>(₺/kişi/ay)</small><b id="f-sc-v">35.000 ₺</b></label>
+          <input type="range" id="f-sc" min="15000" max="90000" step="1000" value="35000"></div>
+        <div class="sld"><label>İşletme gideri <small>(₺/m²/ay)</small><b id="f-opex-v">220 ₺</b></label>
+          <input type="range" id="f-opex" min="50" max="600" step="10" value="220"></div>
+        <div class="sld"><label>İlk yatırım <small>(₺/m²)</small><b id="f-capex-v">18.000 ₺</b></label>
+          <input type="range" id="f-capex" min="5000" max="60000" step="1000" value="18000"></div>
+        <div class="sld"><label>Reel iskonto oranı<b id="f-disc-v">%12</b></label>
+          <input type="range" id="f-disc" min="4" max="35" value="12"></div>
       </div>
-    </section>
+    </details>
 
-    <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">03</span>KAYNAKLAR &amp; YÖNTEM</h2>
-      <div class="mod-b meta">
-        <p><b>Mağaza verisi:</b> OpenStreetMap, Overpass API ile canlı; erişilemezse Nominatim ile derlenmiş yerel yedek (ODbL).</p>
-        <p><b>Rotalama:</b> OSRM — gerçek karayolu ağı. <b>İzokron:</b> Valhalla.</p>
-        <p><b>Hava:</b> Open-Meteo. <b>Jeokodlama:</b> Nominatim. <b>Altlık:</b> Esri / OpenFreeMap.</p>
-        <p><b>Nüfus:</b> TÜİK ADNKS ilçe nüfusları (yaklaşık), ilçe merkezlerinden Gauss ağırlıklı dağıtım.</p>
-        <p><b>Model:</b> Huff (1963) olasılıkçı pazar payı; ağırlıklı çakıştırma; Monte Carlo duyarlılık.</p>
-        <p class="warn">Akademik çalışmadır. Migros'un kurumsal sistemleriyle bağlantısı yoktur; iç verisi kullanılmamıştır.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- ─── ANALİZ ─── -->
-  <div class="pane" id="p-analysis">
-    <section class="mod mod-hero">
-      <h2 class="mod-h"><span class="mh-i">04</span>ŞUBE AÇMA ÖNERİLERİ</h2>
-      <div class="mod-b">
-        <div id="rec-empty" class="empty-state">
-          <p>Nerede şube açılmalı, ne kadar kazandırır, ne kadar sürede kendini öder?
-             Tek düğme: sistem uygunluk yüzeyini çözer, aday sahaları çıkarır ve her biri
-             için Huff talebi üzerinden <b>yıllık kâr, geri ödeme süresi ve başarı
-             skoru</b> hesaplar.</p>
-          <button class="btn btn-prim btn-lg" id="btn-rec" type="button">
-            Şube önerilerini hesapla</button>
-          <small>Yaklaşık 10 saniye · varsayımları aşağıdan değiştirebilirsiniz</small>
-        </div>
-        <div class="gauge-bar sens-bar" id="rec-prog" hidden><i></i></div>
-        <div id="rec-out" hidden></div>
-      </div>
-    </section>
-
-    <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">05</span>UYGUNLUK ANALİZİ<em>ağırlıklı çakıştırma</em></h2>
-      <div class="mod-b">
-        <p class="hint">1 km² hücre ızgarasında dört kriter normalize edilip ağırlıklandırılır. Kaydırıcıyı oynatın, harita anında yeniden hesaplanır.</p>
-        <div class="sld"><label>Nüfus potansiyeli<b id="w1v">40</b></label><input type="range" id="w1" min="0" max="100" value="40"></div>
-        <div class="sld"><label>Rekabet baskısı <small>(ters)</small><b id="w2v">25</b></label><input type="range" id="w2" min="0" max="100" value="25"></div>
-        <div class="sld"><label>Erişilebilirlik<b id="w3v">20</b></label><input type="range" id="w3" min="0" max="100" value="20"></div>
-        <div class="sld"><label>Yamyamlaşma cezası<b id="w4v">15</b></label><input type="range" id="w4" min="0" max="100" value="15"></div>
+    <details class="drawer">
+      <summary>Uygunluk kriterleri <span>ağırlıklı çakıştırma</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">1 km² hücre ızgarasında dört kriter normalize edilip
+          ağırlıklandırılır.</p>
+        <div class="sld"><label>Nüfus potansiyeli<b id="w1v">40</b></label>
+          <input type="range" id="w1" min="0" max="100" value="40"></div>
+        <div class="sld"><label>Rekabet baskısı <small>(ters)</small><b id="w2v">25</b></label>
+          <input type="range" id="w2" min="0" max="100" value="25"></div>
+        <div class="sld"><label>Erişilebilirlik<b id="w3v">20</b></label>
+          <input type="range" id="w3" min="0" max="100" value="20"></div>
+        <div class="sld"><label>Yamyamlaşma cezası<b id="w4v">15</b></label>
+          <input type="range" id="w4" min="0" max="100" value="15"></div>
         <div class="row2">
-          <button class="btn btn-prim" id="btn-suit" type="button">Analizi çalıştır</button>
+          <button class="btn" id="btn-suit" type="button">Yüzeyi çiz</button>
           <button class="btn btn-ghost" id="btn-suit-off" type="button">temizle</button>
         </div>
         <div id="suit-out" class="suit-out" hidden>
-          <div class="suit-leg"><span>düşük</span><i class="grad"></i><span>yüksek</span></div>
           <ol id="suit-list" class="suit-list"></ol>
           <button class="btn btn-ghost sm" id="btn-export" type="button">GeoJSON indir</button>
         </div>
       </div>
-    </section>
+    </details>
 
-    <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">06</span>KAPSAMA BOŞLUKLARI</h2>
-      <div class="mod-b">
-        <p class="hint">Nüfuslu olup en yakın Migros'a <b id="gap-km-l">2.0</b> km'den uzak hücreler — hizmet açığı.</p>
-        <div class="sld"><label>Eşik mesafe<b id="gapv">2.0 km</b></label><input type="range" id="gapkm" min="5" max="60" value="20"></div>
+    <details class="drawer">
+      <summary>Model doğru mu? <span>doğrulama ve kalibrasyon</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">Model işe yarıyorsa mevcut Migros mağazaları yüksek skorlu
+          hücrelere düşmeli. Kalibrasyon ağırlıkları gerçek yerleşime göre öğrenir.</p>
         <div class="row2">
-          <button class="btn btn-prim" id="btn-gap" type="button">Boşlukları bul</button>
-          <button class="btn btn-ghost" id="btn-gap-off" type="button">temizle</button>
-        </div>
-        <div id="gap-out" class="kpi-mini" hidden></div>
-      </div>
-    </section>
-
-    <section class="mod mod-key" data-fold>
-      <h2 class="mod-h"><span class="mh-i">07</span>MODEL DOĞRULAMA<em>model doğru mu?</em></h2>
-      <div class="mod-b">
-        <p class="hint">Model işe yarıyorsa <b>mevcut 110 Migros mağazası</b> yüksek skorlu hücrelere düşmeli. Gerçek mağaza hücrelerinin skor dağılımı, boş hücrelerle karşılaştırılır.</p>
-        <p class="hint sub">Doğrulamada yamyamlaşma cezası çıkarılır ve erişilebilirlik yalnızca rakiplerden hesaplanır — yoksa mağaza kendi skorunu şişirirdi.</p>
-        <div class="row2">
-          <button class="btn btn-prim" id="btn-val" type="button">Modeli doğrula</button>
-          <button class="btn btn-ghost" id="btn-cal" type="button">Kalibre et</button>
+          <button class="btn" id="btn-val" type="button">Modeli doğrula</button>
+          <button class="btn btn-prim" id="btn-cal" type="button">Kalibre et</button>
         </div>
         <div class="gauge-bar sens-bar" id="cal-prog" hidden><i></i></div>
         <div id="val-out" class="val-out" hidden></div>
-      </div>
-    </section>
-
-    <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">08</span>HUFF MODELİ<em>pazar payı</em></h2>
-      <div class="mod-b">
-        <p class="hint">Huff (1963): müşterinin j mağazasını seçme olasılığı = çekicilik ÷ mesafe<sup>β</sup>, tüm rakipler dahil normalize edilir. Çıktı, her hücredeki <b>Migros pazar payı</b> ve mağaza başına yakalanan nüfus.</p>
-        <div class="sld"><label>Mesafe sönüm üssü β<b id="beta-v">2.0</b></label><input type="range" id="beta" min="10" max="35" value="20"></div>
-        <div class="row2">
-          <button class="btn btn-prim" id="btn-huff" type="button">Huff'u çöz</button>
-          <button class="btn btn-ghost" id="btn-huff-off" type="button">temizle</button>
-        </div>
-        <div id="huff-out" class="suit-out" hidden>
-          <div class="suit-leg"><span>rakip güçlü</span><i class="grad grad-huff"></i><span>Migros güçlü</span></div>
-          <div class="kpi-mini" id="huff-kpi"></div>
-          <ol id="huff-list" class="suit-list"></ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">09</span>RAKİP KONUMLANDIRMA<em>sepet bazlı</em></h2>
-      <div class="mod-b">
-        <p class="hint">Migros ile sert indirimciler aynı sepette yarışmaz.
-          <b>BİM, A101 ve ŞOK</b> dar ürün yelpazesiyle çalışır ve mağazalarının
-          büyük kısmında <b>alkol satış ruhsatı yoktur</b>. Talep iki sepete ayrılır:</p>
-        <ul class="hint ul">
-          <li><b>Temel sepet</b> — ekmek, süt, temel gıda: bütün zincirler rakip.</li>
-          <li><b>Geniş sepet</b> — alkol, şarküteri, taze ürün, marka çeşidi:
-              yalnızca Migros ve CarrefourSA rakip.</li>
-        </ul>
-        <div class="sld"><label>Geniş sepetin harcamadaki payı<b id="wide-v">%38</b></label>
-          <input type="range" id="wide" min="0" max="70" value="38"></div>
-        <button class="btn btn-prim" id="btn-comp" type="button">Rekabet payını çöz</button>
-        <div id="comp-out" hidden></div>
-      </div>
-    </section>
-
-    <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">10</span>DUYARLILIK<em>Monte Carlo</em></h2>
-      <div class="mod-b">
-        <p class="hint">Ağırlıklar rastgele seçilirse hangi sahalar ilk 8'de kalmayı sürdürür? Sık çıkanlar <b>ağırlıktan bağımsız sağlam</b> adaylardır — "ağırlıkları siz seçtiniz" itirazının cevabı.</p>
-        <div class="sld"><label>Deneme sayısı<b id="runs-v">150</b></label><input type="range" id="runs" min="50" max="400" step="50" value="150"></div>
-        <button class="btn btn-prim" id="btn-sens" type="button">Duyarlılığı çöz</button>
+        <div class="sld" style="margin-top:6px"><label>Monte Carlo denemesi<b id="runs-v">150</b></label>
+          <input type="range" id="runs" min="50" max="400" step="50" value="150"></div>
+        <button class="btn" id="btn-sens" type="button">Duyarlılığı çöz</button>
         <div class="gauge-bar sens-bar" id="sens-prog" hidden><i></i></div>
         <div id="sens-out" class="suit-out" hidden>
           <div class="kpi-mini" id="sens-kpi"></div>
           <ol id="sens-list" class="suit-list"></ol>
         </div>
       </div>
-    </section>
+    </details>
 
-    <section class="mod mod-key" data-fold>
-      <h2 class="mod-h"><span class="mh-i">11</span>YATIRIM DEĞERLENDİRME<em>kâr eder mi?</em></h2>
-      <div class="mod-b">
-        <p class="hint">Her aday saha için Huff talebi paraya çevrilir. Kritik nokta:
-          yakalanan talebin bir kısmı <b>mevcut Migros mağazalarından çalınır</b> —
-          o kısım yeni ciro değildir ve düşülür.</p>
-        <p class="hint sub">Ciro tahmin edilmez, <b>çapalanır</b>: modeldeki ortalama
-          Migros mağazasının yakaladığı müşteri, Migros'un yayımladığı ortalama mağaza
-          cirosuna eşitlenir; müşteri başına ciro buradan türetilir. Sonuç ayrıca
-          mağazanın m² satış kapasitesiyle sınırlanır. Maliyet kalemleri varsayımdır —
-          değiştirin, sonuç anında yeniden hesaplanır.</p>
-
-        <details class="asm">
-          <summary>Varsayımlar</summary>
-          <div class="asm-b">
-            <div class="sld"><label>Satış alanı<b id="f-area-v">800 m²</b></label>
-              <input type="range" id="f-area" min="300" max="2500" step="50" value="800"></div>
-            <div class="sld"><label>Migros ortalama mağaza cirosu <small>(₺/yıl · çapa)</small><b id="f-anchor-v">120 mn ₺</b></label>
-              <input type="range" id="f-anchor" min="30" max="400" step="5" value="120"></div>
-            <div class="sld"><label>m² başına yıllık satış tavanı<b id="f-spm-v">120.000 ₺</b></label>
-              <input type="range" id="f-spm" min="40000" max="300000" step="5000" value="120000"></div>
-            <div class="sld"><label>Brüt marj<b id="f-margin-v">%25</b></label>
-              <input type="range" id="f-margin" min="10" max="45" value="25"></div>
-            <div class="sld"><label>Kira <small>(şehir ort. ₺/m²/ay)</small><b id="f-rent-v">450 ₺</b></label>
-              <input type="range" id="f-rent" min="100" max="1500" step="25" value="450"></div>
-            <div class="sld"><label>Personel sayısı<b id="f-staff-v">28</b></label>
-              <input type="range" id="f-staff" min="6" max="80" value="28"></div>
-            <div class="sld"><label>Personel maliyeti <small>(₺/kişi/ay)</small><b id="f-sc-v">35.000 ₺</b></label>
-              <input type="range" id="f-sc" min="15000" max="90000" step="1000" value="35000"></div>
-            <div class="sld"><label>İşletme gideri <small>(₺/m²/ay)</small><b id="f-opex-v">220 ₺</b></label>
-              <input type="range" id="f-opex" min="50" max="600" step="10" value="220"></div>
-            <div class="sld"><label>İlk yatırım <small>(₺/m²)</small><b id="f-capex-v">18.000 ₺</b></label>
-              <input type="range" id="f-capex" min="5000" max="60000" step="1000" value="18000"></div>
-            <div class="sld"><label>Reel iskonto oranı<b id="f-disc-v">%12</b></label>
-              <input type="range" id="f-disc" min="4" max="35" value="12"></div>
-          </div>
-        </details>
-
-        <button class="btn btn-prim" id="btn-fin" type="button">Aday sahaları değerlendir</button>
+    <details class="drawer" id="dr-fin">
+      <summary>Finansal detay <span>aday aday kırılım</span></summary>
+      <div class="drawer-b">
+        <button class="btn" id="btn-fin" type="button">Aday sahaları değerlendir</button>
         <div class="gauge-bar sens-bar" id="fin-prog" hidden><i></i></div>
         <div id="fin-out" hidden></div>
       </div>
-    </section>
+    </details>
 
-    <section class="mod mod-key" data-fold>
-      <h2 class="mod-h"><span class="mh-i">12</span>SENARYO<em>ya açarsak?</em></h2>
-      <div class="mod-b">
-        <p class="hint">Haritaya sanal mağaza koyun; sistem Huff'u ve kapsamayı yeniden çözüp <b>öncesi/sonrası</b> farkı raporlar: kapanan hizmet açığı, düşen ortalama mesafe ve hangi mevcut mağazadan ne kadar pay çalındığı.</p>
+    <details class="drawer">
+      <summary>Senaryo <span>buraya açarsak ne olur</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">Haritaya sanal mağaza koyun; sistem pazar payını, ortalama
+          mesafeyi ve yamyamlaşmayı yeniden çözer.</p>
         <button class="btn btn-prim" id="btn-scn" type="button">Mağaza açma modu — kapalı</button>
-        <p class="hint" id="scn-hint" hidden>Haritada bir noktaya tıklayın. Aday sahalar için <b>ANALİZ → uygunluk</b> listesindeki sarı üçgenleri kullanın.</p>
+        <p class="hint sub" id="scn-hint" hidden>Haritada bir noktaya tıklayın.</p>
         <div id="scn-out" class="scn-out" hidden></div>
         <button class="btn btn-ghost sm" id="btn-scn-clear" type="button">Senaryoyu sıfırla</button>
       </div>
-    </section>
+    </details>
   </div>
 
-  <!-- ─── SİMÜLASYON ─── -->
-  <div class="pane" id="p-sim">
-    <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">13</span>KURYE SİMÜLASYONU<em>gerçek yol ağı</em></h2>
-      <div class="mod-b">
-        <p class="hint">Sipariş düşün: <b>haritaya tıklayın</b> ya da otomatik akışı başlatın. Sistem en uygun mağazayı seçer, OSRM'den gerçek sürüş rotasını alır ve kuryeyi yol üzerinde hareket ettirir.</p>
-        <div class="seg" role="group" aria-label="Atama stratejisi">
-          <button class="seg-b active" id="mode-opt" type="button">Optimize<small>gerçek sürüş süresi</small></button>
-          <button class="seg-b" id="mode-naive" type="button">Naif<small>kuş uçuşu en yakın</small></button>
-        </div>
+  <!-- 2 · PAZAR -->
+  <div class="pane" id="p-market">
+    <div class="task">
+      <div class="task-q">Pazarda nerede güçlüyüz?</div>
+      <div id="comp-empty" class="empty-state">
+        <p>Huff modeli her hücrede hangi zincirin ne kadar pay aldığını çözer. Migros
+           ile sert indirimciler aynı sepette yarışmadığı için talep <b>temel</b> ve
+           <b>geniş</b> sepet olarak ayrı hesaplanır.</p>
+        <button class="btn btn-prim btn-lg" id="btn-comp" type="button">Pazar payını çöz</button>
+      </div>
+      <div id="comp-out" hidden></div>
+    </div>
+
+    <details class="drawer">
+      <summary>Sepet ayrımı <span>neden iki sepet</span></summary>
+      <div class="drawer-b">
+        <p class="hint"><b>BİM, A101 ve ŞOK</b> dar ürün yelpazesiyle çalışır ve
+          mağazalarının büyük kısmında <b>alkol satış ruhsatı yoktur</b>.</p>
+        <ul class="hint ul">
+          <li><b>Temel sepet</b> — ekmek, süt, temel gıda: bütün zincirler rakip.</li>
+          <li><b>Geniş sepet</b> — alkol, şarküteri, taze ürün, marka çeşidi:
+              yalnız Migros ve CarrefourSA rakip.</li>
+        </ul>
+        <div class="sld"><label>Geniş sepetin harcamadaki payı<b id="wide-v">%38</b></label>
+          <input type="range" id="wide" min="0" max="70" value="38"></div>
+        <div class="sld"><label>Mesafe sönüm üssü β<b id="beta-v">2.0</b></label>
+          <input type="range" id="beta" min="10" max="35" value="20"></div>
+        <p class="hint sub">Geniş sepet payı tüm şehir için tek değerdir. Mahalle
+          bazında alkol talebi ölçülebilseydi değişken olurdu; OSM'de İzmir geneli için
+          yeterli alkol ruhsatlı mekân kaydı bulunmadığından bu sürümde sabit tutuldu.</p>
+      </div>
+    </details>
+
+    <details class="drawer">
+      <summary>Hizmet açığı <span>nüfuslu ama uzak</span></summary>
+      <div class="drawer-b">
+        <div class="sld"><label>Eşik mesafe<b id="gapv">2.0 km</b></label>
+          <input type="range" id="gapkm" min="5" max="60" value="20"></div>
         <div class="row2">
-          <button class="btn btn-prim" id="btn-sim" type="button">Akışı başlat</button>
-          <button class="btn btn-ghost" id="btn-order" type="button">Tek sipariş</button>
+          <button class="btn btn-prim" id="btn-gap" type="button">Açıkları bul</button>
+          <button class="btn btn-ghost" id="btn-gap-off" type="button">temizle</button>
         </div>
-        <div class="sld"><label>Sipariş yoğunluğu<b id="rate-v">orta</b></label><input type="range" id="rate" min="1" max="5" value="3"></div>
-        <label class="chk"><input type="checkbox" id="batch" checked><span>Toplu teslimat (3 siparişe kadar, en yakın komşu sıralaması)</span></label>
-        <label class="chk"><input type="checkbox" id="traffic" checked><span>Saat dilimine göre trafik + hava etkisi</span></label>
+        <div id="gap-out" class="kpi-mini" hidden></div>
+      </div>
+    </details>
+
+    <details class="drawer">
+      <summary>Erişim alanı <span>izokron</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">Valhalla'dan <b>gerçek sürüş süresi poligonları</b>.
+          Voronoi'nin kuş uçuşu varsayımının aksine asıl servis alanını gösterir.</p>
+        <div class="seg seg-3" role="group">
+          <button class="seg-b active" data-iso="auto" type="button">Araç<small>sürüş</small></button>
+          <button class="seg-b" data-iso="bicycle" type="button">Kurye<small>motor</small></button>
+          <button class="seg-b" data-iso="pedestrian" type="button">Yaya<small>yürüme</small></button>
+        </div>
+        <button class="btn btn-prim" id="btn-iso" type="button">İzokron modu — kapalı</button>
+        <p class="hint sub" id="iso-hint" hidden>Haritada bir Migros mağazasına tıklayın.</p>
+        <div id="iso-out" class="kpi-mini" hidden></div>
+        <button class="btn btn-ghost sm" id="btn-iso-clear" type="button">İzokronları temizle</button>
+      </div>
+    </details>
+  </div>
+
+  <!-- 3 · TESLİMAT -->
+  <div class="pane" id="p-ops">
+    <div class="task">
+      <div class="task-q">Teslimat nasıl işliyor?</div>
+      <div class="empty-state">
+        <p>Haritaya tıklayın ya da akışı başlatın. Sistem en uygun mağazayı seçer,
+           OSRM'den <b>gerçek sürüş rotasını</b> alır ve kuryeyi yol üzerinde hareket
+           ettirir. Sağ panelde canlı telemetri.</p>
+        <div class="row2" style="width:100%">
+          <button class="btn btn-prim btn-lg" id="btn-sim" type="button">Akışı başlat</button>
+          <button class="btn" id="btn-order" type="button">Tek sipariş</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="drawer" open>
+      <summary>Atama stratejisi <span>optimize vs naif</span></summary>
+      <div class="drawer-b">
+        <div class="seg" role="group">
+          <button class="seg-b active" id="mode-opt" type="button">Optimize<small>gerçek sürüş süresi</small></button>
+          <button class="seg-b" id="mode-naive" type="button">Naif<small>kuş uçuşu</small></button>
+        </div>
+        <div class="sld"><label>Sipariş yoğunluğu<b id="rate-v">orta</b></label>
+          <input type="range" id="rate" min="1" max="5" value="3"></div>
+        <label class="chk"><input type="checkbox" id="batch" checked>
+          <span>Toplu teslimat — 3 siparişe kadar, en yakın komşu sıralaması</span></label>
+        <label class="chk"><input type="checkbox" id="traffic" checked>
+          <span>Saat dilimine göre trafik ve hava etkisi</span></label>
         <button class="btn btn-ghost sm" id="btn-clear" type="button">Simülasyonu sıfırla</button>
       </div>
-    </section>
+    </details>
 
-    <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">14</span>FİLO BOYUTLANDIRMA<em>kaç kurye?</em></h2>
-      <div class="mod-b">
-        <p class="hint">Poisson varışlı kesikli olay kuyruğu. Her filo büyüklüğü için <b>SLA aşım oranı</b> ve kurye doluluğu hesaplanır; hedefi tutturan en küçük filo önerilir.</p>
-        <div class="sld"><label>Saatlik sipariş<b id="frate-v">60</b></label><input type="range" id="frate" min="10" max="240" step="10" value="60"></div>
-        <div class="sld"><label>SLA hedefi<b id="fsla-v">45 dk</b></label><input type="range" id="fsla" min="20" max="90" step="5" value="45"></div>
+    <details class="drawer">
+      <summary>Filo boyutlandırma <span>kaç kurye gerekir</span></summary>
+      <div class="drawer-b">
+        <p class="hint sub">Poisson varışlı kesikli olay kuyruğu. Hedefi tutturan en
+          küçük kararlı filo önerilir.</p>
+        <div class="sld"><label>Saatlik sipariş<b id="frate-v">60</b></label>
+          <input type="range" id="frate" min="10" max="240" step="10" value="60"></div>
+        <div class="sld"><label>SLA hedefi<b id="fsla-v">45 dk</b></label>
+          <input type="range" id="fsla" min="20" max="90" step="5" value="45"></div>
         <button class="btn btn-prim" id="btn-fleet" type="button">Filoyu boyutlandır</button>
         <div id="fleet-out" class="fleet-out" hidden></div>
       </div>
-    </section>
+    </details>
   </div>
 
   </div>
+
+  <footer class="panel-foot">
+    <details class="drawer drawer-flat">
+      <summary>Kaynaklar ve yöntem</summary>
+      <div class="drawer-b meta">
+        <p><b>Mağaza verisi:</b> OpenStreetMap / Overpass, canlı; erişilemezse Nominatim
+          ile derlenmiş yerel yedek (ODbL).</p>
+        <p><b>Rotalama:</b> OSRM. <b>İzokron:</b> Valhalla. <b>Hava:</b> Open-Meteo.
+          <b>Altlık:</b> Esri / OpenFreeMap.</p>
+        <p><b>Nüfus:</b> TÜİK ADNKS ilçe nüfusları (yaklaşık), Gauss ağırlıklı dağıtım.</p>
+        <p><b>Model:</b> Huff (1963) pazar payı; ağırlıklı çakıştırma; Monte Carlo
+          duyarlılık; kesikli olay kuyruğu.</p>
+        <p class="warn">Akademik çalışmadır. Migros'un kurumsal sistemleriyle bağlantısı
+          yoktur, iç verisi kullanılmamıştır. Finansal rakamlar varsayımdır.</p>
+      </div>
+    </details>
+  </footer>
 </aside>
 
 <!-- ══ HARİTA ══ -->
 <main id="mapwrap">
   <div id="map"></div>
   <div id="map3d"></div>
+
+  <div class="mapbar">
+    <div class="mv" id="mapviews" role="group" aria-label="Harita görünümü">
+      <button class="mv-b active" data-view="network" type="button">Mağaza ağı</button>
+      <button class="mv-b" data-view="suit" type="button">Uygunluk</button>
+      <button class="mv-b" data-view="share" type="button">Pazar payı</button>
+      <button class="mv-b" data-view="gaps" type="button">Hizmet açığı</button>
+      <button class="mv-b" data-view="ops" type="button">Teslimat</button>
+    </div>
+    <div class="mv-opts">
+      <label class="pill"><input type="checkbox" id="ly-comp"><span>Rakipler</span></label>
+      <label class="pill"><input type="checkbox" id="ly-dc"><span>Dağıtım merkezi</span></label>
+      <label class="pill"><input type="checkbox" id="ly-vor"><span>Voronoi</span></label>
+      <label class="pill"><input type="checkbox" id="ly-alloc"><span>Tahsis</span></label>
+    </div>
+    <input type="checkbox" id="ly-migros" checked hidden>
+    <input type="checkbox" id="ly-heat" hidden>
+  </div>
+
+  <div class="maptitle"><b id="maptitle-t">Mağaza ağı</b><span id="maptitle-sub">yükleniyor…</span></div>
+  <div class="legend" id="legend" hidden></div>
+
   <div class="map-hud">
     <div class="hud-coord" id="hud-coord">38.4237 N · 27.1428 E</div>
     <div class="hud-scale" id="hud-zoom">z11</div>
+    <div class="hud-src" id="src-label">kaynak: —</div>
+    <button class="hud-btn" id="btn-rescan" type="button">yeniden tara</button>
   </div>
   <div class="map-tip" id="map-tip">haritaya tıkla → sipariş oluştur</div>
 
-  <!-- zaman makinesi -->
   <div class="tm" id="tm">
-    <button class="tm-play" id="tm-play" type="button" title="24 saati oynat" aria-label="Oynat">▶</button>
+    <button class="tm-play" id="tm-play" type="button" aria-label="24 saati oynat">▶</button>
     <div class="tm-body">
       <div class="tm-head">
         <span class="tm-hour" id="tm-hour">şu an</span>
-        <span class="tm-state" id="tm-state">trafik ×1.00 · yoğunluk normal</span>
+        <span class="tm-state" id="tm-state">trafik ×1.00 · talep normal</span>
       </div>
       <input type="range" id="tm-slider" min="-1" max="23" value="-1" aria-label="Saat">
       <div class="tm-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
     </div>
-    <button class="tm-now" id="tm-now" type="button" title="Gerçek saate dön">canlı</button>
+    <button class="tm-now" id="tm-now" type="button">canlı</button>
   </div>
 </main>
 
@@ -344,7 +354,7 @@
 <aside id="right" class="panel">
   <div class="panel-scroll">
     <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">◆</span>CANLI TELEMETRİ</h2>
+      <h2 class="mod-h">Canlı telemetri</h2>
       <div class="mod-b">
         <div class="kpis">
           <div class="kpi"><b id="k-act">0</b><span>aktif kurye</span></div>
@@ -365,21 +375,24 @@
     </section>
 
     <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">◆</span>AKTİF GÖREVLER</h2>
+      <h2 class="mod-h">Aktif görevler</h2>
       <div class="mod-b"><div id="tasks" class="tasks"><p class="empty">görev yok — haritaya tıklayın</p></div></div>
     </section>
 
     <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">◆</span>MAĞAZA AĞI</h2>
+      <h2 class="mod-h">Mağaza ağı</h2>
       <div class="mod-b">
         <div id="chain-bars" class="bars"></div>
         <div class="split" id="top-dist"></div>
+        <span id="n-migros" hidden></span><span id="n-comp" hidden></span><span id="n-dc" hidden></span>
       </div>
     </section>
 
     <section class="mod mod-log">
-      <h2 class="mod-h"><span class="mh-i">◆</span>SİSTEM GÜNLÜĞÜ</h2>
-      <div class="mod-b"><div id="log" class="log" role="log" aria-live="polite"></div></div>
+      <details class="drawer drawer-flat">
+        <summary>Sistem günlüğü</summary>
+        <div class="drawer-b"><div id="log" class="log" role="log" aria-live="polite"></div></div>
+      </details>
     </section>
   </div>
 </aside>
@@ -391,14 +404,14 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=8"></script>
-<script src="js/config.js?v=8"></script>
-<script src="js/api.js?v=8"></script>
-<script src="js/analysis.js?v=8"></script>
-<script src="js/models.js?v=8"></script>
-<script src="js/sim.js?v=8"></script>
-<script src="js/view3d.js?v=8"></script>
-<script src="js/ui.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/seed-data.js?v=10"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/api.js?v=10"></script>
+<script src="js/analysis.js?v=10"></script>
+<script src="js/models.js?v=10"></script>
+<script src="js/sim.js?v=10"></script>
+<script src="js/view3d.js?v=10"></script>
+<script src="js/ui.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>
