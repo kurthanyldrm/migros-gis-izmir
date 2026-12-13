@@ -1,0 +1,3705 @@
+{
+ "source": "OpenStreetMap / Nominatim",
+ "count": 411,
+ "stores": [
+  {
+   "id": "node/5885202385",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.421436,
+   "lon": 27.143549,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10731342394",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.441083,
+   "lon": 27.146356,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9811566884",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.405145,
+   "lon": 27.098685,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/8046250085",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.424167,
+   "lon": 27.132711,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4971048822",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.440189,
+   "lon": 27.144103,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5840160886",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.420059,
+   "lon": 27.137132,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12349016484",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.416493,
+   "lon": 27.173689,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4502682052",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.419781,
+   "lon": 27.130102,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11357635402",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.401123,
+   "lon": 27.129592,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2309968862",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.400502,
+   "lon": 27.094275,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9843933819",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.401318,
+   "lon": 27.107155,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13342248014",
+   "name": "Macrocenter",
+   "chain": "migros",
+   "lat": 38.434528,
+   "lon": 27.16259,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11357635401",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.40113,
+   "lon": 27.130199,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10918472105",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.405258,
+   "lon": 27.10814,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/3796920419",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.419564,
+   "lon": 27.162652,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5223817622",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.422355,
+   "lon": 27.140346,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5287460056",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.439315,
+   "lon": 27.147163,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796899627",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.43743,
+   "lon": 27.180748,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8046250185",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.424091,
+   "lon": 27.132677,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9814459032",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.40881,
+   "lon": 27.110095,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9794813100",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.405573,
+   "lon": 27.114062,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9810907095",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.409013,
+   "lon": 27.124611,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9794892352",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.404495,
+   "lon": 27.117956,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10226309566",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.40863,
+   "lon": 27.128555,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5971806137",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.420538,
+   "lon": 27.170718,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7834108086",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.427357,
+   "lon": 27.133819,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9896771946",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.430755,
+   "lon": 27.135963,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9817645520",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.406031,
+   "lon": 27.116439,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4430591606",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.403044,
+   "lon": 27.124678,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9807241022",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.409281,
+   "lon": 27.116609,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9804316599",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.431364,
+   "lon": 27.174554,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9761575217",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.410301,
+   "lon": 27.12564,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/9794866567",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.405552,
+   "lon": 27.114222,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9981862962",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.430965,
+   "lon": 27.13565,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11357635398",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.39861,
+   "lon": 27.131196,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9838518994",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.416353,
+   "lon": 27.128894,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6050630293",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.438217,
+   "lon": 27.180123,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13524775460",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.435798,
+   "lon": 27.144872,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10924985671",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.4013,
+   "lon": 27.093596,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13473469904",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.424016,
+   "lon": 27.133594,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9794851870",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.403414,
+   "lon": 27.128392,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10586324143",
+   "name": "CarrefourSA Express",
+   "chain": "carrefour",
+   "lat": 38.399552,
+   "lon": 27.097531,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/384738291",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.458142,
+   "lon": 27.099808,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/890249373",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.486388,
+   "lon": 27.106672,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3878637680",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.456062,
+   "lon": 27.11612,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7467328422",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.458992,
+   "lon": 27.111332,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6822151400",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.475547,
+   "lon": 27.102995,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14101307405",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.468875,
+   "lon": 27.087345,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5576265261",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.477768,
+   "lon": 27.066427,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11492267125",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.461439,
+   "lon": 27.115812,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3850320219",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.470722,
+   "lon": 27.100541,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1746682891",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.467023,
+   "lon": 27.108928,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11611588732",
+   "name": "Migros Jet",
+   "chain": "migros",
+   "lat": 38.46407,
+   "lon": 27.111815,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/1079994725",
+   "name": "Migros Otopark Yolu",
+   "chain": "migros",
+   "lat": 38.458287,
+   "lon": 27.100355,
+   "district": "Karsiyaka",
+   "kind": "service"
+  },
+  {
+   "id": "node/13048197765",
+   "name": "Macrocenter",
+   "chain": "migros",
+   "lat": 38.457638,
+   "lon": 27.098116,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3803585566",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.462605,
+   "lon": 27.124417,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11828820689",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.462589,
+   "lon": 27.102168,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7467328424",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.457267,
+   "lon": 27.111369,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13048165267",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.457589,
+   "lon": 27.098247,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1817845410",
+   "name": "Bim",
+   "chain": "bim",
+   "lat": 38.467014,
+   "lon": 27.112735,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12518204392",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.466517,
+   "lon": 27.108825,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4539093540",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.469673,
+   "lon": 27.099079,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9004099009",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.476463,
+   "lon": 27.101631,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11135683805",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.463323,
+   "lon": 27.115371,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4080624258",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.461799,
+   "lon": 27.110635,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5387215173",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.495558,
+   "lon": 27.095786,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361331619",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.491773,
+   "lon": 27.115514,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4080450427",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.465268,
+   "lon": 27.118765,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3803596869",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.458082,
+   "lon": 27.119691,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4080624287",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.467213,
+   "lon": 27.11159,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3902526189",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.489822,
+   "lon": 27.108261,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9562024265",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.471058,
+   "lon": 27.107935,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9825274295",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.477976,
+   "lon": 27.095519,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3803596870",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.456936,
+   "lon": 27.117999,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4079036496",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.460398,
+   "lon": 27.122647,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9610176460",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.451073,
+   "lon": 27.106374,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11069650985",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.45963,
+   "lon": 27.100603,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3803596868",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.456885,
+   "lon": 27.11913,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13338070809",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.469363,
+   "lon": 27.100345,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14073028250",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.461822,
+   "lon": 27.127119,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7467328423",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.457986,
+   "lon": 27.109064,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4080450428",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.462735,
+   "lon": 27.116064,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12119732042",
+   "name": "CarrefourSA Gurme",
+   "chain": "carrefour",
+   "lat": 38.471903,
+   "lon": 27.074478,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9004116820",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.471436,
+   "lon": 27.108069,
+   "district": "Karsiyaka",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/615874580",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.458172,
+   "lon": 27.237395,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/153653883",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.451621,
+   "lon": 27.211449,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/617646032",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.465479,
+   "lon": 27.219542,
+   "district": "Bornova",
+   "kind": "mall"
+  },
+  {
+   "id": "node/13150967970",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.4575,
+   "lon": 27.23124,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2868670373",
+   "name": "MM Migros",
+   "chain": "migros",
+   "lat": 38.46597,
+   "lon": 27.244027,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12325369704",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.437452,
+   "lon": 27.209213,
+   "district": "Bornova",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/12985777569",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.442698,
+   "lon": 27.197598,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12325369703",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.436828,
+   "lon": 27.209965,
+   "district": "Bornova",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/4935956023",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.46445,
+   "lon": 27.207852,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7814449315",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.492224,
+   "lon": 27.214405,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/285479847",
+   "name": "MM Migros",
+   "chain": "migros",
+   "lat": 38.461217,
+   "lon": 27.200352,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2868670397",
+   "name": "Macrocenter",
+   "chain": "migros",
+   "lat": 38.465634,
+   "lon": 27.243466,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8769612801",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.487546,
+   "lon": 27.213058,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796892025",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.428388,
+   "lon": 27.203886,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5162921821",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.476238,
+   "lon": 27.204273,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796899625",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.43933,
+   "lon": 27.186868,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14119857301",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.481755,
+   "lon": 27.204461,
+   "district": "Bornova",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/8086301245",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.494888,
+   "lon": 27.213413,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7154791723",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.449409,
+   "lon": 27.238174,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/1470230503",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.457181,
+   "lon": 27.232681,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796899626",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.439351,
+   "lon": 27.186528,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9166965464",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.472101,
+   "lon": 27.208775,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14119789399",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.481631,
+   "lon": 27.204516,
+   "district": "Bornova",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/6903594076",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.460991,
+   "lon": 27.213474,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7844766549",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.431761,
+   "lon": 27.209891,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12009175535",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.455698,
+   "lon": 27.20421,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6911846318",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.453,
+   "lon": 27.214985,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13459601201",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.471723,
+   "lon": 27.251193,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6792704385",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.471933,
+   "lon": 27.20411,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7055237682",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.448935,
+   "lon": 27.230767,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8769621806",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.488055,
+   "lon": 27.209459,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7814449329",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.492027,
+   "lon": 27.214385,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7055237708",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.449257,
+   "lon": 27.23614,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13891745776",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.449311,
+   "lon": 27.31557,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4864407957",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.465014,
+   "lon": 27.227871,
+   "district": "Bornova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/684817648",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.392168,
+   "lon": 27.150133,
+   "district": "Buca",
+   "kind": "mall"
+  },
+  {
+   "id": "way/866925613",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.370473,
+   "lon": 27.179032,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13067767779",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.390644,
+   "lon": 27.15814,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11244211639",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.379774,
+   "lon": 27.184791,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8635324819",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.373749,
+   "lon": 27.164799,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11649472996",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.367877,
+   "lon": 27.179602,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13364183978",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.382534,
+   "lon": 27.175246,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11240732738",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.399212,
+   "lon": 27.192676,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12580063094",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.377386,
+   "lon": 27.163557,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8077616614",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.36757,
+   "lon": 27.1843,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13127826112",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.388805,
+   "lon": 27.182047,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11695735359",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.39289,
+   "lon": 27.180223,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4210833989",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.377091,
+   "lon": 27.18094,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8615436362",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.369406,
+   "lon": 27.188782,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9180647147",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.371983,
+   "lon": 27.182419,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12293933722",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.369929,
+   "lon": 27.168317,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11086032505",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.385225,
+   "lon": 27.170168,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13127826116",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.386947,
+   "lon": 27.180932,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11695737025",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.395372,
+   "lon": 27.176966,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13127826107",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.385833,
+   "lon": 27.185857,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13127826106",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.386531,
+   "lon": 27.183003,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13299351201",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.364632,
+   "lon": 27.152967,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11527696355",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.380272,
+   "lon": 27.175081,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8635324833",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.37427,
+   "lon": 27.164007,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11099324005",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.367017,
+   "lon": 27.193113,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11241190137",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.400104,
+   "lon": 27.155547,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13127826117",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.385556,
+   "lon": 27.179125,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11695830872",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.39641,
+   "lon": 27.175365,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8283627511",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.370053,
+   "lon": 27.188462,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8283658138",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.367635,
+   "lon": 27.186995,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12653147081",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.392541,
+   "lon": 27.149357,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6308094205",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.386671,
+   "lon": 27.156495,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/878708303",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.356552,
+   "lon": 27.230363,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13371846401",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.369579,
+   "lon": 27.206998,
+   "district": "Buca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/186346641",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.468448,
+   "lon": 27.180122,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6356349232",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.454176,
+   "lon": 27.183022,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13366990373",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.481686,
+   "lon": 27.127164,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4298708813",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.464216,
+   "lon": 27.166999,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/268031906",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.458928,
+   "lon": 27.194884,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3496625193",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.471051,
+   "lon": 27.188192,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6356424320",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.457658,
+   "lon": 27.185708,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11601268726",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.454512,
+   "lon": 27.17661,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361678414",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.477246,
+   "lon": 27.122361,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13231756154",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.491875,
+   "lon": 27.130974,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13360316102",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.483877,
+   "lon": 27.133259,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361678415",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.481731,
+   "lon": 27.12217,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12985815020",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.462374,
+   "lon": 27.187164,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2336923907",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.463807,
+   "lon": 27.195461,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361678416",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.482686,
+   "lon": 27.119009,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6055046920",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.454506,
+   "lon": 27.196793,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5364964477",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.459621,
+   "lon": 27.17557,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6342030817",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.454765,
+   "lon": 27.180857,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13360062401",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.482284,
+   "lon": 27.129341,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361678418",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.47949,
+   "lon": 27.121614,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5130363812",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.46032,
+   "lon": 27.192947,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361678417",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.481735,
+   "lon": 27.119893,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1823174288",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.47399,
+   "lon": 27.128896,
+   "district": "Bayrakli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/377465498",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.491365,
+   "lon": 27.065312,
+   "district": "Cigli",
+   "kind": "commercial"
+  },
+  {
+   "id": "way/386075185",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.503824,
+   "lon": 27.062082,
+   "district": "Cigli",
+   "kind": "mall"
+  },
+  {
+   "id": "node/2054666052",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.503765,
+   "lon": 27.061897,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793813007",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.518139,
+   "lon": 27.056114,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11447354270",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.494533,
+   "lon": 27.049225,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2636478818",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.498772,
+   "lon": 27.086664,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13926005934",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.494515,
+   "lon": 27.062849,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7887279012",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.521658,
+   "lon": 27.044166,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3651352017",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.486351,
+   "lon": 27.059383,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796932628",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.497888,
+   "lon": 27.062616,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12518427664",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.501007,
+   "lon": 27.055124,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5394445366",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.488782,
+   "lon": 27.0781,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9857107421",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.493818,
+   "lon": 27.073847,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5976468134",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.527577,
+   "lon": 27.046687,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/666953196",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.502166,
+   "lon": 27.090071,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9694859486",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.51019,
+   "lon": 27.037404,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5290409239",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.511839,
+   "lon": 27.04056,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9977834802",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.506495,
+   "lon": 27.039863,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2054626987",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.505862,
+   "lon": 27.057102,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11294850607",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.499277,
+   "lon": 27.086631,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3827714521",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.519904,
+   "lon": 27.041423,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3802652381",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.490129,
+   "lon": 27.063341,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6299226901",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.499088,
+   "lon": 27.056662,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793205459",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.517116,
+   "lon": 27.065119,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2624479348",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.492036,
+   "lon": 27.05442,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13361331643",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.507001,
+   "lon": 27.045313,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793830557",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.517517,
+   "lon": 27.055652,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/1300969648",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.509294,
+   "lon": 27.048672,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13926005927",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.496733,
+   "lon": 27.060113,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9694859487",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.514174,
+   "lon": 27.038184,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11534047804",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.493882,
+   "lon": 27.048203,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3873724996",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.499193,
+   "lon": 27.05329,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9857107420",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.493929,
+   "lon": 27.073945,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4666717659",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.487247,
+   "lon": 27.057852,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796932627",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.498439,
+   "lon": 27.063104,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12612608532",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.488369,
+   "lon": 27.078044,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793204868",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.518732,
+   "lon": 27.064092,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12612608519",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.491122,
+   "lon": 27.081984,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5290409240",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.511317,
+   "lon": 27.040714,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8193134270",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.520386,
+   "lon": 27.042152,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3833559149",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.502421,
+   "lon": 27.054396,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3802652382",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.490782,
+   "lon": 27.063752,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5290128943",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.503512,
+   "lon": 27.045282,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5976468133",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.527802,
+   "lon": 27.046793,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793212112",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.522969,
+   "lon": 27.056636,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6299228811",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.504793,
+   "lon": 27.051812,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6032827033",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.493803,
+   "lon": 27.049266,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12324136000",
+   "name": "CarrefourSA Mini",
+   "chain": "carrefour",
+   "lat": 38.511247,
+   "lon": 27.038387,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/373001407",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.31282,
+   "lon": 27.143596,
+   "district": "Gaziemir",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11624018861",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.336419,
+   "lon": 27.134869,
+   "district": "Gaziemir",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13472858307",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.324757,
+   "lon": 27.134109,
+   "district": "Gaziemir",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4406002989",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.323037,
+   "lon": 27.122246,
+   "district": "Gaziemir",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1729579908",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.397005,
+   "lon": 27.02466,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14209723609",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.376128,
+   "lon": 27.075582,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6055046841",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.392888,
+   "lon": 27.055643,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6055046622",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.392858,
+   "lon": 27.055399,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13507422224",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.392071,
+   "lon": 27.059199,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12350548964",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.390613,
+   "lon": 27.058629,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13342714675",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.384916,
+   "lon": 27.056749,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9176297317",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.393064,
+   "lon": 27.04448,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6050630392",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.390679,
+   "lon": 27.04888,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14017677543",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.38342,
+   "lon": 27.061022,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12350493790",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.393458,
+   "lon": 27.057901,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6055046840",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.369087,
+   "lon": 27.096043,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12350543348",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.390934,
+   "lon": 27.059848,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13507422210",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.395064,
+   "lon": 27.061295,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/312105274",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.395033,
+   "lon": 27.048322,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13342714673",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.384726,
+   "lon": 27.057442,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12350533507",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.390519,
+   "lon": 27.058192,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3161222248",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.393325,
+   "lon": 27.006879,
+   "district": "Narlidere",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12811912102",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.356568,
+   "lon": 26.870783,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7864826188",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.361821,
+   "lon": 26.883023,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7038589185",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.341022,
+   "lon": 26.863254,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/614235652",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.376552,
+   "lon": 26.884116,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/614235655",
+   "name": "Migros Yolu",
+   "chain": "migros",
+   "lat": 38.376754,
+   "lon": 26.884013,
+   "district": "Guzelbahce",
+   "kind": "service"
+  },
+  {
+   "id": "node/13800994972",
+   "name": "Macrocenter",
+   "chain": "migros",
+   "lat": 38.358493,
+   "lon": 26.874715,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13686973728",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.361436,
+   "lon": 26.883399,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11049415633",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.341292,
+   "lon": 26.864465,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382901568",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.378391,
+   "lon": 26.898039,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13686973729",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.361553,
+   "lon": 26.883627,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382901574",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.377073,
+   "lon": 26.885848,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1665284966",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.402428,
+   "lon": 27.117383,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13473069559",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.396372,
+   "lon": 27.069854,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9824778154",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.396494,
+   "lon": 27.096619,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5945891385",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.397965,
+   "lon": 27.100922,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5460442747",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.395105,
+   "lon": 27.101827,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13830817603",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.39586,
+   "lon": 27.067004,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10038616617",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.389845,
+   "lon": 27.073464,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11611617287",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.389116,
+   "lon": 27.117283,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7126790497",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.39279,
+   "lon": 27.101554,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13850154201",
+   "name": "Bim",
+   "chain": "bim",
+   "lat": 38.396218,
+   "lon": 27.112334,
+   "district": "Karabaglar",
+   "kind": "grocery"
+  },
+  {
+   "id": "node/6055033087",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.369587,
+   "lon": 27.09597,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/875508937",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.36345,
+   "lon": 27.105521,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9810907096",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.40166,
+   "lon": 27.123964,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10038616117",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.390106,
+   "lon": 27.073495,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7902542786",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.392979,
+   "lon": 27.078886,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5805932655",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.388497,
+   "lon": 27.076751,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14125487851",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.399742,
+   "lon": 27.122626,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9794890088",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.403537,
+   "lon": 27.120029,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13668290401",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.380098,
+   "lon": 27.108355,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14409318601",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.393671,
+   "lon": 27.079334,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13802889501",
+   "name": "Şok Market",
+   "chain": "sok",
+   "lat": 38.382449,
+   "lon": 27.109654,
+   "district": "Karabaglar",
+   "kind": "department_store"
+  },
+  {
+   "id": "node/14380689485",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.553033,
+   "lon": 27.055402,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13758897290",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.575598,
+   "lon": 27.062417,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380867794",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.551407,
+   "lon": 27.041207,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689488",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.549476,
+   "lon": 27.052204,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689480",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.55669,
+   "lon": 27.04598,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11431654672",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.579405,
+   "lon": 26.969597,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11407341535",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.604133,
+   "lon": 27.07478,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13269839341",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.582255,
+   "lon": 26.967136,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380867796",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.554104,
+   "lon": 27.044248,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380867790",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.556145,
+   "lon": 27.053767,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689478",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.556216,
+   "lon": 27.045543,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13758897287",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.57841,
+   "lon": 27.065349,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14392810303",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.581252,
+   "lon": 26.970289,
+   "district": "Menemen",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/10262166202",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.581792,
+   "lon": 26.96994,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380878514",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.548808,
+   "lon": 27.039956,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689486",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.55139,
+   "lon": 27.054088,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689494",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.547951,
+   "lon": 27.047948,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/851632369",
+   "name": "Migros Torbalı Dağıtım Merkezi",
+   "chain": "migros",
+   "lat": 38.211793,
+   "lon": 27.307707,
+   "district": "Torbali",
+   "kind": "industrial"
+  },
+  {
+   "id": "node/12007373299",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.244709,
+   "lon": 27.272874,
+   "district": "Torbali",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11045787025",
+   "name": "CarrefourSA Depo",
+   "chain": "carrefour",
+   "lat": 38.187587,
+   "lon": 27.360825,
+   "district": "Torbali",
+   "kind": "logistics"
+  },
+  {
+   "id": "way/357663320",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.324175,
+   "lon": 26.767853,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/1419919559",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.33245,
+   "lon": 26.775468,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13047854267",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.363568,
+   "lon": 26.771814,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11885055269",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.323371,
+   "lon": 26.750685,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11626920102",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.335568,
+   "lon": 26.770291,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5265458609",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.3701,
+   "lon": 26.842542,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/915525694",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.390351,
+   "lon": 26.74769,
+   "district": "Urla",
+   "kind": "mall"
+  },
+  {
+   "id": "node/14382850003",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.355459,
+   "lon": 26.792243,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13897601569",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.362943,
+   "lon": 26.772132,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5265423521",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.366614,
+   "lon": 26.836674,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14142816274",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.33221,
+   "lon": 26.76694,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14183718959",
+   "name": "BIM",
+   "chain": "bim",
+   "lat": 38.392127,
+   "lon": 26.748978,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382850005",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.356548,
+   "lon": 26.78854,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5265455233",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.370967,
+   "lon": 26.845225,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382901556",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.356457,
+   "lon": 26.78895,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11886432369",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.33198,
+   "lon": 26.766859,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13435746817",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.3709,
+   "lon": 26.851632,
+   "district": "Urla",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14023896748",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.196553,
+   "lon": 26.839588,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5769891655",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.193922,
+   "lon": 26.787022,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/2112657409",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.194671,
+   "lon": 26.833643,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11162021536",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.193614,
+   "lon": 26.833927,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11161987737",
+   "name": "Migros Jet",
+   "chain": "migros",
+   "lat": 38.210397,
+   "lon": 26.830535,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1795619699",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.190689,
+   "lon": 26.783687,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11162013617",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.210647,
+   "lon": 26.830633,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9992859804",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.19232,
+   "lon": 26.786685,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1536430123",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.197994,
+   "lon": 26.833692,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11161997628",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.195745,
+   "lon": 26.833889,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9888498394",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.193779,
+   "lon": 26.787663,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9913196717",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.289874,
+   "lon": 27.131688,
+   "district": "Menderes",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8443632453",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.276629,
+   "lon": 27.130087,
+   "district": "Menderes",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12000705341",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.255413,
+   "lon": 27.137659,
+   "district": "Menderes",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10816227232",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.802136,
+   "lon": 26.972961,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5992408613",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.797696,
+   "lon": 26.9658,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5992410460",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.790017,
+   "lon": 26.959309,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10816227261",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.803166,
+   "lon": 26.974684,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5992408341",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.798185,
+   "lon": 26.966438,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12620379450",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.798814,
+   "lon": 26.967817,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8486267117",
+   "name": "a101",
+   "chain": "a101",
+   "lat": 38.814369,
+   "lon": 26.980679,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8486267217",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.804275,
+   "lon": 26.977699,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11601450269",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.42906,
+   "lon": 27.416138,
+   "district": "Kemalpasa",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11601410125",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.428276,
+   "lon": 27.416193,
+   "district": "Kemalpasa",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12953454356",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.741976,
+   "lon": 26.840679,
+   "district": "Foca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13431083429",
+   "name": "BIM",
+   "chain": "bim",
+   "lat": 38.659877,
+   "lon": 26.754655,
+   "district": "Foca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14112223602",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.668842,
+   "lon": 26.756144,
+   "district": "Foca",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11096936570",
+   "name": "CarrefourSA mini",
+   "chain": "carrefour",
+   "lat": 38.670553,
+   "lon": 26.755121,
+   "district": "Foca",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/12817348501",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.309027,
+   "lon": 26.360452,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6822548185",
+   "name": "Migros",
+   "chain": "migros",
+   "lat": 38.325696,
+   "lon": 26.306759,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4406663396",
+   "name": "M Migros Alaçatı",
+   "chain": "migros",
+   "lat": 38.289235,
+   "lon": 26.382571,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13058103194",
+   "name": "Migros Jet Ilica",
+   "chain": "migros",
+   "lat": 38.30243,
+   "lon": 26.366245,
+   "district": "Cesme",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/2180112097",
+   "name": "MMM Migros Ilica",
+   "chain": "migros",
+   "lat": 38.305968,
+   "lon": 26.362736,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12892589301",
+   "name": "Migros Jet",
+   "chain": "migros",
+   "lat": 38.282376,
+   "lon": 26.375524,
+   "district": "Cesme",
+   "kind": "convenience"
+  },
+  {
+   "id": "way/772167111",
+   "name": "Macrocenter",
+   "chain": "migros",
+   "lat": 38.283996,
+   "lon": 26.370551,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13058103145",
+   "name": "Macrocenter Ilica",
+   "chain": "migros",
+   "lat": 38.305737,
+   "lon": 26.362421,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/1800203949",
+   "name": "Macrocenter Alaçatı",
+   "chain": "migros",
+   "lat": 38.289327,
+   "lon": 26.3838,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11093226088",
+   "name": "BİM",
+   "chain": "bim",
+   "lat": 38.284944,
+   "lon": 26.373012,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12895099301",
+   "name": "A101",
+   "chain": "a101",
+   "lat": 38.286524,
+   "lon": 26.37566,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12890542901",
+   "name": "CarrefourSA",
+   "chain": "carrefour",
+   "lat": 38.319515,
+   "lon": 26.301873,
+   "district": "Cesme",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8071567093",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.433283,
+   "lon": 27.144365,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9981822448",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.423449,
+   "lon": 27.132282,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796920446",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.419091,
+   "lon": 27.157763,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11898939864",
+   "name": "Şok Mini",
+   "chain": "sok",
+   "lat": 38.405703,
+   "lon": 27.100286,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/5223825521",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.42263,
+   "lon": 27.140511,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11357635400",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.40139,
+   "lon": 27.130126,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9804316600",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.431379,
+   "lon": 27.174849,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11126140713",
+   "name": "Şok Mini",
+   "chain": "sok",
+   "lat": 38.407698,
+   "lon": 27.111804,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/10779877606",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.409523,
+   "lon": 27.118341,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9794598510",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.409855,
+   "lon": 27.120171,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9814439873",
+   "name": "Şok Mini",
+   "chain": "sok",
+   "lat": 38.406969,
+   "lon": 27.104326,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/9794863403",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.408322,
+   "lon": 27.114068,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10957517966",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.404341,
+   "lon": 27.100917,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/11357635399",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.398649,
+   "lon": 27.131672,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5885202386",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.421598,
+   "lon": 27.143465,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3796920418",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.419519,
+   "lon": 27.162455,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11908097920",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.396882,
+   "lon": 27.08223,
+   "district": "Konak",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/5287446184",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.436543,
+   "lon": 27.141038,
+   "district": "Konak",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/1063398796",
+   "name": "Sokak",
+   "chain": "sok",
+   "lat": 38.409089,
+   "lon": 27.120569,
+   "district": "Konak",
+   "kind": "residential"
+  },
+  {
+   "id": "node/5287460083",
+   "name": "sokak bornova",
+   "chain": "sok",
+   "lat": 38.439205,
+   "lon": 27.145896,
+   "district": "Bornova",
+   "kind": "cafe"
+  },
+  {
+   "id": "node/6299228810",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.500757,
+   "lon": 27.055472,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11076377395",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.491548,
+   "lon": 27.069908,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11076364086",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.493417,
+   "lon": 27.073653,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4775746114",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.492157,
+   "lon": 27.038121,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5290397360",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.516807,
+   "lon": 27.065199,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/3793814419",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.517727,
+   "lon": 27.056373,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6299226904",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.496316,
+   "lon": 27.060515,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/13434389499",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.516552,
+   "lon": 27.041472,
+   "district": "Cigli",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11374246469",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.384681,
+   "lon": 27.058436,
+   "district": "Balcova",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382901552",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.383776,
+   "lon": 26.921367,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/12423157374",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.374539,
+   "lon": 26.870734,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11049415632",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.34129,
+   "lon": 26.864212,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/7864826785",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.362947,
+   "lon": 26.882422,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14382901550",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.377952,
+   "lon": 26.891859,
+   "district": "Guzelbahce",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/4430591597",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.387909,
+   "lon": 27.13503,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5805933854",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.389584,
+   "lon": 27.076649,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10278344748",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.394747,
+   "lon": 27.091315,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11083491102",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.400688,
+   "lon": 27.102042,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/6256626685",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.390659,
+   "lon": 27.08959,
+   "district": "Karabaglar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11898200767",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.395227,
+   "lon": 27.092689,
+   "district": "Karabaglar",
+   "kind": "convenience"
+  },
+  {
+   "id": "node/14380689489",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.549289,
+   "lon": 27.051723,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689483",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.559169,
+   "lon": 27.05189,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380867780",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.538002,
+   "lon": 27.033736,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/5992409945",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.612265,
+   "lon": 27.073804,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/10262166203",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.581697,
+   "lon": 26.971226,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689479",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.556366,
+   "lon": 27.045836,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380689495",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.549464,
+   "lon": 27.048301,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11407354890",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.603731,
+   "lon": 27.074813,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14380867795",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.55236,
+   "lon": 27.043192,
+   "district": "Menemen",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/9824953715",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.150392,
+   "lon": 27.360336,
+   "district": "Torbali",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14028964574",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.192625,
+   "lon": 26.786174,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/11162004274",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.207734,
+   "lon": 26.830316,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/14045807820",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.19902,
+   "lon": 26.837985,
+   "district": "Seferihisar",
+   "kind": "supermarket"
+  },
+  {
+   "id": "node/8443632452",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.277569,
+   "lon": 27.126632,
+   "district": "Menderes",
+   "kind": "supermarket"
+  },
+  {
+   "id": "way/933308458",
+   "name": "Sokullu Sokak",
+   "chain": "sok",
+   "lat": 38.286406,
+   "lon": 27.12192,
+   "district": "Menderes",
+   "kind": "tertiary"
+  },
+  {
+   "id": "node/4481395330",
+   "name": "Şok",
+   "chain": "sok",
+   "lat": 38.886922,
+   "lon": 27.06638,
+   "district": "Aliaga",
+   "kind": "supermarket"
+  }
+ ]
+}

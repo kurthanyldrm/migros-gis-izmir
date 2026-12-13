@@ -1,0 +1,81 @@
+/* ═══ CONFIG — sabitler, ilçe nüfusları, uç noktalar ═══ */
+window.CFG = (function () {
+
+  // İzmir metropol çekirdeği — analiz ızgarasının sınırları
+  const CORE = { s: 38.250, w: 26.930, n: 38.560, e: 27.370 };
+
+  // Tüm veri setinin kapsadığı alan (Çeşme–Aliağa–Torbalı dahil)
+  const WIDE = { s: 38.10, w: 26.25, n: 38.92, e: 27.48 };
+
+  /* TÜİK ADNKS ilçe nüfusları (yaklaşık, 2024) + ilçe merkez koordinatı.
+     Nüfus yüzeyi bu noktalardan Gauss ağırlıklı olarak türetilir.
+     r = etki yarıçapı (km) — ilçenin yayılımını temsil eder. */
+  const DISTRICTS = [
+    { n: 'Buca',        p: 523000, lat: 38.3900, lon: 27.1700, r: 6.0 },
+    { n: 'Karabağlar',  p: 474000, lat: 38.3700, lon: 27.1200, r: 5.0 },
+    { n: 'Bornova',     p: 458000, lat: 38.4700, lon: 27.2200, r: 6.0 },
+    { n: 'Karşıyaka',   p: 346000, lat: 38.4600, lon: 27.1100, r: 4.0 },
+    { n: 'Konak',       p: 325000, lat: 38.4189, lon: 27.1287, r: 4.0 },
+    { n: 'Bayraklı',    p: 318000, lat: 38.4620, lon: 27.1700, r: 3.8 },
+    { n: 'Çiğli',       p: 220000, lat: 38.4960, lon: 27.0680, r: 5.5 },
+    { n: 'Menemen',     p: 207000, lat: 38.6050, lon: 27.0700, r: 7.0 },
+    { n: 'Torbalı',     p: 206000, lat: 38.1550, lon: 27.3600, r: 7.0 },
+    { n: 'Gaziemir',    p: 141000, lat: 38.3230, lon: 27.1200, r: 4.0 },
+    { n: 'Ödemiş',      p: 127000, lat: 38.2290, lon: 27.9690, r: 7.0 },
+    { n: 'Kemalpaşa',   p: 119000, lat: 38.4260, lon: 27.4160, r: 6.5 },
+    { n: 'Aliağa',      p: 108000, lat: 38.8000, lon: 26.9700, r: 6.5 },
+    { n: 'Menderes',    p: 103000, lat: 38.2520, lon: 27.1340, r: 7.0 },
+    { n: 'Bergama',     p: 102000, lat: 39.1200, lon: 27.1800, r: 7.0 },
+    { n: 'Tire',        p:  86000, lat: 38.0890, lon: 27.7350, r: 6.0 },
+    { n: 'Balçova',     p:  76000, lat: 38.3900, lon: 27.0500, r: 2.6 },
+    { n: 'Urla',        p:  70000, lat: 38.3230, lon: 26.7660, r: 6.0 },
+    { n: 'Narlıdere',   p:  65000, lat: 38.3920, lon: 27.0000, r: 3.0 },
+    { n: 'Seferihisar', p:  56000, lat: 38.1970, lon: 26.8380, r: 6.0 },
+    { n: 'Çeşme',       p:  52000, lat: 38.3230, lon: 26.3060, r: 6.0 },
+    { n: 'Dikili',      p:  47000, lat: 39.0710, lon: 26.8900, r: 6.0 },
+    { n: 'Güzelbahçe',  p:  36000, lat: 38.3700, lon: 26.8900, r: 4.0 },
+    { n: 'Foça',        p:  35000, lat: 38.6690, lon: 26.7570, r: 5.0 }
+  ];
+
+  /* Önerilen dağıtım merkezi konumları — ana karayolu koridorlarına göre
+     bu çalışma kapsamında belirlenmiştir, Migros'un gerçek tesisleri değildir. */
+  const DCS = [
+    { n: 'DM-01 Kemalpaşa Koridoru', lat: 38.4310, lon: 27.3650, cap: 70 },
+    { n: 'DM-02 Çiğli / Menemen',    lat: 38.5250, lon: 27.0350, cap: 60 },
+    { n: 'DM-03 Gaziemir / Havaalanı', lat: 38.3050, lon: 27.1480, cap: 55 },
+    { n: 'DM-04 Torbalı Lojistik',   lat: 38.1750, lon: 27.3480, cap: 40 }
+  ];
+
+  const CHAINS = {
+    migros:    { label: 'Migros',      color: '#FF6B1A', own: true },
+    bim:       { label: 'BİM',         color: '#E4262C' },
+    a101:      { label: 'A101',        color: '#F5A623' },
+    sok:       { label: 'ŞOK',         color: '#F7D417' },
+    carrefour: { label: 'CarrefourSA', color: '#2E6BD6' }
+  };
+
+  // Overpass aynaları — sırayla denenir
+  const OVERPASS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+  ];
+
+  const OSRM   = 'https://router.project-osrm.org/route/v1/driving/';
+  const METEO  = 'https://api.open-meteo.com/v1/forecast';
+  const CENTER = [38.4237, 27.1428];
+
+  // Saat dilimine göre trafik çarpanı (1.0 = serbest akış)
+  const TRAFFIC = [
+    1.00, 0.95, 0.92, 0.92, 0.95, 1.05, 1.20, 1.45, 1.62, 1.40,
+    1.22, 1.18, 1.25, 1.22, 1.18, 1.25, 1.48, 1.70, 1.66, 1.42,
+    1.22, 1.12, 1.06, 1.02
+  ];
+
+  const CO2_PER_KM = 0.192;          // kg CO₂ / km, hafif ticari araç
+  const GRID_KM    = 1.0;            // analiz hücre boyu
+
+  return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
+           CENTER, TRAFFIC, CO2_PER_KM, GRID_KM };
+})();

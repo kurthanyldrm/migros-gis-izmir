@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İZMİR GIS COMMAND · Migros Mekânsal Karar Destek Sistemi</title>
+<meta name="description" content="Migros Ticaret A.Ş. İzmir vaka çalışması — canlı CBS tabanlı mağaza yeri planlama ve teslimat rotası optimizasyonu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ══ AÇILIŞ EKRANI ══ -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo">
+      <svg viewBox="0 0 120 120" class="boot-globe" aria-hidden="true">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#FF6B1A" stroke-width="1.2" opacity=".55"/>
+        <ellipse cx="60" cy="60" rx="46" ry="17" fill="none" stroke="#00E5FF" stroke-width="1" opacity=".45"/>
+        <ellipse cx="60" cy="60" rx="46" ry="33" fill="none" stroke="#00E5FF" stroke-width="1" opacity=".3"/>
+        <ellipse cx="60" cy="60" rx="17" ry="46" fill="none" stroke="#00E5FF" stroke-width="1" opacity=".45"/>
+        <ellipse cx="60" cy="60" rx="33" ry="46" fill="none" stroke="#00E5FF" stroke-width="1" opacity=".3"/>
+        <circle cx="60" cy="60" r="56" fill="none" stroke="#FF6B1A" stroke-width=".6" opacity=".25" class="boot-ring"/>
+      </svg>
+    </div>
+    <h1 class="boot-title">İZMİR <span>GIS</span> COMMAND</h1>
+    <p class="boot-sub">MIGROS TİCARET A.Ş. · MEKÂNSAL KARAR DESTEK SİSTEMİ</p>
+    <div id="boot-log" class="boot-log" role="status" aria-live="polite"></div>
+    <div class="boot-bar"><i id="boot-bar-fill"></i></div>
+    <button id="boot-skip" class="boot-skip" type="button">atla →</button>
+  </div>
+</div>
+
+<!-- ══ ÜST BAR ══ -->
+<header id="topbar">
+  <div class="tb-brand">
+    <span class="tb-dot"></span>
+    <strong>İZMİR GIS COMMAND</strong>
+    <span class="tb-sep">/</span>
+    <span class="tb-sub">Migros Mekânsal Karar Destek Sistemi</span>
+  </div>
+
+  <div class="tb-feeds" id="tb-feeds">
+    <div class="feed" id="feed-osm"    title="OpenStreetMap / Overpass veri kaynağı"><i></i><span>OSM</span></div>
+    <div class="feed" id="feed-osrm"   title="OSRM gerçek yol ağı rota motoru"><i></i><span>OSRM</span></div>
+    <div class="feed" id="feed-meteo"  title="Open-Meteo canlı hava durumu"><i></i><span>METEO</span></div>
+  </div>
+
+  <div class="tb-right">
+    <div class="tb-wx" id="tb-wx" title="İzmir canlı hava durumu — teslimat hızını etkiler">
+      <span class="wx-ico">◌</span><span class="wx-t">--°</span><span class="wx-d">bağlanıyor</span>
+    </div>
+    <div class="tb-clock"><span id="tb-time">--:--:--</span><small id="tb-date">—</small></div>
+  </div>
+</header>
+
+<!-- ══ SOL PANEL ══ -->
+<aside id="left" class="panel">
+  <div class="panel-scroll">
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">01</span>VERİ KATMANLARI</h2>
+      <div class="mod-b">
+        <label class="lyr" data-chain="migros"><input type="checkbox" id="ly-migros" checked><i style="--c:#FF6B1A"></i><span>Migros mağazaları</span><b id="n-migros">0</b></label>
+        <label class="lyr"><input type="checkbox" id="ly-comp"><i style="--c:#7A8CA3"></i><span>Rakip marketler</span><b id="n-comp">0</b></label>
+        <label class="lyr"><input type="checkbox" id="ly-heat"><i style="--c:#FF2D78"></i><span>Rekabet ısı haritası</span><b>HEAT</b></label>
+        <label class="lyr"><input type="checkbox" id="ly-vor"><i style="--c:#00E5FF"></i><span>Etki alanı (Voronoi)</span><b>POLY</b></label>
+        <label class="lyr"><input type="checkbox" id="ly-dc"><i style="--c:#00FFA3"></i><span>Dağıtım merkezleri</span><b id="n-dc">0</b></label>
+        <label class="lyr"><input type="checkbox" id="ly-alloc"><i style="--c:#00FFA3"></i><span>Mağaza→DM tahsisi</span><b>LINK</b></label>
+        <div class="lyr-foot">
+          <button class="btn btn-ghost" id="btn-rescan" type="button">⟳ Canlı yeniden tara</button>
+          <span class="src" id="src-label">kaynak: —</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">02</span>UYGUNLUK ANALİZİ<em>ağırlıklı çakıştırma</em></h2>
+      <div class="mod-b">
+        <p class="hint">1 km² hücre ızgarası üzerinde dört kriter normalize edilip ağırlıklandırılır. Kaydırıcıyı oynatın, harita anında yeniden hesaplanır.</p>
+        <div class="sld"><label>Nüfus potansiyeli<b id="w1v">40</b></label><input type="range" id="w1" min="0" max="100" value="40"></div>
+        <div class="sld"><label>Rekabet baskısı <small>(ters)</small><b id="w2v">25</b></label><input type="range" id="w2" min="0" max="100" value="25"></div>
+        <div class="sld"><label>Erişilebilirlik<b id="w3v">20</b></label><input type="range" id="w3" min="0" max="100" value="20"></div>
+        <div class="sld"><label>Yamyamlaşma cezası<b id="w4v">15</b></label><input type="range" id="w4" min="0" max="100" value="15"></div>
+        <div class="row2">
+          <button class="btn btn-prim" id="btn-suit" type="button">▶ Analizi çalıştır</button>
+          <button class="btn btn-ghost" id="btn-suit-off" type="button">temizle</button>
+        </div>
+        <div id="suit-out" class="suit-out" hidden>
+          <div class="suit-leg"><span>düşük</span><i class="grad"></i><span>yüksek</span></div>
+          <ol id="suit-list" class="suit-list"></ol>
+          <button class="btn btn-ghost sm" id="btn-export" type="button">⤓ GeoJSON indir</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">03</span>KAPSAMA BOŞLUKLARI</h2>
+      <div class="mod-b">
+        <p class="hint">Nüfuslu olup en yakın Migros'a <b id="gap-km-l">2.0</b> km'den uzak hücreler — hizmet açığı.</p>
+        <div class="sld"><label>Eşik mesafe<b id="gapv">2.0 km</b></label><input type="range" id="gapkm" min="5" max="60" value="20"></div>
+        <button class="btn btn-prim" id="btn-gap" type="button">▶ Boşlukları bul</button>
+        <div id="gap-out" class="kpi-mini" hidden></div>
+      </div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">04</span>KURYE SİMÜLASYONU<em>gerçek yol ağı</em></h2>
+      <div class="mod-b">
+        <p class="hint">Sipariş düşün: <b>haritaya tıklayın</b> ya da otomatik akışı başlatın. Sistem en uygun mağazayı seçer, OSRM'den gerçek sürüş rotasını alır ve kuryeyi yol üzerinde hareket ettirir.</p>
+        <div class="seg" role="group" aria-label="Atama stratejisi">
+          <button class="seg-b active" id="mode-opt" type="button">Optimize<small>gerçek sürüş süresi</small></button>
+          <button class="seg-b" id="mode-naive" type="button">Naif<small>kuş uçuşu en yakın</small></button>
+        </div>
+        <div class="row2">
+          <button class="btn btn-prim" id="btn-sim" type="button">▶ Akışı başlat</button>
+          <button class="btn btn-ghost" id="btn-order" type="button">+ Tek sipariş</button>
+        </div>
+        <div class="sld"><label>Sipariş yoğunluğu<b id="rate-v">orta</b></label><input type="range" id="rate" min="1" max="5" value="3"></div>
+        <label class="chk"><input type="checkbox" id="batch" checked><span>Toplu teslimat (3 siparişe kadar, en yakın komşu sıralaması)</span></label>
+        <label class="chk"><input type="checkbox" id="traffic" checked><span>Saat dilimine göre trafik + hava etkisi</span></label>
+        <button class="btn btn-ghost sm" id="btn-clear" type="button">⨯ Simülasyonu sıfırla</button>
+      </div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">05</span>KAYNAKLAR &amp; YÖNTEM</h2>
+      <div class="mod-b meta">
+        <p><b>Mağaza verisi:</b> OpenStreetMap, Overpass API ile canlı; erişilemezse Nominatim ile derlenmiş yerel yedek (411 nokta, ODbL).</p>
+        <p><b>Rotalama:</b> OSRM (Open Source Routing Machine) açık demo sunucusu — gerçek karayolu ağı üzerinde sürüş süresi ve geometrisi.</p>
+        <p><b>Hava:</b> Open-Meteo. <b>Jeokodlama:</b> Nominatim. <b>Altlık:</b> CARTO / OSM.</p>
+        <p><b>Nüfus:</b> TÜİK ADNKS ilçe nüfusları (yaklaşık), ilçe merkezlerinden Gauss ağırlıklı dağıtım.</p>
+        <p class="warn">Bu bir akademik çalışmadır. Migros'un kurumsal sistemleriyle bağlantısı yoktur; iç verisi kullanılmamıştır.</p>
+      </div>
+    </section>
+
+  </div>
+</aside>
+
+<!-- ══ HARİTA ══ -->
+<main id="mapwrap">
+  <div id="map"></div>
+  <div id="scan" class="scan" hidden><div class="scan-sweep"></div><div class="scan-txt">CANLI TARAMA</div></div>
+  <div id="crosshair" class="crosshair" hidden></div>
+  <div class="map-hud">
+    <div class="hud-coord" id="hud-coord">38.4237 N · 27.1428 E</div>
+    <div class="hud-scale" id="hud-zoom">z11</div>
+  </div>
+  <div class="map-tip" id="map-tip">haritaya tıkla → sipariş oluştur</div>
+</main>
+
+<!-- ══ SAĞ PANEL ══ -->
+<aside id="right" class="panel">
+  <div class="panel-scroll">
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">◆</span>CANLI TELEMETRİ</h2>
+      <div class="mod-b">
+        <div class="kpis">
+          <div class="kpi"><b id="k-act">0</b><span>aktif kurye</span></div>
+          <div class="kpi"><b id="k-done">0</b><span>teslim edildi</span></div>
+          <div class="kpi"><b id="k-km">0.0</b><span>toplam km</span></div>
+          <div class="kpi"><b id="k-avg">—</b><span>ort. teslimat</span></div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-h"><span>Optimize vs Naif kazanım</span><b id="k-gain">—</b></div>
+          <div class="gauge-bar"><i id="gain-bar"></i></div>
+          <small id="gain-note">iki modda da sipariş tamamlanınca karşılaştırma açılır</small>
+        </div>
+        <div class="kpis kpis-2">
+          <div class="kpi sm"><b id="k-co2">0.0</b><span>kg CO₂</span></div>
+          <div class="kpi sm"><b id="k-eta">—</b><span>en yakın ETA</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">◆</span>AKTİF GÖREVLER</h2>
+      <div class="mod-b"><div id="tasks" class="tasks"><p class="empty">görev yok — haritaya tıklayın</p></div></div>
+    </section>
+
+    <section class="mod">
+      <h2 class="mod-h"><span class="mh-i">◆</span>MAĞAZA AĞI</h2>
+      <div class="mod-b">
+        <div id="chain-bars" class="bars"></div>
+        <div class="split" id="top-dist"></div>
+      </div>
+    </section>
+
+    <section class="mod mod-log">
+      <h2 class="mod-h"><span class="mh-i">◆</span>SİSTEM GÜNLÜĞÜ</h2>
+      <div class="mod-b"><div id="log" class="log" role="log" aria-live="polite"></div></div>
+    </section>
+
+  </div>
+</aside>
+
+<button id="toggle-left"  class="pt pt-l" type="button" aria-label="Sol paneli aç/kapat">‹</button>
+<button id="toggle-right" class="pt pt-r" type="button" aria-label="Sağ paneli aç/kapat">›</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+<script src="js/seed-data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
