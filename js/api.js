@@ -225,6 +225,34 @@ out center tags;`;
     }
   }
 
+  /* ── 2b · İZOKRON (Valhalla) ───────────────────────────────
+     Gerçek yol ağı üzerinde n dakikalık sürüş erişim poligonu. */
+  const isoCache = new Map();
+  async function isochrone(lat, lon, minutes = [5, 10, 15], costing = 'auto') {
+    const key = `${lat.toFixed(4)},${lon.toFixed(4)},${costing},${minutes.join('-')}`;
+    if (isoCache.has(key)) return isoCache.get(key);
+    const p = (async () => {
+      const body = {
+        locations: [{ lat, lon }], costing,
+        contours: minutes.map(t => ({ time: t })),
+        polygons: true, denoise: 0.4, generalize: 60
+      };
+      const url = 'https://valhalla1.openstreetmap.de/isochrone?json=' +
+                  encodeURIComponent(JSON.stringify(body));
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 22000);
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(to);
+      if (!r.ok) throw new Error('valhalla ' + r.status);
+      const j = await r.json();
+      if (!j.features?.length) throw new Error('bos izokron');
+      return j;                      // en büyük konturdan küçüğe sıralı gelir
+    })();
+    isoCache.set(key, p);
+    p.catch(() => isoCache.delete(key));
+    return p;
+  }
+
   /* ── 3 · HAVA DURUMU ───────────────────────────────────────── */
   async function weather() {
     const u = `${C.METEO}?latitude=38.4237&longitude=27.1428` +
@@ -244,13 +272,13 @@ out center tags;`;
   }
 
   const WX = {
-    0: ['☀', 'açık'], 1: ['🌤', 'az bulutlu'], 2: ['⛅', 'parçalı'], 3: ['☁', 'kapalı'],
-    45: ['🌫', 'sisli'], 48: ['🌫', 'kırağı sis'],
-    51: ['🌦', 'çisenti'], 53: ['🌦', 'çisenti'], 55: ['🌦', 'yoğun çisenti'],
-    61: ['🌧', 'hafif yağmur'], 63: ['🌧', 'yağmur'], 65: ['🌧', 'kuvvetli yağmur'],
-    71: ['🌨', 'kar'], 73: ['🌨', 'kar'], 75: ['🌨', 'yoğun kar'],
-    80: ['🌦', 'sağanak'], 81: ['🌧', 'sağanak'], 82: ['⛈', 'kuvvetli sağanak'],
-    95: ['⛈', 'gök gürültülü'], 96: ['⛈', 'dolulu fırtına'], 99: ['⛈', 'şiddetli fırtına']
+    0: 'açık', 1: 'az bulutlu', 2: 'parçalı bulutlu', 3: 'kapalı',
+    45: 'sisli', 48: 'kırağılı sis',
+    51: 'çisenti', 53: 'çisenti', 55: 'yoğun çisenti',
+    61: 'hafif yağmur', 63: 'yağmur', 65: 'kuvvetli yağmur',
+    71: 'kar', 73: 'kar', 75: 'yoğun kar',
+    80: 'sağanak', 81: 'sağanak', 82: 'kuvvetli sağanak',
+    95: 'gök gürültülü', 96: 'dolulu fırtına', 99: 'şiddetli fırtına'
   };
 
   /* ── 4 · TERS JEOKODLAMA (sipariş adresi) ──────────────────── */
@@ -278,5 +306,6 @@ out center tags;`;
     return p;
   }
 
-  return { haversine, bearing, loadLive, fromSeed, route, table, weather, reverse, WX, classify };
+  return { haversine, bearing, loadLive, fromSeed, route, table, isochrone,
+           weather, reverse, WX, classify };
 })();

@@ -27,6 +27,8 @@ Sunumda internet olmasa bile uygulama açılır — 411 noktalı yerel veri seti
 | **Overpass API** (OpenStreetMap) | Migros ve rakip mağaza konumları, canlı sorgu | Evet, anahtarsız |
 | **Nominatim** (OpenStreetMap) | Yedek mağaza araması + sipariş adreslerinin ters jeokodlanması | Evet, anahtarsız |
 | **OSRM** (Open Source Routing Machine) | Gerçek karayolu ağı üzerinde rota geometrisi, mesafe ve sürüş süresi; çok hedefli süre matrisi | Evet, anahtarsız |
+| **Valhalla** | 5/10/15 dakikalık gerçek sürüş izokronları | Evet, anahtarsız |
+| **OpenFreeMap** | 3D görünüm için vektör döşemeler ve bina yükseklikleri | Evet, anahtarsız |
 | **Open-Meteo** | İzmir canlı hava durumu — teslimat süresi katsayısını etkiler | Evet, anahtarsız |
 | **Esri World Dark Gray Canvas** | Harita altlığı | Evet, anahtarsız |
 | **TÜİK ADNKS** | İlçe nüfusları (koda gömülü, yaklaşık değerler) | — |
@@ -48,7 +50,12 @@ Mağaza verisi ODbL lisanslıdır (© OpenStreetMap katkıcıları).
 Migros mağazaları, rakip marketler (BİM / A101 / ŞOK / CarrefourSA), rekabet ısı haritası,
 Voronoi etki alanları, önerilen dağıtım merkezleri ve mağaza→DM tahsis ağı.
 
-### 02 · Uygunluk analizi (ağırlıklı çakıştırma)
+### 02 · İzokron — gerçek sürüş erişimi
+Valhalla yol ağı motorundan **5 / 10 / 15 dakikalık sürüş poligonları**. Voronoi'nin
+kuş uçuşu varsayımının aksine gerçek servis alanını gösterir; araç, kurye ve yaya
+modları ayrı hesaplanır.
+
+### 03 · Uygunluk analizi (ağırlıklı çakıştırma)
 İzmir metropol çekirdeği **1 km² hücrelik ızgaraya** bölünür. Her hücre için dört kriter
 hesaplanır, 0–1 aralığına normalize edilir (%98'lik dilimle uç değer kırpması) ve
 kaydırıcılardaki ağırlıklarla birleştirilir:
@@ -67,11 +74,56 @@ uzak 8 aday saha işaretlenir ve **GeoJSON** olarak dışa aktarılabilir (QGIS/
 dışıdır. Marketler yalnızca karada ve yerleşim içinde bulunduğundan bu, İzmir Körfezi'ni
 ve boş kırsal alanları ayrı bir kıyı verisi gerektirmeden eler.
 
-### 03 · Kapsama boşlukları
+### 04 · Model doğrulama ve kalibrasyon — projenin omurgası
+Hocanın soracağı ilk soru: *"Modelin doğru olduğunu nereden biliyorsun?"*
+
+Model işe yarıyorsa mevcut Migros mağazaları yüksek skorlu hücrelere düşmeli.
+Sistem, gerçek mağaza hücrelerinin skor dağılımını boş hücrelerle karşılaştırıp
+**AUC** (Mann-Whitney U) hesaplar: *rastgele bir gerçek mağaza hücresinin skoru,
+rastgele bir boş hücreden kaç olasılıkla yüksek?* 0,50 kör tahmindir.
+
+Doğrulamada iki düzeltme yapılır: yamyamlaşma cezası çıkarılır (o terim "mevcutlara
+göre YENİ mağaza nereye" sorusuna aittir, her gerçek mağazayı haksız cezalandırırdı)
+ve erişilebilirlik yalnızca rakiplerden hesaplanır (yoksa mağaza kendi varlığıyla
+skorunu şişirir).
+
+**Kalibrasyon** düğmesi ağırlıkları elle seçmek yerine, Migros'un gerçek yerleşimini
+en iyi açıklayan kombinasyonu 400 denemelik rastgele aramayla bulur. Kriterlerin
+**işareti de serbesttir**, yani bir kriterin yönü veriden öğrenilir.
+
+**Bulgu:** elle seçilen ağırlıklarla AUC 0,60 (zayıf). Kalibrasyon sonrası **0,77
+(güçlü)** — ve bulduğu ağırlıklar rekabet terimini **negatif** çeviriyor. Yani veri,
+Migros'un rakiplerden kaçmadığını, tam tersine **rakiplerin yoğun olduğu ticari
+koridorlara yerleştiğini** söylüyor (perakende aglomerasyonu). Tek başına
+açıklayıcılıkta erişilebilirlik 0,75, nüfus 0,64, "rakipten uzaklık" ise 0,25 —
+yani tersine çevrildiğinde 0,75. Bu, sunumun "yakındaki BİM/A101/ŞOK talebi
+olumsuz etkiler" varsayımını verinin reddettiği anlamına geliyor.
+
+### 05 · Kapsama boşlukları
 Nüfuslu olup en yakın Migros'a eşik mesafeden uzak hücreler — hizmet açığı olan alanlar.
 Eşik 0,5–6,0 km arasında ayarlanabilir.
 
-### 04 · Kurye simülasyonu
+### 06 · Huff modeli (1963) — pazar payı
+Sunumun kaynakçasındaki Huff modeli burada çalışıyor. Müşterinin j mağazasını seçme
+olasılığı = çekicilik ÷ mesafe^β, **tüm rakipler dahil** normalize edilir. Çekicilik
+mağaza türünden türetilir (Macrocenter > AVM içi > süpermarket > büfe formatı).
+
+Çıktı: her hücrede **Migros pazar payı** (ıraksak renk ölçeği: rakip güçlü ↔ nötr ↔
+Migros güçlü) ve mağaza başına yakalanan talep payı. β kaydırıcısı mesafe duyarlılığını
+değiştirir, yüzey anında yeniden çözülür.
+
+### 07 · Duyarlılık analizi (Monte Carlo)
+*"Ağırlıkları siz seçtiniz"* itirazının cevabı. Ağırlıklar yüzlerce kez rastgele
+seçilir; her senaryoda ilk 8'e giren sahalar sayılır. Denemelerin ≥%60'ında listede
+kalan sahalar **ağırlık seçiminden bağımsız olarak sağlam** adaylardır.
+
+### 08 · Senaryo — "buraya mağaza açarsak ne olur?"
+Haritaya sanal mağaza koyun. Sistem Huff'u ve kapsamayı yeniden çözüp öncesi/sonrası
+farkı raporlar: Migros pazar payındaki puan değişimi, nüfus ağırlıklı ortalama
+mesafedeki düşüş, kapanan hizmet açığı hücresi ve **hangi mevcut mağazadan ne kadar
+pay çalındığı** (yamyamlaşma). Projeyi bir haritadan karar aracına çeviren modül.
+
+### 09 · Kurye simülasyonu
 Haritaya tıklayın ya da otomatik akışı başlatın:
 
 1. Sipariş noktası **Nominatim ile ters jeokodlanır** (gerçek mahalle/cadde adı).
@@ -87,10 +139,31 @@ Haritaya tıklayın ya da otomatik akışı başlatın:
 Sağ paneldeki **Optimize vs Naif** göstergesi iki stratejinin sipariş başına km değerini
 karşılaştırır — ölçülen kazanım tipik olarak **%20–30** aralığındadır.
 
+Harita altındaki **zaman makinesi** ile saati kaydırın: trafik katsayısı ve sipariş
+yoğunluğu saat dilimine göre değişir, 24 saati oynatıp yoğun saat davranışını izleyin.
+
+### 10 · Filo boyutlandırma
+Poisson varışlı kesikli olay kuyruğu. Her filo büyüklüğü için SLA aşım oranı, kurye
+doluluğu ve bekleme süreleri simüle edilir; hedefi tutturan **en küçük kararlı filo**
+önerilir. Hizmet süresi, çalıştırdığınız kurye simülasyonundan ölçülür.
+
+### 11 · 3D şehir görünümü
+MapLibre GL + OpenFreeMap vektör döşemeleri. Binalar gerçek yüksekliğiyle yükselir,
+analiz yüzeyi **veri sütunlarına** dönüşür, kuryeler 3D sahnede rotaları üzerinde
+ilerler. `R` tuşu otomatik dönüş.
+
 ---
 
 ## Klavye kısayolları
-`S` akışı başlat/durdur · `O` tek sipariş · `A` uygunluk analizi
+`S` akışı başlat/durdur · `O` tek sipariş · `A` uygunluk analizi · `H` Huff ·
+`D` 3D görünüm · `R` 3D'de otomatik dönüş
+
+## Tasarım notu
+Grafikler ve renk ölçekleri belirli kurallara göre kurulmuştur: sıralı büyüklük için
+**tek tonlu** ölçek (gökkuşağı değil), kutupluluk için nötr gri orta noktalı **ıraksak**
+ölçek, kategoriler için renk körlüğü ayrımı sayısal olarak doğrulanmış sabit sıralı
+palet. Her grafikte eksen, birim ve referans çizgisi vardır; noktalara imleçle
+gelince değer okunur.
 
 ---
 
@@ -104,6 +177,8 @@ migros-gis/
 ├── js/config.js          ilçe nüfusları, dağıtım merkezleri, uç noktalar
 ├── js/api.js             Overpass · Nominatim · OSRM · Open-Meteo katmanı
 ├── js/analysis.js        ızgara, nüfus yüzeyi, ağırlıklı çakıştırma, Voronoi, tahsis
+├── js/models.js          Huff, doğrulama, kalibrasyon, duyarlılık, senaryo, filo
+├── js/view3d.js          MapLibre 3D sahne
 ├── js/sim.js             kurye simülasyon motoru
 ├── js/ui.js              telemetri, günlük, açılış dizisi
 ├── js/app.js             harita ve olay bağlantıları
@@ -116,8 +191,15 @@ migros-gis/
 
 ## Sınırlar ve dürüst notlar
 
-- **Erişilebilirlik vekil değişkendir.** Gerçek erişilebilirlik için yol ağı üzerinde
-  isokron (servis alanı) analizi gerekir; burada perakende yoğunluğu vekil olarak kullanıldı.
+- **Erişilebilirlik iki yerde farklı tanımlıdır.** Izgara analizinde perakende yoğunluğu
+  vekil değişken olarak kullanılır; gerçek sürüş erişimi için ayrı izokron modülü vardır.
+  Vekil değişken, rekabet kriteriyle kısmen aynı şeyi ölçer (ikisi de yakındaki mağaza
+  sayısına dayanır) — kalibrasyonun elle seçilen ağırlıklardan daha iyi sonuç vermesinin
+  sebeplerinden biri budur.
+- **Huff çekiciliği mağaza alanı değil, tür vekilidir.** OSM'de satış alanı verisi
+  güvenilir biçimde bulunmadığından format üzerinden atanmıştır.
+- **Kalibrasyon aynı veriyle hem eğitilir hem ölçülür.** Ayrı bir test kümesi yoktur;
+  AUC değeri bu yüzden iyimser taraftadır. Rapora yazarken bunu belirtin.
 - **Nüfus yüzeyi yaklaşıktır.** İlçe merkezlerinden Gauss dağıtımla türetilmiştir;
   mahalle düzeyinde TÜİK verisi veya nüfus ızgarası daha doğru sonuç verir.
   Rapora yazmadan önce ilçe nüfuslarını TÜİK'ten güncel değerlerle doğrulayın.

@@ -27,37 +27,28 @@ window.UI = (function () {
     $('#tb-date').textContent = `${d.getDate()} ${AY[d.getMonth()]} ${d.getFullYear()}`.toUpperCase();
   }
 
-  /* ── açılış dizisi ── */
+  /* ── açılış: kısa ve gerçek; sahte terminal akışı yok ── */
   const BOOT = [
-    ['SİSTEM', 'çekirdek yükleniyor', 60],
-    ['HARİTA', 'CARTO altlık döşemeleri bağlandı', 60],
-    ['GEOM',   'Turf.js mekânsal motor hazır', 55],
-    ['VERİ',   'OpenStreetMap / Overpass sorgusu gönderiliyor', 70],
-    ['ROTA',   'OSRM yol ağı motoru sorgulanıyor', 60],
-    ['METEO',  'Open-Meteo canlı hava akışı', 55],
-    ['IZGARA', '1 km² analiz ızgarası kuruluyor', 70],
-    ['HAZIR',  'komuta merkezi devrede', 40]
+    'mekânsal motor hazırlanıyor',
+    'perakende noktaları okunuyor',
+    'analiz ızgarası kuruluyor'
   ];
   function boot(onDone) {
-    const box = $('#boot-log'), bar = $('#boot-bar-fill');
+    const st = $('#boot-status'), bar = $('#boot-bar-fill');
     let i = 0, killed = false;
     const finish = () => {
       if (killed) return; killed = true;
       $('#boot').classList.add('gone');
-      setTimeout(onDone, 150);
+      setTimeout(onDone, 120);
     };
     $('#boot-skip').onclick = finish;
     (function step() {
       if (killed) return;
-      if (i >= BOOT.length) return setTimeout(finish, 420);
-      const [tag, txt] = BOOT[i];
-      const d = document.createElement('div');
-      d.innerHTML = `<u>[${tag}]</u> ${txt} … <b>OK</b>`;
-      box.append(d);
-      if (box.children.length > 7) box.firstChild.remove();
+      if (i >= BOOT.length) return setTimeout(finish, 260);
+      st.textContent = BOOT[i];
       bar.style.width = ((i + 1) / BOOT.length * 100) + '%';
       i++;
-      setTimeout(step, BOOT[i - 1][2] * 3 + Math.random() * 90);
+      setTimeout(step, 300);
     })();
     return { finish };
   }

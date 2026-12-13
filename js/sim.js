@@ -16,16 +16,24 @@ window.SIM = (function () {
     naive: { n: 0, km: 0, min: 0 }
   };
 
-  const ICON = ['🛵', '🚐', '🛵', '🚲'];
+  // Kurye işareti — yön gösteren sade bir ok; emoji kullanılmaz
+  const ICON = `<svg class="courier" width="16" height="16" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="7" fill="#0B0E13" stroke="#4C8DF6" stroke-width="1.4"/>
+    <path d="M8 3.6 L11.4 11.6 L8 9.6 L4.6 11.6 Z" fill="#4C8DF6"/></svg>`;
 
   function init(c) { ctx = c; }
 
+  // Zaman makinesi: opts.hour >= 0 ise o saat, değilse gerçek saat
+  function hourNow() {
+    const h = ctx.opts.hour;
+    return (h != null && h >= 0) ? h : new Date().getHours();
+  }
   function trafficFactor() {
     if (!ctx.opts.traffic) return 1;
-    const h = new Date().getHours();
     const w = ctx.opts.weather?.penalty || 1;
-    return C.TRAFFIC[h] * w;
+    return C.TRAFFIC[hourNow()] * w;
   }
+  const demandFactor = () => C.DEMAND[hourNow()];
 
   /* ── mağaza seçimi ──────────────────────────────────────── */
   async function pickStore(dest) {
@@ -78,7 +86,7 @@ window.SIM = (function () {
     ctx.log(`<span class="inf">${id}</span> sipariş alındı`, 'inf');
 
     o.marker = L.marker(dest, {
-      icon: L.divIcon({ className: '', html: '<div class="pin-order"></div>', iconSize: [13, 13], iconAnchor: [7, 7] })
+      icon: L.divIcon({ className: '', html: '<div class="pin-order"></div>', iconSize: [9, 9], iconAnchor: [5, 5] })
     }).addTo(ctx.layer.orders).bindPopup(`<div class="pp-t">${id}</div><div class="pp-r">durum<b>sırada</b></div>`);
 
     A.reverse(dest[0], dest[1]).then(a => {
@@ -144,16 +152,15 @@ window.SIM = (function () {
     c.total = c.cum[c.cum.length - 1] || 1;
 
     c.line = L.polyline(coords, {
-      color: ctx.opts.mode === 'naive' ? '#7D90A6' : '#00E5FF',
+      color: ctx.opts.mode === 'naive' ? '#6B7684' : '#2E5F9E',
       weight: 2.2, opacity: .55, dashArray: fallback ? '5,6' : null
     }).addTo(ctx.layer.routes);
     c.trail = L.polyline([coords[0]], {
-      color: ctx.opts.mode === 'naive' ? '#FFC53D' : '#00FFA3', weight: 3.4, opacity: .95
+      color: ctx.opts.mode === 'naive' ? '#B8871F' : '#4C8DF6', weight: 2.6, opacity: .9
     }).addTo(ctx.layer.routes);
 
     c.marker = L.marker(coords[0], {
-      icon: L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11],
-        html: `<div class="courier">${ICON[(couriers.length) % ICON.length]}</div>` }),
+      icon: L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: ICON }),
       zIndexOffset: 800
     }).addTo(ctx.layer.couriers);
 
@@ -190,10 +197,7 @@ window.SIM = (function () {
 
       c.marker.setLatLng(pos);
       const el = c.marker.getElement()?.firstChild;
-      if (el) {
-        const br = A.bearing(a, b);
-        el.style.transform = `scaleX(${br > 180 ? -1 : 1})`;
-      }
+      if (el) el.style.transform = `rotate(${A.bearing(a, b).toFixed(0)}deg)`;
       c.trail.setLatLngs([...c.coords.slice(0, i), pos]);
       c.progress = p;
 
@@ -205,8 +209,8 @@ window.SIM = (function () {
           leg.delivered = true;
           leg.order.state = 'delivered';
           leg.order.marker?.setIcon(L.divIcon({
-            className: '', iconSize: [11, 11], iconAnchor: [6, 6],
-            html: '<div style="width:11px;height:11px;border-radius:50%;background:#00FFA3;border:2px solid #04291e;box-shadow:0 0 10px #00FFA3"></div>'
+            className: '', iconSize: [9, 9], iconAnchor: [5, 5],
+            html: '<div class="pin-done"></div>'
           }));
           const mins = PREP + (c.min - PREP - DROP * c.stops.length) * (acc / (c.km || 1)) + DROP * li;
           stats.done++; stats.minSum += mins;
@@ -258,7 +262,9 @@ window.SIM = (function () {
     const loop = () => {
       if (!running) return;
       addOrder(randomDest());
-      flowTimer = setTimeout(loop, RATE[ctx.opts.rate] * (0.65 + Math.random() * 0.7));
+      const d = Math.max(0.15, demandFactor());        // saat dilimi talebi
+      flowTimer = setTimeout(loop,
+        RATE[ctx.opts.rate] / d * (0.65 + Math.random() * 0.7));
     };
     loop();
     ctx.log('otomatik sipariş akışı <span class="ok">AÇIK</span>', 'inf');
@@ -285,7 +291,7 @@ window.SIM = (function () {
 
   return {
     init, addOrder, startFlow, stopFlow, reset, randomDest,
-    orders, couriers, stats,
+    orders, couriers, stats, trafficFactor, demandFactor, hourNow,
     isRunning: () => running,
     active: () => couriers.filter(c => !c.done).length
   };

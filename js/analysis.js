@@ -52,12 +52,18 @@ window.ANALYSIS = (function () {
 
       // erişilebilirlik vekili — 1.5 km içindeki toplam perakende yoğunluğu
       // (ticari sokak varlığı = araç/yaya erişimi göstergesi)
-      let acc = 0;
+      // accC: yalnızca rakiplerden hesaplanan sürüm. Model doğrulamada kullanılır;
+      // Migros'un kendisi terime girmediği için mağaza hücreleri kendi skorunu şişirmez.
+      let acc = 0, accC = 0;
       for (const s of stores) {
         const d = haversine(p, [s.lat, s.lon]);
-        if (d < 1.5) acc += 1 / (0.45 + d);
+        if (d < 1.5) {
+          const w = 1 / (0.45 + d);
+          acc += w;
+          if (s.chain !== 'migros') accC += w;
+        }
       }
-      c.acc = acc;
+      c.acc = acc; c.accC = accC;
 
       // en yakın Migros — yamyamlaşma ve kapsama için
       let dmin = Infinity, who = null;
@@ -83,11 +89,13 @@ window.ANALYSIS = (function () {
     const mPop = q(land.map(c => c.pop), .98) || 1;
     const mCmp = q(land.map(c => c.comp), .98) || 1;
     const mAcc = q(land.map(c => c.acc), .98) || 1;
+    const mAccC = q(land.map(c => c.accC), .98) || 1;
 
     for (const c of GRID) {
       c.nPop = Math.min(1, c.pop / mPop);
       c.nComp = Math.min(1, c.comp / mCmp);
       c.nAcc = Math.min(1, c.acc / mAcc);
+      c.nAccC = Math.min(1, c.accC / mAccC);
       // 1.2 km'den yakın mevcut Migros → yamyamlaşma riski
       c.nCan = Math.exp(-(c.dMig * c.dMig) / (2 * 1.2 * 1.2));
     }
@@ -165,23 +173,38 @@ window.ANALYSIS = (function () {
     return { links, load, totalKm: links.reduce((a, b) => a + b.km, 0) };
   }
 
-  /* ── skor → renk (viridis benzeri, koyu arka plana uygun) ── */
-  const RAMP = [
-    [0.00, [27, 42, 82]], [0.25, [45, 111, 168]], [0.45, [53, 179, 160]],
-    [0.65, [207, 217, 59]], [0.82, [255, 146, 72]], [1.00, [255, 45, 120]]
-  ];
-  function ramp(t) {
+  /* ── renk ölçekleri ──────────────────────────────────────
+     Sıralı (magnitude): TEK renk tonu, koyudan açığa. Gökkuşağı değil.
+     Iraksak (kutupluluk): iki ton + nötr gri orta nokta.             */
+
+  function interp(stops, t) {
     t = Math.max(0, Math.min(1, t));
-    for (let i = 1; i < RAMP.length; i++) {
-      if (t <= RAMP[i][0]) {
-        const [t0, c0] = RAMP[i - 1], [t1, c1] = RAMP[i];
-        const f = (t - t0) / (t1 - t0);
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const [t0, c0] = stops[i - 1], [t1, c1] = stops[i];
+        const f = (t1 - t0) ? (t - t0) / (t1 - t0) : 0;
         return `rgb(${c0.map((v, j) => Math.round(v + (c1[j] - v) * f)).join(',')})`;
       }
     }
-    return 'rgb(255,45,120)';
+    const last = stops[stops.length - 1][1];
+    return `rgb(${last.join(',')})`;
   }
 
+  // Uygunluk skoru — tek tonlu kehribar ölçeği (koyu altlıkta okunur)
+  const SEQ = [
+    [0.00, [34, 40, 49]], [0.22, [62, 47, 28]], [0.45, [94, 67, 24]],
+    [0.68, [138, 90, 22]], [0.86, [186, 118, 24]], [1.00, [236, 154, 51]]
+  ];
+  const ramp = t => interp(SEQ, t);
+
+  // Huff pazar payı — ıraksak: rakip güçlü (teal) ↔ nötr gri ↔ Migros güçlü (turuncu)
+  const DIV = [
+    [0.00, [42, 123, 145]], [0.25, [78, 148, 164]], [0.50, [85, 93, 104]],
+    [0.75, [194, 122, 42]], [1.00, [243, 107, 33]]
+  ];
+  const rampDiv = t => interp(DIV, t);
+
   const grid = () => GRID;
-  return { compute, score, candidates, gaps, voronoi, allocate, ramp, grid, populationAt };
+  return { compute, score, candidates, gaps, voronoi, allocate,
+           ramp, rampDiv, grid, populationAt };
 })();

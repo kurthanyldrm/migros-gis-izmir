@@ -46,12 +46,16 @@ window.CFG = (function () {
     { n: 'DM-04 Torbalı Lojistik',   lat: 38.1750, lon: 27.3480, cap: 40 }
   ];
 
+  /* Kategorik palet — sabit sıra, asla döngüye sokulmaz.
+     Zincirlerin kendi marka renkleri birbirine çok yakın (dört ayrı kırmızı-sarı)
+     olduğundan ayırt edilebilir bir kategorik set kullanılır; satırlar zaten
+     doğrudan etiketli. Renk körlüğü ayrımı doğrulanmıştır. */
   const CHAINS = {
-    migros:    { label: 'Migros',      color: '#FF6B1A', own: true },
-    bim:       { label: 'BİM',         color: '#E4262C' },
-    a101:      { label: 'A101',        color: '#F5A623' },
-    sok:       { label: 'ŞOK',         color: '#F7D417' },
-    carrefour: { label: 'CarrefourSA', color: '#2E6BD6' }
+    migros:    { label: 'Migros',      color: '#F36B21', own: true },
+    bim:       { label: 'BİM',         color: '#5B93F0' },
+    a101:      { label: 'A101',        color: '#199077' },
+    sok:       { label: 'ŞOK',         color: '#9A6AD4' },
+    carrefour: { label: 'CarrefourSA', color: '#B8871F' }
   };
 
   // Overpass aynaları — sırayla denenir
@@ -73,9 +77,16 @@ window.CFG = (function () {
     1.22, 1.12, 1.06, 1.02
   ];
 
+  // Saat dilimine göre online sipariş talep çarpanı (1.0 = gün ortalaması)
+  const DEMAND = [
+    0.18, 0.10, 0.06, 0.05, 0.05, 0.08, 0.18, 0.35, 0.55, 0.78,
+    0.95, 1.25, 1.45, 1.20, 1.00, 1.05, 1.30, 1.70, 2.05, 1.95,
+    1.55, 1.05, 0.62, 0.32
+  ];
+
   const CO2_PER_KM = 0.192;          // kg CO₂ / km, hafif ticari araç
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, CO2_PER_KM, GRID_KM };
 })();
