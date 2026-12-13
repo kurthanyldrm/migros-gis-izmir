@@ -554,13 +554,13 @@
     runSuitability(true);                       // uygunluk yüzeyi + aday sahalar
     step(.25);
     await new Promise(r => setTimeout(r, 30));
-    runHuff();                                  // rekabet konumu için pazar payı
+    runCompetition();                           // sepet bazlı rekabet konumu
     step(.4);
 
     const p = finParams(), beta = +$('#beta').value / 10;
     M.resetScale();
     const res = await M.appraiseAll(STORES, window.__CANDS, p, beta,
-      f => step(.4 + f * .55));
+      f => step(.4 + f * .55), wideShare());
     FIN_RESULTS = res;
 
     const cellOf = r => AN.grid().find(c =>
@@ -651,7 +651,74 @@
     });
   }
 
-  /* ═══════════ 10 · YATIRIM DEĞERLENDİRME ═══════════ */
+  /* ═══════════ 09 · RAKİP KONUMLANDIRMA ═══════════ */
+  const wideShare = () => +$('#wide').value / 100;
+
+  function runCompetition() {
+    const beta = +$('#beta').value / 10;
+    const basic = M.huff(STORES, beta, 0);          // tek sepet
+    const seg   = M.huff(STORES, beta, wideShare()); // iki sepet
+    const w = wideShare();
+
+    const mB = basic.chains.find(c => c.chain === 'migros');
+    const mS = seg.chains.find(c => c.chain === 'migros');
+    const lift = (mS.share - mB.share) * 100;
+
+    const bar = (c, ref) => {
+      const cc = C.CHAINS[c.chain] || { label: c.chain, color: '#7E8894' };
+      const d = ref ? (c.share - (ref.find(x => x.chain === c.chain)?.share || 0)) * 100 : null;
+      return `<div class="cmp-r">
+        <span class="cmp-n"><i style="background:${cc.color}"></i>${cc.label}</span>
+        <span class="cmp-t"><b style="width:${(c.share * 100).toFixed(1)}%;
+          background:${cc.color}"></b></span>
+        <span class="cmp-v">%${(c.share * 100).toFixed(1)}</span>
+        ${d == null ? '' : `<span class="cmp-d ${d >= 0 ? 'ok' : 'wr'}">${d >= 0 ? '+' : ''}${d.toFixed(1)}</span>`}
+      </div>`;
+    };
+
+    // sepet bazlı yüzey: haritada göster
+    L_.huff.clearLayers();
+    const surf = [];
+    for (const c of AN.grid()) {
+      if (!c.land || c.huff == null || c.nPop < 0.02) continue;
+      bindInfo(L.rectangle(c.bounds, { renderer: canvas, stroke: false,
+        fillColor: AN.rampDiv(c.huff), fillOpacity: .12 + c.huff * .52 }),
+        `<div class="pp-t">Sepet bazlı pazar payı</div>
+         <div class="pp-r"><span>Migros · birleşik</span><b>%${(c.huff * 100).toFixed(1)}</b></div>
+         <div class="pp-r"><span>temel sepet</span><b>%${((c.huffBasic ?? c.huff) * 100).toFixed(1)}</b></div>
+         <div class="pp-r"><span>yapısal avantaj</span><b>+${((c.huff - (c.huffBasic ?? c.huff)) * 100).toFixed(1)} puan</b></div>`
+      ).addTo(L_.huff);
+      surf.push({ bounds: c.bounds, value: c.huff });
+    }
+    if (V3.ready()) V3.setSurface(surf, AN.rampDiv, 1200);
+    huffDrawn = true;
+
+    $('#comp-out').hidden = false;
+    $('#comp-out').innerHTML = `
+      <div class="cmp-hero">
+        <div><b>%${(mB.share * 100).toFixed(1)}</b><span>temel sepet payı</span></div>
+        <div class="cmp-arrow">→</div>
+        <div><b class="ok">%${(mS.share * 100).toFixed(1)}</b><span>birleşik pay</span></div>
+        <div class="cmp-lift ok">+${lift.toFixed(1)} puan</div>
+      </div>
+      <p class="val-x">Geniş sepet payı <b>%${(w * 100).toFixed(0)}</b> alındığında Migros'un
+        pazar payı <b>${lift.toFixed(1)} puan</b> artıyor. Bu fark ürün yelpazesinden
+        ve alkol ruhsatından gelen <b>yapısal avantajdır</b>; indirimcilerin yoğun
+        olduğu mahallelerde daha da büyür.</p>
+      <div class="fin-sec">Temel sepet · herkes rakip</div>
+      ${basic.chains.map(c => bar(c)).join('')}
+      <div class="fin-sec">Birleşik · sepet ağırlıklı</div>
+      ${seg.chains.map(c => bar(c, basic.chains)).join('')}
+      <p class="ch-cap">Haritadaki yüzey birleşik payı gösterir: turuncu Migros güçlü,
+        teal rakip güçlü, gri başa baş.</p>`;
+
+    U.log(`rakip konumlandırma: temel sepet payı <b>%${(mB.share * 100).toFixed(1)}</b> → ` +
+          `birleşik <b>%${(mS.share * 100).toFixed(1)}</b> (+${lift.toFixed(1)} puan yapısal avantaj) · ` +
+          `en yakın rakip ${(C.CHAINS[seg.chains.filter(c => c.chain !== 'migros')[0]?.chain] || {}).label || '—'}`,
+          'hi');
+  }
+
+  /* ═══════════ 11 · YATIRIM DEĞERLENDİRME ═══════════ */
 
   const TL = v => {
     const a = Math.abs(v);
@@ -698,7 +765,7 @@
 
     M.resetScale();
     const res = await M.appraiseAll(STORES, sites, p, beta,
-      f => prog.firstElementChild.style.width = (f * 100) + '%');
+      f => prog.firstElementChild.style.width = (f * 100) + '%', wideShare());
     FIN_RESULTS = res;
     prog.hidden = true; $('#btn-fin').disabled = false;
 
@@ -794,7 +861,7 @@
     const box = $('#fin-opt');
     if (!box) return;
     const p = finParams(), beta = +$('#beta').value / 10;
-    const { best, curve } = M.optimalArea(STORES, r.site, p, beta);
+    const { best, curve } = M.optimalArea(STORES, r.site, p, beta, wideShare());
     const cur = curve.find(c => Math.abs(c.area - p.area) < 50) || curve[0];
     const gain = best.npv - (cur ? cur.npv : 0);
 
@@ -838,7 +905,7 @@
     const box = $('#fin-tor');
     if (!box) return;
     const p = finParams(), beta = +$('#beta').value / 10;
-    const t = M.finSensitivity(STORES, r.site, p, beta).slice(0, 5);
+    const t = M.finSensitivity(STORES, r.site, p, beta, wideShare()).slice(0, 5);
     const mx = Math.max(...t.map(x => x.swing)) || 1;
     box.innerHTML = `<div class="fin-sec">Hangi varsayım kararı değiştirir? <small>±%25</small></div>` +
       t.map(x => {
@@ -871,7 +938,7 @@
     if (!VIRTUAL.length) return;
     const beta = +$('#beta').value / 10;
     const t0 = performance.now();
-    const r = M.scenario(STORES, VIRTUAL, beta);
+    const r = M.scenario(STORES, VIRTUAL, beta, wideShare());
 
     const dShare = (r.shareAfter - r.shareBefore) * 100;
     const dDist = r.avgDistBefore - r.avgDistAfter;
@@ -1239,6 +1306,11 @@
     });
     $('#btn-fin').onclick = runFinance;
     $('#btn-rec').onclick = runRecommendations;
+    $('#wide').addEventListener('input', e => {
+      $('#wide-v').textContent = '%' + e.target.value;
+      if (!$('#comp-out').hidden) { clearTimeout(e.target._t); e.target._t = setTimeout(runCompetition, 240); }
+    });
+    $('#btn-comp').onclick = runCompetition;
 
     // Huff
     $('#beta').addEventListener('input', e => {

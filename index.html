@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
 </head>
 <body>
 
@@ -192,7 +192,25 @@
     </section>
 
     <section class="mod" data-fold>
-      <h2 class="mod-h"><span class="mh-i">09</span>DUYARLILIK<em>Monte Carlo</em></h2>
+      <h2 class="mod-h"><span class="mh-i">09</span>RAKİP KONUMLANDIRMA<em>sepet bazlı</em></h2>
+      <div class="mod-b">
+        <p class="hint">Migros ile sert indirimciler aynı sepette yarışmaz.
+          <b>BİM, A101 ve ŞOK</b> dar ürün yelpazesiyle çalışır ve mağazalarının
+          büyük kısmında <b>alkol satış ruhsatı yoktur</b>. Talep iki sepete ayrılır:</p>
+        <ul class="hint ul">
+          <li><b>Temel sepet</b> — ekmek, süt, temel gıda: bütün zincirler rakip.</li>
+          <li><b>Geniş sepet</b> — alkol, şarküteri, taze ürün, marka çeşidi:
+              yalnızca Migros ve CarrefourSA rakip.</li>
+        </ul>
+        <div class="sld"><label>Geniş sepetin harcamadaki payı<b id="wide-v">%38</b></label>
+          <input type="range" id="wide" min="0" max="70" value="38"></div>
+        <button class="btn btn-prim" id="btn-comp" type="button">Rekabet payını çöz</button>
+        <div id="comp-out" hidden></div>
+      </div>
+    </section>
+
+    <section class="mod" data-fold>
+      <h2 class="mod-h"><span class="mh-i">10</span>DUYARLILIK<em>Monte Carlo</em></h2>
       <div class="mod-b">
         <p class="hint">Ağırlıklar rastgele seçilirse hangi sahalar ilk 8'de kalmayı sürdürür? Sık çıkanlar <b>ağırlıktan bağımsız sağlam</b> adaylardır — "ağırlıkları siz seçtiniz" itirazının cevabı.</p>
         <div class="sld"><label>Deneme sayısı<b id="runs-v">150</b></label><input type="range" id="runs" min="50" max="400" step="50" value="150"></div>
@@ -206,7 +224,7 @@
     </section>
 
     <section class="mod mod-key" data-fold>
-      <h2 class="mod-h"><span class="mh-i">10</span>YATIRIM DEĞERLENDİRME<em>kâr eder mi?</em></h2>
+      <h2 class="mod-h"><span class="mh-i">11</span>YATIRIM DEĞERLENDİRME<em>kâr eder mi?</em></h2>
       <div class="mod-b">
         <p class="hint">Her aday saha için Huff talebi paraya çevrilir. Kritik nokta:
           yakalanan talebin bir kısmı <b>mevcut Migros mağazalarından çalınır</b> —
@@ -250,7 +268,7 @@
     </section>
 
     <section class="mod mod-key" data-fold>
-      <h2 class="mod-h"><span class="mh-i">11</span>SENARYO<em>ya açarsak?</em></h2>
+      <h2 class="mod-h"><span class="mh-i">12</span>SENARYO<em>ya açarsak?</em></h2>
       <div class="mod-b">
         <p class="hint">Haritaya sanal mağaza koyun; sistem Huff'u ve kapsamayı yeniden çözüp <b>öncesi/sonrası</b> farkı raporlar: kapanan hizmet açığı, düşen ortalama mesafe ve hangi mevcut mağazadan ne kadar pay çalındığı.</p>
         <button class="btn btn-prim" id="btn-scn" type="button">Mağaza açma modu — kapalı</button>
@@ -264,7 +282,7 @@
   <!-- ─── SİMÜLASYON ─── -->
   <div class="pane" id="p-sim">
     <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">12</span>KURYE SİMÜLASYONU<em>gerçek yol ağı</em></h2>
+      <h2 class="mod-h"><span class="mh-i">13</span>KURYE SİMÜLASYONU<em>gerçek yol ağı</em></h2>
       <div class="mod-b">
         <p class="hint">Sipariş düşün: <b>haritaya tıklayın</b> ya da otomatik akışı başlatın. Sistem en uygun mağazayı seçer, OSRM'den gerçek sürüş rotasını alır ve kuryeyi yol üzerinde hareket ettirir.</p>
         <div class="seg" role="group" aria-label="Atama stratejisi">
@@ -283,7 +301,7 @@
     </section>
 
     <section class="mod">
-      <h2 class="mod-h"><span class="mh-i">13</span>FİLO BOYUTLANDIRMA<em>kaç kurye?</em></h2>
+      <h2 class="mod-h"><span class="mh-i">14</span>FİLO BOYUTLANDIRMA<em>kaç kurye?</em></h2>
       <div class="mod-b">
         <p class="hint">Poisson varışlı kesikli olay kuyruğu. Her filo büyüklüğü için <b>SLA aşım oranı</b> ve kurye doluluğu hesaplanır; hedefi tutturan en küçük filo önerilir.</p>
         <div class="sld"><label>Saatlik sipariş<b id="frate-v">60</b></label><input type="range" id="frate" min="10" max="240" step="10" value="60"></div>
@@ -373,14 +391,14 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=7"></script>
-<script src="js/config.js?v=7"></script>
-<script src="js/api.js?v=7"></script>
-<script src="js/analysis.js?v=7"></script>
-<script src="js/models.js?v=7"></script>
-<script src="js/sim.js?v=7"></script>
-<script src="js/view3d.js?v=7"></script>
-<script src="js/ui.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/seed-data.js?v=8"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/api.js?v=8"></script>
+<script src="js/analysis.js?v=8"></script>
+<script src="js/models.js?v=8"></script>
+<script src="js/sim.js?v=8"></script>
+<script src="js/view3d.js?v=8"></script>
+<script src="js/ui.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

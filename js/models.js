@@ -25,34 +25,54 @@ window.MODELS = (function () {
     return 1.00;            // standart süpermarket
   }
 
-  function huff(stores, beta = 2.0) {
+  /* Tam yelpazeli formatlar. Sert indirimciler (BİM, A101, ŞOK) dar
+     ürün yelpazesiyle çalışır ve mağazalarının büyük kısmında alkol
+     satış ruhsatı yoktur; dolayısıyla geniş sepette rakip değildirler.
+     Bu, Migros'un indirimci yoğun mahallelerdeki yapısal avantajıdır. */
+  const FULL_RANGE = new Set(['migros', 'carrefour']);
+
+  /* wideShare: harcamanın geniş sepete (alkol, şarküteri, taze ürün,
+     marka çeşidi) giden payı. 0 verilirse tek sepetli klasik Huff. */
+  function huff(stores, beta = 2.0, wideShare = 0) {
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
-    const pool = stores.map(s => ({ s, a: attractiveness(s) }));
-    const capture = new Map();          // store.id → yakalanan nüfus endeksi
+    const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
+    const capture = new Map();            // store.id → yakalanan nüfus endeksi
+    const byChain = new Map();            // zincir → toplam yakalama
+    const wBasic = 1 - wideShare;
     let migTotal = 0, allTotal = 0;
 
     for (const c of grid) {
       const p = [c.lat, c.lon];
       const util = [];
-      let sum = 0;
+      let sumAll = 0, sumWide = 0;
       for (const o of pool) {
         const d = A.haversine(p, [o.s.lat, o.s.lon]);
         if (d > MAX_KM) continue;
         const u = o.a / Math.pow(Math.max(d, D_MIN), beta);
-        util.push([o.s, u]);
-        sum += u;
+        util.push([o.s, u, o.full]);
+        sumAll += u;
+        if (o.full) sumWide += u;
       }
-      if (!sum) { c.huff = 0; continue; }
+      if (!sumAll) { c.huff = 0; continue; }
 
       let mig = 0;
-      for (const [s, u] of util) {
-        const pr = u / sum;
+      for (const [s, u, full] of util) {
+        // temel sepet: herkes rakip · geniş sepet: yalnız tam yelpaze
+        const prB = u / sumAll;
+        const prW = (full && sumWide) ? u / sumWide : 0;
+        const pr = wBasic * prB + wideShare * prW;
+        byChain.set(s.chain, (byChain.get(s.chain) || 0) + pr * c.pop);
         if (s.chain === 'migros') {
           mig += pr;
           capture.set(s.id, (capture.get(s.id) || 0) + pr * c.pop);
         }
       }
-      c.huff = mig;                      // 0–1, hücredeki Migros pazar payı
+      c.huff = mig;                       // 0–1, hücredeki Migros pazar payı
+      c.huffBasic = wideShare ? (() => {
+        let m = 0;
+        for (const [s, u] of util) if (s.chain === 'migros') m += u / sumAll;
+        return m;
+      })() : mig;
       migTotal += mig * c.pop;
       allTotal += c.pop;
     }
@@ -62,9 +82,14 @@ window.MODELS = (function () {
       .filter(x => x.store)
       .sort((a, b) => b.capture - a.capture);
 
+    const chainTotal = [...byChain.values()].reduce((a, b) => a + b, 0) || 1;
+    const chains = [...byChain.entries()]
+      .map(([chain, v]) => ({ chain, capture: v, share: v / chainTotal }))
+      .sort((a, b) => b.share - a.share);
+
     return {
       share: allTotal ? migTotal / allTotal : 0,   // ağırlıklı toplam pazar payı
-      ranked, capture, beta, cells: grid.length
+      ranked, capture, chains, beta, wideShare, cells: grid.length
     };
   }
 
@@ -259,15 +284,15 @@ window.MODELS = (function () {
      öncesi/sonrası farkı raporlanır.
      ───────────────────────────────────────────────────────── */
 
-  function scenario(stores, virtuals, beta = 2.0) {
+  function scenario(stores, virtuals, beta = 2.0, wide = 0) {
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
 
-    const before = huff(stores, beta);
+    const before = huff(stores, beta, wide);
     const bCap = new Map(before.capture);
     const bCell = new Map(grid.map(c => [c, c.huff]));
 
     const withNew = [...stores, ...virtuals];
-    const after = huff(withNew, beta);
+    const after = huff(withNew, beta, wide);
 
     // kapsama: nüfus ağırlıklı ortalama "en yakın Migros" mesafesi
     const migB = stores.filter(s => s.chain === 'migros');
@@ -409,7 +434,7 @@ window.MODELS = (function () {
   }
 
   /* Tek bir saha için tam değerlendirme */
-  function appraise(stores, site, p, beta = 2.0) {
+  function appraise(stores, site, p, beta = 2.0, wide = 0) {
     const scale = peopleScale();
     const REF_AREA = 800;                     // referans mağaza alanı (m²)
     const virt = {
@@ -420,8 +445,8 @@ window.MODELS = (function () {
       attr: Math.sqrt(p.area / REF_AREA)
     };
 
-    const before = huff(stores, beta);
-    const after  = huff([...stores, virt], beta);
+    const before = huff(stores, beta, wide);
+    const after  = huff([...stores, virt], beta, wide);
 
     // yeni mağazanın topladığı brüt talep (kişi)
     const gross = (after.capture.get(virt.id) || 0) * scale;
@@ -522,7 +547,7 @@ window.MODELS = (function () {
   }
 
   /* Birden çok adayı değerlendirip NPV'ye göre sıralar */
-  function appraiseAll(stores, sites, p, beta = 2.0, onProgress) {
+  function appraiseAll(stores, sites, p, beta = 2.0, onProgress, wide = 0) {
     return new Promise(resolve => {
       const out = [];
       let i = 0;
@@ -531,7 +556,7 @@ window.MODELS = (function () {
           out.sort((a, b) => b.npv - a.npv);
           return resolve(out);
         }
-        out.push(appraise(stores, sites[i], p, beta));
+        out.push(appraise(stores, sites[i], p, beta, wide));
         i++;
         onProgress && onProgress(i / sites.length);
         setTimeout(step, 0);
@@ -544,12 +569,12 @@ window.MODELS = (function () {
      Alan büyüdükçe çekicilik (dolayısıyla talep) ve kapasite artar,
      ama kira, personel ve yatırım da artar. NPV'yi en büyük yapan
      alan taranarak bulunur. */
-  function optimalArea(stores, site, p, beta = 2.0) {
+  function optimalArea(stores, site, p, beta = 2.0, wide = 0) {
     const sizes = [];
     for (let a = 300; a <= 2500; a += 100) sizes.push(a);
     let best = null;
     const curve = sizes.map(a => {
-      const r = appraise(stores, site, { ...p, area: a }, beta);
+      const r = appraise(stores, site, { ...p, area: a }, beta, wide);
       const pt = { area: a, npv: r.npv, ebitda: r.ebitda, payback: r.payback,
                    capped: r.capped, revenue: r.revenue };
       if (!best || r.npv > best.npv) best = pt;
@@ -560,8 +585,8 @@ window.MODELS = (function () {
 
   /* Duyarlılık: hangi varsayım sonucu en çok değiştiriyor?
      Her parametre ±%25 oynatılır, NPV'deki değişim ölçülür. */
-  function finSensitivity(stores, site, p, beta = 2.0) {
-    const base = appraise(stores, site, p, beta).npv;
+  function finSensitivity(stores, site, p, beta = 2.0, wide = 0) {
+    const base = appraise(stores, site, p, beta, wide).npv;
     const keys = [
       ['avgStoreRevenue', 'Ortalama mağaza cirosu'], ['margin', 'Brüt marj'],
       ['salesPerM2', 'm² başına satış'], ['rentBase', 'Kira'],
@@ -570,15 +595,15 @@ window.MODELS = (function () {
       ['opexM2', 'İşletme gideri']
     ];
     return keys.map(([k, label]) => {
-      const lo = appraise(stores, site, { ...p, [k]: p[k] * 0.75 }, beta).npv;
-      const hi = appraise(stores, site, { ...p, [k]: p[k] * 1.25 }, beta).npv;
+      const lo = appraise(stores, site, { ...p, [k]: p[k] * 0.75 }, beta, wide).npv;
+      const hi = appraise(stores, site, { ...p, [k]: p[k] * 1.25 }, beta, wide).npv;
       return { key: k, label, lo, hi, base, swing: Math.abs(hi - lo) };
     }).sort((a, b) => b.swing - a.swing);
   }
 
   const resetScale = () => { PEOPLE_SCALE = null; };
 
-  return { huff, attractiveness, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, FULL_RANGE, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
            appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();

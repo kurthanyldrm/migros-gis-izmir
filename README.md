@@ -50,6 +50,15 @@ Mağaza verisi ODbL lisanslıdır (© OpenStreetMap katkıcıları).
 Migros mağazaları, rakip marketler (BİM / A101 / ŞOK / CarrefourSA), rekabet ısı haritası,
 Voronoi etki alanları, önerilen dağıtım merkezleri ve mağaza→DM tahsis ağı.
 
+### 01 · Şube açma önerileri — ana çıktı
+Tek düğme: sistem uygunluk yüzeyini çözer, aday sahaları çıkarır, her biri için Huff
+talebini paraya çevirir ve **0–100 başarı skoru** üretir. Skorun beş bileşeni ayrı ayrı
+gösterilir, kapalı kutu değildir: talep gücü (%25), finansal getiri (%30), geri dönüş
+hızı (%20), risk payı (%15), rekabet konumu (%10).
+
+Çıktı: en iyi saha, başarı yüzdesi, **yıllık net kâr**, geri ödeme süresi, IRR ve net
+yeni müşteri sayısı; altında bütün adaylar sıralı.
+
 ### 02 · İzokron — gerçek sürüş erişimi
 Valhalla yol ağı motorundan **5 / 10 / 15 dakikalık sürüş poligonları**. Voronoi'nin
 kuş uçuşu varsayımının aksine gerçek servis alanını gösterir; araç, kurye ve yaya
@@ -123,7 +132,42 @@ farkı raporlar: Migros pazar payındaki puan değişimi, nüfus ağırlıklı o
 mesafedeki düşüş, kapanan hizmet açığı hücresi ve **hangi mevcut mağazadan ne kadar
 pay çalındığı** (yamyamlaşma). Projeyi bir haritadan karar aracına çeviren modül.
 
-### 09 · Kurye simülasyonu
+### 09 · Rakip konumlandırma — sepet bazlı rekabet
+Migros ile sert indirimciler aynı sepette yarışmaz. **BİM, A101 ve ŞOK** dar ürün
+yelpazesiyle çalışır ve mağazalarının büyük kısmında **alkol satış ruhsatı yoktur**.
+Model talebi ikiye ayırır:
+
+| Sepet | Kapsam | Rakipler |
+|---|---|---|
+| **Temel** | ekmek, süt, temel gıda | bütün zincirler |
+| **Geniş** | alkol, şarküteri, taze ürün, marka çeşidi | yalnız Migros ve CarrefourSA |
+
+Huff her sepet için ayrı çözülür, sonuçlar harcama payıyla ağırlıklandırılır.
+
+**Bulgu:** tek sepetli klasik Huff Migros'a **%31,1** pay verirken, geniş sepet payı
+%38 alındığında birleşik pay **%52,3**'e çıkıyor — **21 puanlık yapısal avantaj**.
+Bu fark ürün yelpazesinden ve alkol ruhsatından gelir ve indirimcilerin yoğun olduğu
+mahallelerde büyür. Sunumun "yakındaki BİM/A101/ŞOK talebi olumsuz etkiler"
+varsayımının neden fazla karamsar olduğunu da açıklar.
+
+### 10 · Yatırım değerlendirme — kâr eder mi?
+Her aday saha için talep paraya çevrilir. Üç yapısal karar modeli savunulabilir kılar:
+
+1. **Ciro tahmin edilmez, çapalanır.** Kişi başı harcama uydurmak yerine, modeldeki
+   ortalama Migros mağazasının yakaladığı müşteri sayısı Migros'un yayımladığı ortalama
+   mağaza cirosuna eşitlenir; müşteri başına ciro buradan türetilir. Bu, OSM'nin eksik
+   mağaza kapsamasından gelen ölçek hatasını da düzeltir.
+2. **Yamyamlaşma düşülür.** Yakalanan talebin bir kısmı mevcut Migros mağazalarından
+   çalınır; o kısım yeni ciro değildir. Bu düzeltme yapılmazsa model her yatırımı
+   sistematik olarak olduğundan kârlı gösterir.
+3. **Kapasite tavanı.** Bir mağaza alanının elverdiğinden fazlasını satamaz; büyük
+   mağazalarda m² verimi düşer, personel alanla birlikte artar.
+
+Çıktı: yıllık EBITDA, geri ödeme süresi, 10 yıllık NPV, IRR, başabaş müşteri sayısı ve
+güvenlik payı; ayrıca **bu saha için en kârlı mağaza boyutu** ve hangi varsayımın kararı
+tersine çevirebileceğini gösteren tornado grafiği.
+
+### 11 · Kurye simülasyonu
 Haritaya tıklayın ya da otomatik akışı başlatın:
 
 1. Sipariş noktası **Nominatim ile ters jeokodlanır** (gerçek mahalle/cadde adı).
@@ -158,6 +202,16 @@ ilerler. `R` tuşu otomatik dönüş.
 `S` akışı başlat/durdur · `O` tek sipariş · `A` uygunluk analizi · `H` Huff ·
 `D` 3D görünüm · `R` 3D'de otomatik dönüş
 
+## Erişilebilirlik ve arayüz
+- **Kontrast:** bütün metin renkleri en koyu yüzeyde bile WCAG 2.2 AA eşiğinin
+  (4,5:1) üzerinde; değerler `tools` ile ölçülerek seçildi.
+- **Hedef boyutu:** WCAG 2.2 SC 2.5.8 uyarınca tüm tıklanabilir öğeler en az 24×24 CSS
+  pikseli; kaydırıcı tutamakları 20 px + 24 px isabet alanı, sekmeler 44 px.
+- **Ters piramit:** cevap en üstte, detaylar katlanabilir modüllerde (ilerlemeli
+  açığa çıkarma) — bilgi yükünü azaltmak için.
+- **Boş durumlar:** hiçbir panel boş başlamaz; ne yapılacağını ve ne çıkacağını anlatır.
+- Katlanabilir başlıklar klavyeyle açılır, `aria-expanded` bildirir.
+
 ## Tasarım notu
 Grafikler ve renk ölçekleri belirli kurallara göre kurulmuştur: sıralı büyüklük için
 **tek tonlu** ölçek (gökkuşağı değil), kutupluluk için nötr gri orta noktalı **ıraksak**
@@ -177,7 +231,8 @@ migros-gis/
 ├── js/config.js          ilçe nüfusları, dağıtım merkezleri, uç noktalar
 ├── js/api.js             Overpass · Nominatim · OSRM · Open-Meteo katmanı
 ├── js/analysis.js        ızgara, nüfus yüzeyi, ağırlıklı çakıştırma, Voronoi, tahsis
-├── js/models.js          Huff, doğrulama, kalibrasyon, duyarlılık, senaryo, filo
+├── js/models.js          Huff (sepet bazlı), doğrulama, kalibrasyon, duyarlılık,
+│                        senaryo, yatırım değerlendirme, filo
 ├── js/view3d.js          MapLibre 3D sahne
 ├── js/sim.js             kurye simülasyon motoru
 ├── js/ui.js              telemetri, günlük, açılış dizisi
@@ -198,6 +253,13 @@ migros-gis/
   sebeplerinden biri budur.
 - **Huff çekiciliği mağaza alanı değil, tür vekilidir.** OSM'de satış alanı verisi
   güvenilir biçimde bulunmadığından format üzerinden atanmıştır.
+- **Finansal rakamların hepsi varsayımdır.** Migros'un gerçek maliyet verisi
+  kullanılmamıştır. Çapa olarak girilen ortalama mağaza cirosunu Migros'un yıllık
+  raporundan (sunumda zaten kaynak gösteriliyor) doğrulayıp girin; kira, personel ve
+  yatırım kalemlerini kendi araştırmanızla güncelleyin. Modelin değeri rakamlarda
+  değil, rakamlar değiştiğinde kararın nasıl döndüğünü göstermesinde.
+- **Sepet ayrımı bir modelleme varsayımıdır.** İndirimcilerin alkol ruhsatı ve ürün
+  yelpazesi mağaza bazında değişir; model bunu zincir düzeyinde basitleştirir.
 - **Kalibrasyon aynı veriyle hem eğitilir hem ölçülür.** Ayrı bir test kümesi yoktur;
   AUC değeri bu yüzden iyimser taraftadır. Rapora yazarken bunu belirtin.
 - **Nüfus yüzeyi yaklaşıktır.** İlçe merkezlerinden Gauss dağıtımla türetilmiştir;
