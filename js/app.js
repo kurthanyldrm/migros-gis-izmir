@@ -523,7 +523,335 @@
     U.log(`duyarlılık tamam: <b>${r.robust.length}</b> saha denemelerin ≥%60'ında ilk 8'de kaldı`, 'ok');
   }
 
-  /* ═══════════ 08 · SENARYO ═══════════ */
+  /* ═══════════ 04 · ŞUBE AÇMA ÖNERİLERİ (ana çıktı) ═══════════
+     Bütün zinciri tek düğmede çalıştırır ve cevabı en üste koyar:
+     nerede, ne kadar kâr, ne kadar sürede, ne kadar güvenle.      */
+
+  /* Başarı skoru — beş bileşenin ağırlıklı ortalaması, 0–100.
+     Bileşenler kartta tek tek gösterilir; kapalı kutu değildir. */
+  function successScore(r, cell) {
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const parts = [
+      { k: 'Talep gücü',        w: .25, v: clamp(cell ? cell.score : 0) },
+      { k: 'Finansal getiri',   w: .30, v: clamp(r.npv / (r.capex * 2)) },
+      { k: 'Geri dönüş hızı',   w: .20, v: clamp((8 - r.payback) / 6.5) },
+      { k: 'Risk payı',         w: .15, v: clamp(r.safety / 150) },
+      { k: 'Rekabet konumu',    w: .10, v: clamp(cell && cell.huff != null ? cell.huff / 0.6 : .5) }
+    ];
+    const score = parts.reduce((a, p) => a + p.w * p.v, 0) * 100;
+    const band = score >= 75 ? ['ÇOK GÜÇLÜ', 'go'] : score >= 58 ? ['GÜÇLÜ', 'go']
+               : score >= 42 ? ['ORTA', 'maybe'] : ['ZAYIF', 'no'];
+    return { score, band, parts };
+  }
+
+  async function runRecommendations() {
+    const btn = $('#btn-rec'), prog = $('#rec-prog');
+    btn.disabled = true; prog.hidden = false;
+    const step = f => prog.firstElementChild.style.width = (f * 100) + '%';
+
+    U.log('şube önerileri hesaplanıyor…', 'inf');
+    step(.1);
+    runSuitability(true);                       // uygunluk yüzeyi + aday sahalar
+    step(.25);
+    await new Promise(r => setTimeout(r, 30));
+    runHuff();                                  // rekabet konumu için pazar payı
+    step(.4);
+
+    const p = finParams(), beta = +$('#beta').value / 10;
+    M.resetScale();
+    const res = await M.appraiseAll(STORES, window.__CANDS, p, beta,
+      f => step(.4 + f * .55));
+    FIN_RESULTS = res;
+
+    const cellOf = r => AN.grid().find(c =>
+      Math.abs(c.lat - r.site.lat) < 1e-6 && Math.abs(c.lon - r.site.lon) < 1e-6) || r.site;
+    const scored = res.map(r => ({ r, s: successScore(r, cellOf(r)) }))
+                      .sort((a, b) => b.s.score - a.s.score);
+
+    step(1);
+    prog.hidden = true; btn.disabled = false;
+    $('#rec-empty').hidden = true;
+    $('#rec-out').hidden = false;
+
+    const top = scored[0];
+    const rows = scored.map((x, i) => `
+      <li class="rec-row" data-i="${i}">
+        <span class="rk">${i + 1}</span>
+        <span class="nm">${x.r.district}<small>${x.r.site.lat.toFixed(3)}, ${x.r.site.lon.toFixed(3)}</small></span>
+        <span class="rec-sc ${x.s.band[1]}">%${x.s.score.toFixed(0)}</span>
+        <span class="rec-pf">${TL(x.r.ebitda)}<small>yıllık</small></span>
+      </li>`).join('');
+
+    $('#rec-out').innerHTML = `
+      <div class="rec-hero ${top.s.band[1]}">
+        <div class="rec-hl">EN İYİ SAHA</div>
+        <div class="rec-loc">${top.r.district}</div>
+        <div class="rec-coord">${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
+        <div class="rec-ring">
+          <div class="rec-pct"><b>%${top.s.score.toFixed(0)}</b><span>başarı skoru</span></div>
+          <div class="rec-band ${top.s.band[1]}">${top.s.band[0]}</div>
+        </div>
+        <div class="rec-kpis">
+          <div><b>${TL(top.r.ebitda)}</b><span>yıllık net kâr</span></div>
+          <div><b>${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}</b><span>geri ödeme</span></div>
+          <div><b>${top.r.irr == null ? '—' : '%' + top.r.irr.toFixed(0)}</b><span>IRR</span></div>
+          <div><b>${NUM(top.r.net)}</b><span>net yeni müşteri</span></div>
+        </div>
+        <div class="rec-parts">
+          ${top.s.parts.map(p2 => `<div class="rec-part"><span>${p2.k}</span>
+             <i><b style="width:${(p2.v * 100).toFixed(0)}%"></b></i>
+             <u>%${(p2.v * 100).toFixed(0)}</u></div>`).join('')}
+        </div>
+      </div>
+      <div class="fin-lh">Tüm aday sahalar · başarı skoruna göre</div>
+      <ol class="suit-list rec-list">${rows}</ol>
+      <div class="rec-foot">
+        <button class="btn btn-ghost sm" id="rec-detail" type="button">Finansal detayı aç</button>
+        <button class="btn btn-ghost sm" id="rec-export" type="button">GeoJSON indir</button>
+      </div>`;
+
+    $('#rec-out').querySelectorAll('.rec-row').forEach(li => li.onclick = () => {
+      const x = scored[+li.dataset.i];
+      map.flyTo([x.r.site.lat, x.r.site.lon], 14.5, { duration: .9 });
+      $('#rec-out').querySelectorAll('.rec-row').forEach(o => o.classList.remove('on'));
+      li.classList.add('on');
+      showTip(`${x.r.district} · başarı %${x.s.score.toFixed(0)} · yıllık ${TL(x.r.ebitda)}`, true);
+    });
+    $('#rec-detail').onclick = () => {
+      const sec = [...document.querySelectorAll('#p-analysis .mod')]
+        .find(s => s.querySelector('.mod-h')?.textContent.includes('YATIRIM'));
+      if (sec) { unfold(sec); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (!$('#fin-out') || $('#fin-out').hidden) runFinance();
+    };
+    $('#rec-export').onclick = exportGeoJSON;
+
+    U.log(`öneriler hazır · en iyi saha <b>${top.r.district}</b> · başarı ` +
+          `<b>%${top.s.score.toFixed(0)}</b> (${top.s.band[0]}) · yıllık net kâr ` +
+          `<b>${TL(top.r.ebitda)}</b> · geri ödeme ` +
+          `${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}`, 'ok');
+  }
+
+  /* Katlanabilir modüller — ilerlemeli açığa çıkarma */
+  function unfold(sec) { sec.classList.remove('folded'); sec.querySelector('.mod-h')?.setAttribute('aria-expanded', 'true'); }
+  function setupFolds() {
+    document.querySelectorAll('[data-fold]').forEach(sec => {
+      sec.classList.add('folded');
+      const h = sec.querySelector('.mod-h');
+      h.setAttribute('role', 'button');
+      h.setAttribute('tabindex', '0');
+      h.setAttribute('aria-expanded', 'false');
+      const toggle = () => {
+        const open = sec.classList.toggle('folded');
+        h.setAttribute('aria-expanded', String(!open));
+      };
+      h.addEventListener('click', toggle);
+      h.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  /* ═══════════ 10 · YATIRIM DEĞERLENDİRME ═══════════ */
+
+  const TL = v => {
+    const a = Math.abs(v);
+    if (a >= 1e9) return (v / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' milyar ₺';
+    if (a >= 1e6) return (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' milyon ₺';
+    if (a >= 1e3) return Math.round(v / 1e3).toLocaleString('tr-TR') + ' bin ₺';
+    return Math.round(v).toLocaleString('tr-TR') + ' ₺';
+  };
+  const NUM = v => Math.round(v).toLocaleString('tr-TR');
+
+  function finParams() {
+    return {
+      area:            +$('#f-area').value,
+      avgStoreRevenue: +$('#f-anchor').value * 1e6,
+      salesPerM2:      +$('#f-spm').value,
+      margin:          +$('#f-margin').value,
+      rentBase:        +$('#f-rent').value,
+      staff:           +$('#f-staff').value,
+      staffCost:       +$('#f-sc').value,
+      opexM2:          +$('#f-opex').value,
+      capexM2:         +$('#f-capex').value,
+      discount:        +$('#f-disc').value,
+      years:           C.FIN.years
+    };
+  }
+
+  const VERDICT_TXT = {
+    go:    ['AÇ', 'NPV yatırımın yarısından büyük ve geri ödeme 5 yılın altında'],
+    maybe: ['DEĞERLENDİR', 'NPV pozitif ama geri ödeme uzun — pazarlık payı belirleyici'],
+    no:    ['AÇMA', 'Bu varsayımlarla yatırım kendini çıkarmıyor']
+  };
+
+  let FIN_RESULTS = [];
+  async function runFinance() {
+    const sites = window.__CANDS;
+    if (!sites || !sites.length) {
+      U.log('önce uygunluk analizini çalıştırın — aday saha yok', 'wr');
+      return showTip('önce ANALİZ → Uygunluk analizini çalıştırın', true);
+    }
+    const p = finParams(), beta = +$('#beta').value / 10;
+    const prog = $('#fin-prog');
+    prog.hidden = false; $('#btn-fin').disabled = true;
+    U.log(`yatırım değerlendirmesi: ${sites.length} aday saha hesaplanıyor…`, 'inf');
+
+    M.resetScale();
+    const res = await M.appraiseAll(STORES, sites, p, beta,
+      f => prog.firstElementChild.style.width = (f * 100) + '%');
+    FIN_RESULTS = res;
+    prog.hidden = true; $('#btn-fin').disabled = false;
+
+    const best = res[0];
+    const rows = res.map((r, i) => `
+      <li data-i="${i}" class="fin-row ${r.verdict[1]}">
+        <span class="rk">${i + 1}</span>
+        <span class="nm">${r.district} · ${r.site.lat.toFixed(3)}, ${r.site.lon.toFixed(3)}</span>
+        <span class="fin-npv">${TL(r.npv)}</span>
+        <span class="fin-vd ${r.verdict[1]}">${r.verdict[0]}</span>
+      </li>`).join('');
+
+    $('#fin-out').hidden = false;
+    $('#fin-out').innerHTML = `
+      <div class="fin-head">
+        <span>En iyi saha</span>
+        <b class="${best.verdict[1]}">${best.verdict[0]}</b>
+      </div>
+      ${detailCard(best)}
+      <div class="fin-lh">Tüm adaylar · 10 yıllık net bugünkü değere göre</div>
+      <ol class="suit-list fin-list">${rows}</ol>
+      <p class="ch-cap">Satıra tıklayın: haritada o sahaya gider, kartı günceller.</p>`;
+
+    $('#fin-out').querySelectorAll('.fin-row').forEach(li => li.onclick = () => {
+      const r = FIN_RESULTS[+li.dataset.i];
+      map.flyTo([r.site.lat, r.site.lon], 14, { duration: .9 });
+      $('#fin-out').querySelector('.fin-card').outerHTML = detailCard(r);
+      $('#fin-out').querySelector('.fin-head b').className = r.verdict[1];
+      $('#fin-out').querySelector('.fin-head b').textContent = r.verdict[0];
+      $('#fin-out').querySelector('.fin-head span').textContent =
+        `${r.district} · sıra ${FIN_RESULTS.indexOf(r) + 1}`;
+      bindOptimal(r);
+      bindTornado(r);
+    });
+
+    bindOptimal(best);
+    bindTornado(best);
+    U.log(`yatırım değerlendirmesi tamam · en iyi saha <b>${best.district}</b> · ` +
+          `net ${NUM(best.net)} müşteri · yıllık katkı <b>${TL(best.ebitda)}</b> · ` +
+          `geri ödeme ${best.payback === Infinity ? '—' : fmt(best.payback) + ' yıl'} · ` +
+          `NPV <b>${TL(best.npv)}</b> → ${best.verdict[0]}`,
+          best.verdict[1] === 'go' ? 'ok' : best.verdict[1] === 'maybe' ? 'wr' : 'er');
+  }
+
+  function detailCard(r) {
+    const [vt, vx] = VERDICT_TXT[r.verdict[1]];
+    const row = (l, v, cls) => `<div class="fin-r"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
+    const cb = r.costs;
+    return `<div class="fin-card ${r.verdict[1]}">
+      <div class="fin-ct">${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}</div>
+
+      <div class="fin-sec">Talep</div>
+      ${row('Brüt yakalanan müşteri', NUM(r.gross) + ' kişi')}
+      ${row('Mevcut Migros\'tan çalınan', '−' + NUM(r.cannib) + ' kişi (%' +
+            r.cannibPct.toFixed(0) + ')', 'wr')}
+      ${row('Net yeni müşteri', NUM(r.net) + ' kişi', 'ok')}
+
+      <div class="fin-sec">Gelir ve gider · yıllık</div>
+      ${row('Müşteri başına ciro <small>(çapadan)</small>', TL(r.revPerPerson))}
+      ${row('Talepten gelen ciro', TL(r.demandRevenue))}
+      ${row('Kapasite tavanı · ' + NUM(r.capacityRevenue / 1e6) + ' mn',
+            r.capped ? 'SINIRLADI' : 'bağlayıcı değil', r.capped ? 'wr' : '')}
+      ${row('Net yeni ciro', TL(r.revenue), 'ok')}
+      ${row('m² başına satış', NUM(r.salesPerM2Real) + ' ₺')}
+      ${row('Brüt kâr', TL(r.grossProfit), 'ok')}
+      ${row('Kira · endeks ×' + r.rentIdx.toFixed(2), '−' + TL(cb.rent))}
+      ${row('Personel · ' + Math.round(r.staffN) + ' kişi', '−' + TL(cb.staff))}
+      ${row('Enerji, bakım, diğer', '−' + TL(cb.opex))}
+      ${row('Lojistik · ' + r.dc + ' (' + fmt(r.dcKm) + ' km)', '−' + TL(cb.logistics))}
+      ${row('Yıllık katkı (EBITDA)', TL(r.ebitda), r.ebitda > 0 ? 'ok' : 'wr')}
+
+      <div class="fin-sec">Yatırım ölçütleri</div>
+      ${row('İlk yatırım', TL(r.capex))}
+      ${row('Geri ödeme süresi', r.payback === Infinity ? 'kendini çıkarmıyor'
+            : fmt(r.payback) + ' yıl', r.payback <= 5 ? 'ok' : 'wr')}
+      ${row('10 yıllık NPV', TL(r.npv), r.npv > 0 ? 'ok' : 'wr')}
+      ${row('İç verim oranı (IRR)', r.irr == null ? '—' : '%' + r.irr.toFixed(1),
+            r.irr > r.discount ? 'ok' : 'wr')}
+
+      <div class="fin-sec">Başabaş</div>
+      ${row('Kâra geçmek için gereken', NUM(r.breakEvenPeople) + ' kişi')}
+      ${row('Güvenlik payı', (r.safety >= 0 ? '+' : '') + r.safety.toFixed(0) + '%',
+            r.safety > 0 ? 'ok' : 'wr')}
+
+      <div class="fin-verdict ${r.verdict[1]}"><b>${vt}</b><span>${vx}</span></div>
+      <div class="fin-opt" id="fin-opt"></div>
+      <div class="fin-tor" id="fin-tor"></div>
+    </div>`;
+  }
+
+  /* Bu saha için en kârlı mağaza boyutu */
+  function bindOptimal(r) {
+    const box = $('#fin-opt');
+    if (!box) return;
+    const p = finParams(), beta = +$('#beta').value / 10;
+    const { best, curve } = M.optimalArea(STORES, r.site, p, beta);
+    const cur = curve.find(c => Math.abs(c.area - p.area) < 50) || curve[0];
+    const gain = best.npv - (cur ? cur.npv : 0);
+
+    const W = 252, H = 72, mL = 6, mR = 6, mT = 8, mB = 16;
+    const pw = W - mL - mR, ph = H - mT - mB;
+    const lo = Math.min(...curve.map(c => c.npv)), hi = Math.max(...curve.map(c => c.npv));
+    const rng = (hi - lo) || 1;
+    const x = i => mL + i / (curve.length - 1) * pw;
+    const y = v => mT + ph - (v - lo) / rng * ph;
+    const pts = curve.map((c, i) => `${x(i).toFixed(1)},${y(c.npv).toFixed(1)}`).join(' ');
+    const bi = curve.indexOf(curve.find(c => c.area === best.area));
+    const zero = lo < 0 && hi > 0
+      ? `<line class="ref" x1="${mL}" y1="${y(0).toFixed(1)}" x2="${W - mR}" y2="${y(0).toFixed(1)}"/>` : '';
+
+    box.innerHTML =
+      `<div class="fin-sec">Bu saha için en kârlı mağaza boyutu</div>
+       <div class="opt-big"><b>${best.area.toLocaleString('tr-TR')} m²</b>
+         <span>NPV ${TL(best.npv)} · geri ödeme ${best.payback === Infinity ? '—'
+            : fmt(best.payback) + ' yıl'}</span></div>
+       <svg viewBox="0 0 ${W} ${H}" class="chart" role="img"
+            aria-label="Mağaza alanına göre net bugünkü değer">
+         ${zero}
+         <polyline points="${pts}" fill="none" stroke="#5B93F0" stroke-width="2"/>
+         <circle cx="${x(bi).toFixed(1)}" cy="${y(best.npv).toFixed(1)}" r="3.4"
+                 fill="#F36B21" stroke="#0B0E13" stroke-width="1.5"/>
+         <line class="ax" x1="${mL}" y1="${mT + ph}" x2="${W - mR}" y2="${mT + ph}"/>
+         <text x="${mL}" y="${H - 5}" font-size="7.5">300 m²</text>
+         <text x="${(mL + pw / 2).toFixed(0)}" y="${H - 5}" font-size="7.5"
+               text-anchor="middle">alana göre NPV</text>
+         <text x="${W - mR}" y="${H - 5}" font-size="7.5" text-anchor="end">2.500 m²</text>
+       </svg>
+       <p class="ch-cap">${Math.abs(gain) < 1e5
+          ? 'Seçili alan zaten en iyiye yakın.'
+          : `Seçili ${p.area.toLocaleString('tr-TR')} m² yerine
+             <b>${best.area.toLocaleString('tr-TR')} m²</b> açmak NPV'yi
+             <b>${TL(gain)}</b> artırıyor.`}</p>`;
+  }
+
+  /* Hangi varsayım kararı en çok oynatıyor? */
+  function bindTornado(r) {
+    const box = $('#fin-tor');
+    if (!box) return;
+    const p = finParams(), beta = +$('#beta').value / 10;
+    const t = M.finSensitivity(STORES, r.site, p, beta).slice(0, 5);
+    const mx = Math.max(...t.map(x => x.swing)) || 1;
+    box.innerHTML = `<div class="fin-sec">Hangi varsayım kararı değiştirir? <small>±%25</small></div>` +
+      t.map(x => {
+        const flips = (x.lo < 0) !== (x.hi < 0);
+        return `<div class="tor-r"><span>${x.label}</span>
+          <i class="tor-t"><b style="width:${(x.swing / mx * 100).toFixed(0)}%;
+            background:${flips ? '#D1495B' : '#5B93F0'}"></b></i>
+          <u>${TL(x.swing)}</u></div>`;
+      }).join('') +
+      `<p class="ch-cap">Kırmızı: tek başına bu varsayım kararı tersine çevirebiliyor.</p>`;
+  }
+
+  /* ═══════════ 10 · SENARYO ═══════════ */
   function addVirtual(latlng) {
     const id = 'virtual/' + (VIRTUAL.length + 1);
     const v = { id, name: `Yeni Migros #${VIRTUAL.length + 1}`, chain: 'migros',
@@ -889,6 +1217,29 @@
     $('#btn-val').onclick = () => runValidation();
     $('#btn-cal').onclick = runCalibration;
 
+    // yatırım değerlendirme
+    const finLbl = {
+      'f-area':   v => v + ' m²',
+      'f-anchor': v => v + ' mn ₺',
+      'f-spm':    v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-margin': v => '%' + v,
+      'f-rent':   v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-staff':  v => v,
+      'f-sc':     v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-opex':   v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-capex':  v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-disc':   v => '%' + v
+    };
+    Object.keys(finLbl).forEach(id => {
+      const el = $('#' + id), out = $('#' + id + '-v');
+      el.addEventListener('input', () => {
+        out.textContent = finLbl[id](el.value);
+        if (FIN_RESULTS.length) { clearTimeout(el._t); el._t = setTimeout(runFinance, 260); }
+      });
+    });
+    $('#btn-fin').onclick = runFinance;
+    $('#btn-rec').onclick = runRecommendations;
+
     // Huff
     $('#beta').addEventListener('input', e => {
       $('#beta-v').textContent = (+e.target.value / 10).toFixed(1);
@@ -1006,7 +1357,7 @@
 
   /* ═══════════ BAŞLAT ═══════════ */
   function start() {
-    initMap(); drawDCs(); wire(); tmApply();
+    initMap(); drawDCs(); wire(); setupFolds(); tmApply();
 
     S.init({
       map, layer: L_, log: U.log, opts,

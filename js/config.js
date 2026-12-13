@@ -84,9 +84,39 @@ window.CFG = (function () {
     1.55, 1.05, 0.62, 0.32
   ];
 
+  /* Finansal model varsayılanları.
+     HEPSİ VARSAYIMDIR — arayüzdeki kaydırıcılardan değiştirilebilir.
+     Migros'un gerçek maliyet veya ciro verisi kullanılmamıştır; model,
+     rakamlar değiştirildiğinde sonucun nasıl döndüğünü göstermek üzere
+     kurulmuştur. Rapora geçmeden önce kendi kaynaklarınızla güncelleyin. */
+  const FIN = {
+    area:            800,          // m² satış alanı
+    avgStoreRevenue: 120000000,    // ₺/yıl — Migros ortalama mağaza cirosu (ÇAPA)
+    salesPerM2:      120000,       // ₺/m²/yıl satış kapasitesi tavanı
+    margin:          25,           // % brüt marj
+    rentBase:        450,          // ₺/m²/ay, ilçe endeksi ile çarpılır
+    staff:           28,           // kişi
+    staffCost:       35000,        // ₺/kişi/ay toplam maliyet
+    opexM2:          220,          // ₺/m²/ay enerji, bakım, pazarlama, amortisman
+    capexM2:         18000,        // ₺/m² ilk yatırım
+    discount:        12,           // % reel iskonto oranı
+    years:           10            // NPV ufku
+  };
+
+  /* İlçe kira endeksi — 1.00 = şehir ortalaması. Göreli ticari cazibeyi
+     temsil eder; mutlak kira kaydırıcıdan verilir. */
+  const RENT_IDX = {
+    'Konak': 1.55, 'Karşıyaka': 1.45, 'Bornova': 1.20, 'Bayraklı': 1.25,
+    'Alsancak': 1.70, 'Buca': 1.00, 'Karabağlar': 0.95, 'Çiğli': 0.90,
+    'Gaziemir': 1.05, 'Balçova': 1.15, 'Narlıdere': 1.10, 'Güzelbahçe': 1.05,
+    'Menemen': 0.75, 'Torbalı': 0.75, 'Menderes': 0.75, 'Kemalpaşa': 0.70,
+    'Urla': 1.10, 'Çeşme': 1.35, 'Seferihisar': 0.85, 'Foça': 0.90,
+    'Aliağa': 0.80, 'Bergama': 0.65, 'Ödemiş': 0.65, 'Tire': 0.65, 'Dikili': 0.75
+  };
+
   const CO2_PER_KM = 0.192;          // kg CO₂ / km, hafif ticari araç
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, DEMAND, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, CO2_PER_KM, GRID_KM };
 })();

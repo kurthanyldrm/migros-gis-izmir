@@ -15,6 +15,7 @@ window.MODELS = (function () {
 
   // Çekicilik (A_j) — OSM alan verisi güvenilir olmadığından tür vekili
   function attractiveness(s) {
+    if (s.attr != null) return s.attr;      // satış alanından türetilen çekicilik
     const n = (s.name || '').toLowerCase();
     if (/macrocenter|maccenter/.test(n)) return 1.60;
     if (s.kind === 'mall' || /avm|mall|park|forum|point/.test(n)) return 1.40;
@@ -369,6 +370,215 @@ window.MODELS = (function () {
     return { curve: out, recommended: ok || out[out.length - 1], slaMin, ordersPerHour };
   }
 
+  /* ─────────────────────────────────────────────────────────
+     6 · YATIRIM DEĞERLENDİRME
+     "Buraya açarsak para kazanır mıyız?"
+
+     Zincir şu şekilde kurulur:
+       Huff yakalama olasılığı → yakalanan kişi sayısı
+       → market harcaması → organize perakende payı → ciro
+       → brüt marj → işletme giderleri → yıllık katkı (EBITDA)
+       → geri ödeme süresi, NPV, başabaş noktası
+
+     Kritik nokta: yakalanan talebin bir kısmı MEVCUT Migros
+     mağazalarından çalınır. O kısım yeni ciro değildir ve
+     düşülür. Net artan talep hesaplanmadan yapılan değerlendirme
+     yatırımı sistematik olarak olduğundan kârlı gösterir.
+     ───────────────────────────────────────────────────────── */
+
+  // Göreli nüfus yüzeyini gerçek kişi sayısına ölçekler
+  let PEOPLE_SCALE = null;
+  function peopleScale() {
+    if (PEOPLE_SCALE) return PEOPLE_SCALE;
+    const b = C.CORE;
+    const inCore = C.DISTRICTS.filter(d =>
+      d.lat >= b.s && d.lat <= b.n && d.lon >= b.w && d.lon <= b.e);
+    const totalPop = inCore.reduce((a, d) => a + d.p, 0);
+    const surface = AN.grid().filter(c => c.land).reduce((a, c) => a + c.pop, 0);
+    PEOPLE_SCALE = surface ? totalPop / surface : 0;
+    return PEOPLE_SCALE;
+  }
+
+  function districtOf(lat, lon) {
+    let best = null, bd = Infinity;
+    for (const d of C.DISTRICTS) {
+      const km = A.haversine([lat, lon], [d.lat, d.lon]);
+      if (km < bd) { bd = km; best = d; }
+    }
+    return best;
+  }
+
+  /* Tek bir saha için tam değerlendirme */
+  function appraise(stores, site, p, beta = 2.0) {
+    const scale = peopleScale();
+    const REF_AREA = 800;                     // referans mağaza alanı (m²)
+    const virt = {
+      id: 'appraise/' + site.lat.toFixed(4) + ',' + site.lon.toFixed(4),
+      name: 'Aday saha', chain: 'migros',
+      lat: site.lat, lon: site.lon, kind: 'supermarket',
+      // Huff'un özgün formülasyonunda çekicilik satış alanıdır
+      attr: Math.sqrt(p.area / REF_AREA)
+    };
+
+    const before = huff(stores, beta);
+    const after  = huff([...stores, virt], beta);
+
+    // yeni mağazanın topladığı brüt talep (kişi)
+    const gross = (after.capture.get(virt.id) || 0) * scale;
+
+    // mevcut Migros ağının kaybı = yamyamlaşma (kişi)
+    const mig = stores.filter(s => s.chain === 'migros');
+    let cannib = 0, capSum = 0, capN = 0;
+    for (const s of mig) {
+      const b = before.capture.get(s.id) || 0, a = after.capture.get(s.id) || 0;
+      if (a < b) cannib += (b - a);
+      if (b > 0) { capSum += b; capN++; }
+    }
+    cannib *= scale;
+
+    const net = Math.max(0, gross - cannib);
+    const cannibPct = gross > 0 ? cannib / gross * 100 : 0;
+
+    /* ── gelir ──
+       Kişi başı harcama tahmin etmek yerine model, Migros'un YAYIMLADIĞI
+       ortalama mağaza cirosuna çapalanır: modeldeki ortalama Migros
+       mağazasının yakaladığı müşteri sayısı o ciroya eşitlenir ve
+       müşteri başına ciro buradan türetilir. Böylece OSM'nin eksik
+       mağaza kapsamasından kaynaklanan ölçek hatası da düzelir.       */
+    const avgCapture = capN ? (capSum / capN) * scale : 1;
+    const revPerPerson = avgCapture > 0 ? p.avgStoreRevenue / avgCapture : 0;
+    const demandRevenue = net * revPerPerson;
+
+    /* Kapasite sınırı: bir mağaza alanının elverdiğinden fazlasını satamaz.
+       Büyük mağazalarda m² verimliliği düşer (geniş reyonlar, depo payı),
+       bu yüzden referans alana göre hafif azalan bir üs uygulanır.      */
+    const densityDecay = Math.pow(REF_AREA / p.area, 0.15);
+    const capacityRevenue = p.area * p.salesPerM2 * densityDecay;
+    const revenue = Math.min(demandRevenue, capacityRevenue);
+    const capped = demandRevenue > capacityRevenue;
+    const grossProfit = revenue * (p.margin / 100);
+
+    // ── giderler ──
+    const d = districtOf(site.lat, site.lon);
+    const rentIdx = C.RENT_IDX[d.n] || 1.0;
+    const rent   = p.area * p.rentBase * rentIdx * 12;
+    /* Personel alanla birlikte artar; ölçek ekonomisi nedeniyle
+       doğrusalın altında (üs 0,8). Sabit tutulursa model, büyük
+       mağazayı yapay olarak kârlı gösterir. */
+    const staffN = p.staff * Math.pow(p.area / REF_AREA, 0.8);
+    const staff  = staffN * p.staffCost * 12;
+    const opex   = p.area * p.opexM2 * 12;
+
+    // lojistik: en yakın dağıtım merkezine uzaklık
+    let dcKm = Infinity, dc = null;
+    for (const x of C.DCS) {
+      const km = A.haversine([site.lat, site.lon], [x.lat, x.lon]);
+      if (km < dcKm) { dcKm = km; dc = x; }
+    }
+    const logistics = dcKm * 2 * 310 * 24;      // günde 1 sefer gidiş-dönüş, ₺24/km
+
+    const costs = rent + staff + opex + logistics;
+    const ebitda = grossProfit - costs;
+
+    // ── yatırım ölçütleri ──
+    const capex = p.area * p.capexM2;
+    const payback = ebitda > 0 ? capex / ebitda : Infinity;
+    const r = p.discount / 100;
+    let npv = -capex;
+    for (let y = 1; y <= p.years; y++) npv += ebitda / Math.pow(1 + r, y);
+
+    // IRR — ikili arama (sabit yıllık nakit akışı)
+    let irr = null;
+    if (ebitda > 0) {
+      let lo = -0.9, hi = 5;
+      for (let i = 0; i < 60; i++) {
+        const m = (lo + hi) / 2;
+        let v = -capex;
+        for (let y = 1; y <= p.years; y++) v += ebitda / Math.pow(1 + m, y);
+        if (v > 0) lo = m; else hi = m;
+      }
+      irr = lo * 100;
+    }
+
+    // ── başabaş: kârlılık için gereken en düşük net müşteri sayısı ──
+    const contribPerPerson = revPerPerson * (p.margin / 100);
+    const breakEvenPeople = contribPerPerson > 0 ? costs / contribPerPerson : Infinity;
+    const safety = breakEvenPeople > 0 ? (net / breakEvenPeople - 1) * 100 : -100;
+
+    const verdict = npv > capex * 0.5 && payback <= 5 ? ['AÇ', 'go']
+                  : npv > 0 && payback <= 8          ? ['DEĞERLENDİR', 'maybe']
+                  : ['AÇMA', 'no'];
+
+    return {
+      site, district: d.n, rentIdx,
+      gross, cannib, cannibPct, net,
+      avgCapture, revPerPerson, demandRevenue, capacityRevenue, capped,
+      revenue, grossProfit, salesPerM2Real: p.area ? revenue / p.area : 0,
+      costs: { rent, staff, opex, logistics, total: costs }, staffN, densityDecay,
+      dcKm, dc: dc ? dc.n : '—',
+      ebitda, capex, payback, npv, irr,
+      breakEvenPeople, safety, verdict
+    };
+  }
+
+  /* Birden çok adayı değerlendirip NPV'ye göre sıralar */
+  function appraiseAll(stores, sites, p, beta = 2.0, onProgress) {
+    return new Promise(resolve => {
+      const out = [];
+      let i = 0;
+      const step = () => {
+        if (i >= sites.length) {
+          out.sort((a, b) => b.npv - a.npv);
+          return resolve(out);
+        }
+        out.push(appraise(stores, sites[i], p, beta));
+        i++;
+        onProgress && onProgress(i / sites.length);
+        setTimeout(step, 0);
+      };
+      step();
+    });
+  }
+
+  /* Bu saha için en kârlı mağaza boyutu.
+     Alan büyüdükçe çekicilik (dolayısıyla talep) ve kapasite artar,
+     ama kira, personel ve yatırım da artar. NPV'yi en büyük yapan
+     alan taranarak bulunur. */
+  function optimalArea(stores, site, p, beta = 2.0) {
+    const sizes = [];
+    for (let a = 300; a <= 2500; a += 100) sizes.push(a);
+    let best = null;
+    const curve = sizes.map(a => {
+      const r = appraise(stores, site, { ...p, area: a }, beta);
+      const pt = { area: a, npv: r.npv, ebitda: r.ebitda, payback: r.payback,
+                   capped: r.capped, revenue: r.revenue };
+      if (!best || r.npv > best.npv) best = pt;
+      return pt;
+    });
+    return { best, curve };
+  }
+
+  /* Duyarlılık: hangi varsayım sonucu en çok değiştiriyor?
+     Her parametre ±%25 oynatılır, NPV'deki değişim ölçülür. */
+  function finSensitivity(stores, site, p, beta = 2.0) {
+    const base = appraise(stores, site, p, beta).npv;
+    const keys = [
+      ['avgStoreRevenue', 'Ortalama mağaza cirosu'], ['margin', 'Brüt marj'],
+      ['salesPerM2', 'm² başına satış'], ['rentBase', 'Kira'],
+      ['staffCost', 'Personel maliyeti'], ['staff', 'Personel sayısı'],
+      ['area', 'Mağaza alanı'], ['capexM2', 'Yatırım maliyeti'],
+      ['opexM2', 'İşletme gideri']
+    ];
+    return keys.map(([k, label]) => {
+      const lo = appraise(stores, site, { ...p, [k]: p[k] * 0.75 }, beta).npv;
+      const hi = appraise(stores, site, { ...p, [k]: p[k] * 1.25 }, beta).npv;
+      return { key: k, label, lo, hi, base, swing: Math.abs(hi - lo) };
+    }).sort((a, b) => b.swing - a.swing);
+  }
+
+  const resetScale = () => { PEOPLE_SCALE = null; };
+
   return { huff, attractiveness, validate, calibrate, vScore, aucOf,
-           sensitivity, scenario, fleet };
+           sensitivity, scenario, fleet,
+           appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();
