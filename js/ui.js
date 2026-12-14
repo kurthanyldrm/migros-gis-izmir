@@ -2,6 +2,9 @@
 window.UI = (function () {
 
   const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   /* ── sistem günlüğü ── */
   const logEl = $('#log');
@@ -62,7 +65,7 @@ window.UI = (function () {
     $('#chain-bars').innerHTML = Object.keys(C)
       .filter(k => cnt[k])
       .sort((a, b) => cnt[b] - cnt[a])
-      .map(k => `<div class="bar-r"><span class="bn"><b class="chip" style="background:${C[k].color};color:${C[k].ink || '#fff'}">${C[k].short || C[k].label}</b></span>
+      .map(k => `<div class="bar-r"><span class="bn"><b class="chip" style="background:${C[k].color};color:${C[k].ink || '#fff'}">${esc(C[k].short || C[k].label)}</b></span>
         <span class="bt"><i style="--c:${C[k].color};width:${cnt[k] / max * 100}%"></i></span>
         <span class="bv">${cnt[k]}</span></div>`).join('');
 
@@ -122,7 +125,7 @@ window.UI = (function () {
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.addr}</span>
           <span class="st">${stt}</span></div>
         <div class="task-m">
-          <span>${o.store ? o.store.name.slice(0, 18) : '—'}</span>
+          <span>${esc(o.store ? o.store.name.slice(0, 18) : '—')}</span>
           <span>${c ? c.km.toFixed(1) + ' km' : ''}</span>
           <span>${c ? Math.round(c.min) + ' dk' : ''}</span>
           ${c && c.batched ? '<span style="color:#00FFA3">toplu</span>' : ''}

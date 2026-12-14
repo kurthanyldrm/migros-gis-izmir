@@ -15,6 +15,13 @@
   const L_ = {};
   const canvas = L.canvas({ padding: .4 });
 
+  /* OSM, Nominatim ve belediye verisindeki adlar üçüncü taraf içeriktir
+     ve doğrudan innerHTML'e yazılıyordu. Bir mağaza adının içine HTML
+     konursa sayfada çalışırdı. Dışarıdan gelen her metin kaçırılır. */
+  const esc = s => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
   const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
   /* ═══════════ HARİTA ═══════════ */
@@ -198,11 +205,11 @@
         fillColor: col, fillOpacity: own ? .92 : .62
       });
       bindInfo(mk,
-        `<div class="pp-t">${s.name}</div>
+        `<div class="pp-t">${esc(s.name)}</div>
          <div class="pp-r"><span>zincir</span><b>${C.CHAINS[s.chain]?.label || '—'}</b></div>
          <div class="pp-r"><span>çekicilik A<sub>j</sub></span><b>${M.attractiveness(s).toFixed(2)}</b></div>
          <div class="pp-r"><span>konum</span><b>${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</b></div>
-         <div class="pp-r"><span>kaynak</span><b>OSM ${s.id}</b></div>`,
+         <div class="pp-r"><span>kaynak</span><b>OSM ${esc(s.id)}</b></div>`,
         own ? (ll) => clickMode === 'iso' ? runIsochrone(s) : handleClick(ll) : null);
       if (own) {
         const f = C.formatOfName(s.name);
@@ -229,7 +236,7 @@
         icon: L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8],
           html: '<div class="mk-dc"></div>' })
       }).bindPopup(
-        `<div class="pp-t">${d.n}</div>
+        `<div class="pp-t">${esc(d.n)}</div>
          <div class="pp-r"><span>tür</span><b>önerilen dağıtım merkezi</b></div>
          <div class="pp-r"><span>kapasite</span><b>${d.cap} mağaza</b></div>`
       ).addTo(L_.dc);
@@ -255,8 +262,8 @@
       renderer: canvas,
       style: () => ({ color: '#5B93F0', weight: .7, opacity: .35, fillOpacity: .03, fillColor: '#5B93F0' }),
       onEachFeature: (f, lyr) => lyr.bindPopup(
-        `<div class="pp-t">${f.properties.name || 'Migros'}</div>
-         <div class="pp-r"><span>etki alanı</span><b>${(turf.area(f) / 1e6).toFixed(1)} km²</b></div>
+        `<div class="pp-t">${esc(f.properties.name || 'Migros')}</div>
+         <div class="pp-r"><span>etki alanı</span><b>${(GEOM.area(f) / 1e6).toFixed(1)} km²</b></div>
          <div class="pp-r"><span>yöntem</span><b>Voronoi / kuş uçuşu</b></div>`)
     }).addTo(L_.vor);
     U.log(`Voronoi: <u>${mig.length}</u> mağaza için etki alanı çözüldü`, 'inf');
@@ -272,7 +279,7 @@
       L.marker([g.lat, g.lon], {
         interactive: false, zIndexOffset: 650,
         icon: L.divIcon({ className: '', iconSize: [120, 16], iconAnchor: [60, 8],
-          html: `<span class="plabel${i < 3 ? ' top' : ''}">${g.place.n}</span>` })
+          html: `<span class="plabel${i < 3 ? ' top' : ''}">${esc(g.place.n)}</span>` })
       }).addTo(L_.labels);
     });
   }
@@ -288,7 +295,7 @@
       const ch = C.CHAINS[c.leadChain] || {};
       bindInfo(L.rectangle(c.bounds, { renderer: canvas, stroke: false,
         fillColor: ch.color || '#7E8894', fillOpacity: .18 + (c.leadShare || 0) * .6 }),
-        `<div class="pp-t">${c.place ? c.place.n : 'Hücre'}</div>` +
+        `<div class="pp-t">${esc(c.place ? c.place.n : 'Hücre')}</div>` +
         (c.chainShares || []).slice(0, 5).map(x =>
           `<div class="pp-r"><span>${(C.CHAINS[x.chain] || {}).label || x.chain}</span>` +
           `<b>%${(x.share * 100).toFixed(1)}</b></div>`).join('')
@@ -358,7 +365,7 @@
     $('#suit-list').innerHTML = top.map((c, i) =>
       `<li data-lat="${c.lat}" data-lon="${c.lon}" data-scn="1">
          <span class="rk">${i + 1}</span>
-         <span class="nm">${placeName(c)}</span>
+         <span class="nm">${esc(placeName(c))}</span>
          <span class="sc">${(c.score * 100).toFixed(1)}</span></li>`).join('');
     $('#suit-list').querySelectorAll('li').forEach(li => li.onclick = () => {
       const ll = { lat: +li.dataset.lat, lng: +li.dataset.lon };
@@ -568,7 +575,7 @@
     setHTML('#huff-list', r.ranked.slice(0, 10).map((x, i) =>
       `<li data-lat="${x.store.lat}" data-lon="${x.store.lon}">
          <span class="rk">${i + 1}</span>
-         <span class="nm">${storeLabel(x.store)}</span>
+         <span class="nm">${esc(storeLabel(x.store))}</span>
          <span class="sc">%${(x.capture / capSum * 100).toFixed(1)}</span></li>`).join(''));
     $o('#huff-list')?.querySelectorAll('li').forEach(li => li.onclick = () =>
       map.flyTo([+li.dataset.lat, +li.dataset.lon], 14, { duration: .9 }));
@@ -576,7 +583,7 @@
     huffDrawn = true;
     U.log(`Huff çözüldü (${Math.round(performance.now() - t0)} ms) · β=${beta.toFixed(1)} · ` +
           `Migros pazar payı <b>%${(r.share * 100).toFixed(1)}</b> · ` +
-          `lider: ${r.ranked[0] ? storeLabel(r.ranked[0].store) : '—'}`, 'hi');
+          `lider: ${esc(r.ranked[0] ? storeLabel(r.ranked[0].store) : '—')}`, 'hi');
     return r;
   }
 
@@ -613,7 +620,7 @@
     $('#sens-list').innerHTML = r.results.slice(0, 10).map((x, i) =>
       `<li data-lat="${x.cell.lat}" data-lon="${x.cell.lon}">
          <span class="rk">${i + 1}</span>
-         <span class="nm">${placeName(x.cell)}</span>
+         <span class="nm">${esc(placeName(x.cell))}</span>
          <span class="sc">%${(x.freq * 100).toFixed(0)}</span></li>`).join('');
     $('#sens-list').querySelectorAll('li').forEach(li => li.onclick = () =>
       map.flyTo([+li.dataset.lat, +li.dataset.lon], 14, { duration: .9 }));
@@ -693,7 +700,7 @@
     const rows = scored.map((x, i) => `
       <li class="rec-row" data-i="${i}">
         <span class="rk">${i + 1}</span>
-        <span class="nm">${placeName(x.r.site)}<small>${x.r.district}</small></span>
+        <span class="nm">${esc(placeName(x.r.site))}<small>${esc(x.r.district)}</small></span>
         <span class="rec-sc ${x.s.band[1]}">%${x.s.score.toFixed(0)}</span>
         <span class="rec-pf">${TL(x.r.ebitda)}<small>yıllık</small></span>
       </li>`).join('');
@@ -701,8 +708,8 @@
     $('#rec-out').innerHTML = `
       <div class="rec-hero ${top.s.band[1]}">
         <div class="rec-hl">EN İYİ SAHA</div>
-        <div class="rec-loc">${placeName(top.r.site)}</div>
-        <div class="rec-coord">${top.r.district} · ${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
+        <div class="rec-loc">${esc(placeName(top.r.site))}</div>
+        <div class="rec-coord">${esc(top.r.district)} · ${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
         <div class="rec-ring">
           <div class="rec-pct"><b>%${top.s.score.toFixed(0)}</b><span>başarı skoru</span></div>
           <div class="rec-band ${top.s.band[1]}">${top.s.band[0]}</div>
@@ -871,7 +878,7 @@
     const rows = res.map((r, i) => `
       <li data-i="${i}" class="fin-row ${r.verdict[1]}">
         <span class="rk">${i + 1}</span>
-        <span class="nm">${r.district} · ${r.site.lat.toFixed(3)}, ${r.site.lon.toFixed(3)}</span>
+        <span class="nm">${esc(r.district)} · ${r.site.lat.toFixed(3)}, ${r.site.lon.toFixed(3)}</span>
         <span class="fin-npv">${TL(r.npv)}</span>
         <span class="fin-vd ${r.verdict[1]}">${r.verdict[0]}</span>
       </li>`).join('');
@@ -912,7 +919,7 @@
     const row = (l, v, cls) => `<div class="fin-r"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
     const cb = r.costs;
     return `<div class="fin-card ${r.verdict[1]}">
-      <div class="fin-ct">${placeName(r.site)}<small>${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}</small></div>
+      <div class="fin-ct">${esc(placeName(r.site))}<small>${esc(r.district)} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}</small></div>
 
       <div class="fin-sec">Talep</div>
       ${row('Brüt yakalanan müşteri', NUM(r.gross) + ' kişi')}
@@ -1037,10 +1044,10 @@
     L.marker([v.lat, v.lon], {
       icon: L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10],
         html: '<div class="pin-virtual">+</div>' }), zIndexOffset: 900
-    }).bindPopup(`<div class="pp-t">${v.name}</div>
+    }).bindPopup(`<div class="pp-t">${esc(v.name)}</div>
       <div class="pp-r"><span>durum</span><b>senaryo — sanal mağaza</b></div>`).addTo(L_.virtual);
     if (V3.ready()) V3.setVirtual(VIRTUAL);
-    U.log(`senaryo: <b>${v.name}</b> eklendi (${v.lat.toFixed(4)}, ${v.lon.toFixed(4)})`, 'hi');
+    U.log(`senaryo: <b>${esc(v.name)}</b> eklendi (${v.lat.toFixed(4)}, ${v.lon.toFixed(4)})`, 'hi');
     runScenario();
   }
 
@@ -1071,12 +1078,12 @@
       row('Hizmet açığı (>2 km)', r.gapBefore + ' hücre', r.gapAfter + ' hücre',
           (dGap >= 0 ? '−' : '+') + Math.abs(dGap), dGap >= 0) +
       `<div class="scn-sub">Yeni mağazaların Migros talebinden aldığı pay</div>` +
-      r.gains.map(g => `<div class="scn-g"><span>${g.store.name}</span>
+      r.gains.map(g => `<div class="scn-g"><span>${esc(g.store.name)}</span>
           <b>%${(g.capture / (r.captureAfter || 1) * 100).toFixed(1)}</b></div>`).join('') +
       (r.losers.length
         ? `<div class="scn-sub warn">Yamyamlaşma — en çok pay kaybeden mevcut mağazalar</div>` +
           r.losers.slice(0, 5).map(l => `<div class="scn-g">
-             <span>${storeLabel(l.store)}</span>
+             <span>${esc(storeLabel(l.store))}</span>
              <b class="wr">−%${Math.abs(l.deltaPct).toFixed(1)}</b></div>`).join('')
         : `<div class="scn-sub">Mevcut mağazalarda kayda değer pay kaybı yok.</div>`);
 
@@ -1100,7 +1107,7 @@
   const ISO_COL = { 5: '#F36B21', 10: '#B8871F', 15: '#5F6A77' };
   async function runIsochrone(store) {
     U.feed('iso', 'busy');
-    U.log(`izokron isteniyor: ${store.name} · ${isoCosting}`, 'inf');
+    U.log(`izokron isteniyor: ${esc(store.name)} · ${esc(isoCosting)}`, 'inf');
     try {
       const j = await A.isochrone(store.lat, store.lon, [5, 10, 15], isoCosting);
       const feats = [];
@@ -1114,18 +1121,18 @@
           renderer: canvas,
           style: { color: col, weight: 1.6, opacity: .85, fillColor: col, fillOpacity: .10 }
         }).bindPopup(
-          `<div class="pp-t">${store.name}</div>
+          `<div class="pp-t">${esc(store.name)}</div>
            <div class="pp-r"><span>erişim süresi</span><b>${t} dakika</b></div>
-           <div class="pp-r"><span>alan</span><b>${(turf.area(f) / 1e6).toFixed(1)} km²</b></div>
+           <div class="pp-r"><span>alan</span><b>${(GEOM.area(f) / 1e6).toFixed(1)} km²</b></div>
            <div class="pp-r"><span>mod</span><b>${isoCosting}</b></div>`
         ).addTo(L_.iso);
       });
       if (V3.ready()) V3.setIso(feats);
 
-      const areas = j.features.map(f => ({ t: f.properties.contour, a: turf.area(f) / 1e6 }))
+      const areas = j.features.map(f => ({ t: f.properties.contour, a: GEOM.area(f) / 1e6 }))
                               .sort((a, b) => a.t - b.t);
       $('#iso-out').hidden = false;
-      $('#iso-out').innerHTML = `<b>${store.name}</b><br>` +
+      $('#iso-out').innerHTML = `<b>${esc(store.name)}</b><br>` +
         areas.map(x => `${x.t} dk erişim → <u>${x.a.toFixed(1)} km²</u>`).join('<br>');
       U.feed('iso', 'on'); syncStatus();
       U.log(`izokron çizildi · ${areas.map(x => `${x.t}dk=${x.a.toFixed(0)}km²`).join(' · ')}`, 'ok');
@@ -1190,7 +1197,7 @@
       <ol class="suit-list fmt-list">
         ${rows.map((x, i) => `<li data-i="${i}">
           <span class="rk">${i + 1}</span>
-          <span class="nm">${placeName(x.r.site)}<small>${x.fmt.note}</small></span>
+          <span class="nm">${esc(placeName(x.r.site))}<small>${esc(x.fmt.note)}</small></span>
           <span class="fmt-f">${x.fmt.n}<small>${x.best.area.toLocaleString('tr-TR')} m²</small></span>
           <span class="rec-pf">${TL(x.best.npv)}<small>NPV</small></span>
         </li>`).join('')}
@@ -1302,7 +1309,7 @@
       const base = STORES.length ? STORES : A.fromSeed().stores;
       const { list, added } = merge(base, live.stores);
       apply({ stores: list, source: live.source, host: live.host, live: true },
-        `canlı bağlantı <b>${live.host}</b> · ${live.stores.length} kayıt, ` +
+        `canlı bağlantı <b>${esc(live.host)}</b> · ${live.stores.length} kayıt, ` +
         `<b>+${added}</b> yeni nokta → toplam <b>${list.length}</b>`);
     } else {
       U.feed('osm', 'warn');

@@ -295,16 +295,12 @@ window.ANALYSIS = (function () {
     return { cells: g, area: g.length * C.GRID_KM * C.GRID_KM, popIndex: pop };
   }
 
-  /* ── Voronoi etki alanları ────────────────────────────────── */
+  /* ── En yakın mağaza alanları (Voronoi) ───────────────────── */
   function voronoi(mig) {
     const b = C.WIDE;
-    const pts = turf.featureCollection(
-      mig.map(s => turf.point([s.lon, s.lat], { name: s.name, id: s.id }))
-    );
-    const v = turf.voronoi(pts, { bbox: [b.w, b.s, b.e, b.n] });
-    // turf, giriş noktalarıyla aynı sırada poligon döndürür
-    (v.features || []).forEach((f, i) => { if (f) f.properties = { ...(mig[i] || {}) }; });
-    return v;
+    const cells = GEOM.voronoi(mig, [b.w, b.s, b.e, b.n]);
+    cells.forEach((f, i) => { f.properties = { ...(mig[i] || {}) }; });
+    return { type: 'FeatureCollection', features: cells };
   }
 
   /* ── konum-tahsis: mağaza → dağıtım merkezi (kapasiteli açgözlü) ── */

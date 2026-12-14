@@ -983,3 +983,12 @@ body.far .fmt-badge{display:none}
   .rec-kpis{grid-template-columns:1fr}
   .ib-big{grid-template-columns:1fr}
 }
+
+/* kurum künyesi */
+.credit{padding:13px 15px;border-top:1px solid var(--line2);line-height:1.6}
+.credit b{display:block;font-size:12.5px;color:var(--ink2);font-weight:600}
+.credit span{display:block;font-size:11.5px;color:var(--ink4)}
+.credit em{display:block;font-style:normal;font-size:11.5px;color:var(--ink3);margin-top:5px}
+.credit-r{border-top:1px solid var(--line2);background:var(--sunk)}
+.md-course{font-size:12px;color:var(--ink4);margin-bottom:6px}
+@media (max-width:860px){ .credit span:nth-of-type(2){display:none} }
