@@ -726,8 +726,14 @@ window.MODELS = (function () {
     }
 
     // ── başabaş: kârlılık için gereken en düşük net müşteri sayısı ──
+    /* Başabaş: müşteri başına KATKI, ciroyla değişmeyen giderleri
+       karşılayana kadar. "Diğer" gideri ciroya oranlı olduğu için zaten
+       katkı payından düşülüyor; bir de sabit maliyetlere eklenince iki
+       kez sayılıyor ve başabaş noktası ~%80 şişiyordu. Sabit kalemler
+       yalnızca kira, personel, işletme ve lojistiktir. */
+    const fixedCosts = rent + staff + opex + logistics;
     const contribPerPerson = revPerPerson * (p.margin / 100 - otherCostPct(p));
-    const breakEvenPeople = contribPerPerson > 0 ? costs / contribPerPerson : Infinity;
+    const breakEvenPeople = contribPerPerson > 0 ? fixedCosts / contribPerPerson : Infinity;
     const safety = breakEvenPeople > 0 ? (net / breakEvenPeople - 1) * 100 : -100;
 
     const verdict = npv > capex * 0.5 && payback <= 5 ? ['AÇ', 'go']

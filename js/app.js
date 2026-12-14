@@ -725,6 +725,12 @@
 
   /* Başarı skoru — beş bileşenin ağırlıklı ortalaması, 0–100.
      Bileşenler kartta tek tek gösterilir; kapalı kutu değildir. */
+  /* Karar rozetinin rengi — appraise'in verdiği karar sınıfı ile skor
+     bandının sınıfı farklı adlandırılmıştı; kahramanda "GÜÇLÜ", panelde
+     "DEĞERLENDİR" yazıp çelişkili görünüyordu. Artık ikisi de kararı
+     gösteriyor, skor ayrıca sayı olarak duruyor. */
+  const VC = { go: 'go', maybe: 'q', no: 'wr' };
+
   function successScore(r, cell) {
     /* Sayı olmayan hiçbir şey skora sızmamalı: ağırlıklar henüz
        uygulanmamışsa cell.score tanımsız olur ve skor NaN çıkardı. */
@@ -816,7 +822,7 @@
         <div class="rec-coord">${esc(top.r.district)} · ${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
         <div class="rec-ring">
           <div class="rec-pct"><b>%${top.s.score.toFixed(0)}</b><span>başarı skoru</span></div>
-          <div class="rec-band ${top.s.band[1]}">${top.s.band[0]}</div>
+          <div class="rec-band ${VC[top.r.verdict[1]] || 'q'}">${esc(top.r.verdict[0])}</div>
         </div>
         <div class="rec-kpis">
           <div><b>${TL(top.r.ebitda)}</b><span>yıllık net kâr</span></div>
@@ -860,7 +866,7 @@
     });
     map.flyTo([top.r.site.lat, top.r.site.lon], 12.5, { duration: 1.1 });
     U.log(`öneriler hazır · en iyi saha <b>${top.r.district}</b> · başarı ` +
-          `<b>%${top.s.score.toFixed(0)}</b> (${top.s.band[0]}) · yıllık net kâr ` +
+          `<b>%${top.s.score.toFixed(0)}</b> (${top.r.verdict[0]}) · yıllık net kâr ` +
           `<b>${TL(top.r.ebitda)}</b> · geri ödeme ` +
           `${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}`, 'ok');
   }
