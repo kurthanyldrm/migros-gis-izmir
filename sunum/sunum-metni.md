@@ -2,14 +2,14 @@
 **Migros Mağaza Yeri Karar Destek Sistemi · İzmir**
 Bora Kalfaoğlu · Kurthan Yıldırım · Kadir Berk Yörük
 
-Toplam 25 slayt, yaklaşık **20 dakika** + soru. Slaytlar İngilizce olduğu için
+Toplam 26 slayt, yaklaşık **20 dakika** + soru. Slaytlar İngilizce olduğu için
 konuşma metni de İngilizce yazıldı; *italik* satırlar sahne yönergesidir, okunmaz.
 
 | Kim | Slayt | Süre | Konu |
 |---|---|---|---|
 | **Bora** | 1 – 8 | ~6 dk | Problem, Migros, neden CBS, kapsamın değişmesi |
 | **Kurthan** | 9 – 15 | ~8 dk | Araçlar, veri, **canlı demo**, model, doğrulama |
-| **Kadir Berk** | 16 – 25 | ~7 dk | Bulgular, öneri, sınırlar, röportaj, sonuç |
+| **Kadir Berk** | 16 – 26 | ~7 dk | Bulgular, öneri, sınırlar, röportaj, sonuç |
 
 **Demodan önce:** siteyi sunumdan ÖNCE aç, bir kez çalıştır, sekmeyi açık bırak.
 Yedek: slayt 12'deki ekran görüntüsü. İnternet yoksa demo atlanır, metinde yazıyor.
@@ -126,6 +126,19 @@ staff, logistics, EBITDA, payback, IRR, net present value.
 And this layer shows who actually owns each neighbourhood — orange is Migros, red is
 BİM, yellow is Şok. You can see immediately where we are weak.
 
+*Mevcut bir Migros'a tıkla (Bostanlı iyi örnek).*
+
+You are not limited to our shortlist. Click an existing store and you get that store:
+what it captures, what it earns, where it ranks among the 109, and who is around it.
+This one in Bostanlı is a perfectly average store — and look at this line: eight other
+Migros stores within a kilometre and a half. That is why our model scores a *new* store
+here poorly. It is not saying Bostanlı is a bad area. It is saying we are already there.
+
+*Haritada boş bir yere tıkla.*
+
+And click anywhere on the map, and it appraises that exact spot. Any point in İzmir,
+in about a second.
+
 *Slayta dön.*
 
 ### Slayt 13 — How the model decides
@@ -149,7 +162,7 @@ With weights we chose ourselves, it scored 0.769 on the AUC statistic. Better th
 chance, but it was our opinion.
 
 So we let the model learn the weights from the real store locations. It reached
-0.882. Fifty-one of the sixty-one real store cells land in the best-scoring twenty
+0.890. Fifty-one of the sixty-two real store cells land in the best-scoring twenty
 per cent of the map. Random guessing would put twenty per cent there.
 
 ### Slayt 15 — Validation result
@@ -162,44 +175,71 @@ that reproduces decisions Migros already made.
 
 ---
 
-## KADİR BERK YÖRÜK — slayt 16 → 25
+## KADİR BERK YÖRÜK — slayt 16 → 26
 
 ### Slayt 16 — What the data taught us
 Three things surprised us.
 
 First, and this contradicts our own proposal: distance from competitors got a
-**negative** weight. Migros does not avoid BİM and A101. It opens next to them.
-Retail clusters, because footfall clusters.
+**negative** weight, minus thirteen. Migros does not avoid BİM and A101. It opens next
+to them. Retail clusters, because footfall clusters.
 
 Second, Migros and the discounters site differently. Population matters far more to
 Migros — plus twenty against plus three. Parking matters to Migros and actively
 works against the discounters. Commercial density matters more to them than to us.
 
-Third, the single best predictor of a Migros store is not population. It is
-commercial density, and then parking access.
+Third, the strongest learned weights are parking access, commercial density and
+household water use — all at plus fifteen, all ahead of raw population at plus seven.
+
+And fourth, a suggestion that paid off: clothing chains and malls pick the most
+accessible points in a city, so we used their locations as a centrality measure. On its
+own it scores 0.789, and it lifted the whole model from 0.883 to 0.890.
 
 And one honest negative: we tested alcohol retail density as a proxy for affluence.
 It turned out to track commercial density, not income, and removing it barely
 changed accuracy. So we removed it. A variable that does not earn its place does not
 stay.
 
-### Slayt 17 — The recommendation
+### Slayt 17 — A bias we found in our own data
+This is the slide we are most proud of, because it is the one where we caught
+ourselves being wrong.
+
+Our first working version said Migros was the leading chain for 82 per cent of İzmir's
+population. We did not believe it. Migros's own published figures put it at 23 per cent
+of the five chains' revenue.
+
+The cause was in the data, not the maths. OpenStreetMap does not record the chains
+equally. Nationally BİM has 14,473 stores to Migros's 3,662 — four times as many. In
+İzmir, OpenStreetMap lists 109 of each. The discounters are systematically under-mapped,
+and our model read that as Migros dominance.
+
+So we weighted each mapped store by how many real stores of its chain it stands for:
+Migros one, CarrefourSA 1.9, A101 3.5, BİM 4.0, ŞOK 5.8. Leadership became BİM 44 per
+cent, Migros 28, A101 15, ŞOK 12.
+
+And here is the part that matters: that correction uses only store counts. It was never
+fitted to the revenue figures. Yet it lands close to the published revenue split. Two
+independent sources agreeing is the strongest evidence we have that the model is sound.
+
+*Slaytta "model kendini sınıyor" bölümünü gösterebilirsin — uygulamada canlı duruyor.*
+
+### Slayt 18 — The recommendation
 Here is the answer the system gives.
 
-Barış, in Karabağlar. Success score 64 out of 100. Eleven and a half million lira of
-net profit a year, payback in 3.3 years, 28 per cent IRR, 27.2 million lira of net
-present value over ten years.
+İnönü, in Karabağlar. Success score 71 out of 100. Eleven and a half million lira of
+net profit a year, payback in 3.3 years, 28 per cent IRR, and 27.4 million lira of net
+present value over ten years on a 37.6 million lira investment.
 
-And the number we think is the most useful one on this slide: of the 10,947
-customers it captures, 3,279 come out of existing Migros stores. Only 7,668 are
+And the number we think is the most useful one on this slide: of the 18,991
+customers it captures, 4,077 come out of existing Migros stores. Only 14,914 are
 genuinely new. A model that did not subtract that would make every site look good.
 
-It breaks even at 5,373 customers, so it has a 43 per cent margin of safety.
+It breaks even at 7,716 customers, so it has a 93 per cent margin of safety.
 
 ### Slayt 18 — How large should it be?
 The system also answers the size question. It tries every Migros format — Jet, M,
-MM, MMM — and keeps the most profitable. For the top sites it recommends MMM at
-about 1,400 square metres. Bigger stores attract more customers, but they also pay
+MM, MMM — and keeps the most profitable. For the top site it recommends MMM; for a
+quieter site like Kemalpaşa in Menderes it recommends a smaller MM at 800 square metres. Bigger stores attract more customers, but they also pay
 more rent and more staff, so profit peaks and then falls.
 
 ### Slayt 19 — What we can and cannot claim
