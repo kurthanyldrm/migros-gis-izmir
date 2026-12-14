@@ -87,7 +87,53 @@
       addVirtual(latlng);
     } else {
       hideTip();
+      inspectPoint(latlng);
     }
+  }
+
+  /* Haritada herhangi bir noktaya tıklanınca orası aday saha gibi
+     değerlendirilir — listedeki 30 adayla sınırlı kalmamak için. */
+  let POINT_MARK = null;
+  async function inspectPoint(latlng) {
+    if (!STORES.length || !AN.grid().length) return;
+    const site = { lat: latlng.lat, lon: latlng.lng };
+    const p = finParams(), wide = wideShare();
+    U.log(`nokta değerlendiriliyor: ${site.lat.toFixed(4)}, ${site.lon.toFixed(4)}`, 'inf');
+    let r;
+    try { r = M.appraise(STORES, site, p, 2.0, wide); }
+    catch (err) { U.log('nokta değerlendirilemedi: ' + err.message, 'wr'); return; }
+    const cell = AN.nearestCell(site.lat, site.lon);
+    const s = successScore(r, cell);
+    if (POINT_MARK) map.removeLayer(POINT_MARK);
+    POINT_MARK = L.marker([site.lat, site.lon], {
+      icon: L.divIcon({ className: '', iconSize: [26, 26],
+        html: '<div class="pin-point"></div>' }), zIndexOffset: 1000
+    }).addTo(map);
+    showAdHoc({ r, s });
+    openRight();
+  }
+
+  /* Mevcut bir mağazaya tıklanınca: "buraya açsak" değil, "burası ne
+     kazanıyor". Rakip mağazada ise zincirin oradaki durumu. */
+  function inspectStore(s) {
+    if (!STORES.length || !AN.grid().length) return;
+    if (POINT_MARK) { map.removeLayer(POINT_MARK); POINT_MARK = null; }
+    if (s.chain === 'migros') {
+      let rep;
+      try { rep = M.storeReport(STORES, s, finParams(), 2.0, wideShare(), finParams().targetShare); }
+      catch (err) { U.log('mağaza raporu alınamadı: ' + err.message, 'wr'); return; }
+      showStore(rep);
+    } else {
+      showRival(s);
+    }
+    openRight();
+  }
+
+  /* Sağ panel kapalıysa açar — tıklamanın sonucu görünmeden kalmasın. */
+  function openRight() {
+    const p = $('#right');
+    if (!p || !p.classList.contains('hide')) return;
+    $('#toggle-right').click();
   }
 
   let tipTimer;
@@ -203,6 +249,11 @@
         renderer: canvas, radius: own ? 5 : 2.8,
         color: own ? '#FFC9A3' : col, weight: own ? 1.2 : .9,
         fillColor: col, fillOpacity: own ? .92 : .62
+      });
+      mk.on('click', ev => {
+        if (clickMode !== 'order') return;
+        L.DomEvent.stopPropagation(ev);
+        inspectStore(s);
       });
       bindInfo(mk,
         `<div class="pp-t">${esc(s.name)}</div>
@@ -635,7 +686,9 @@
   /* Başarı skoru — beş bileşenin ağırlıklı ortalaması, 0–100.
      Bileşenler kartta tek tek gösterilir; kapalı kutu değildir. */
   function successScore(r, cell) {
-    const clamp = v => Math.max(0, Math.min(1, v));
+    /* Sayı olmayan hiçbir şey skora sızmamalı: ağırlıklar henüz
+       uygulanmamışsa cell.score tanımsız olur ve skor NaN çıkardı. */
+    const clamp = v => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
     const parts = [
       { k: 'Talep gücü',        w: .25, v: clamp(cell ? cell.score : 0) },
       { k: 'Finansal getiri',   w: .30, v: clamp(r.npv / r.capex) },
@@ -674,7 +727,10 @@
        siralanir. */
     const p = finParams(), beta = +$('#beta').value / 10;
     M.resetScale();
-    const pool = AN.candidates(30, 1.8);
+    /* Aday havuzu 30 saha / 2 km ayrımla bütün Karabağlar'ı birkaç noktaya
+       indiriyordu; 40 / 1,5 km daha çok mahalle kapsıyor. Kapsamanın asıl
+       çözümü ise haritada herhangi bir noktaya tıklayabilmek. */
+    const pool = AN.candidates(40, 1.5);
     const all = await M.appraiseAll(STORES, pool, p, beta,
       f => step(.4 + f * .55), wideShare());
     const res = all.slice(0, 8);
@@ -1276,6 +1332,9 @@
     U.log(`1 km² ızgara hesaplandı (${Math.round(performance.now() - t0)} ms) · ` +
           'nüfus · rekabet · erişilebilirlik · yamyamlaşma katmanları hazır', 'inf');
     renderDataQuality();
+    /* Ağırlıklar hep uygulanmış olsun: haritada bir noktaya tıklandığında
+       talep bileşeni hazır gelsin diye yüzey çizilmese de skor hesaplanır. */
+    AN.score(weights());
     if (gridDrawn) runSuitability(true);
     if (huffDrawn) runHuff();
     if (map.hasLayer(L_.vor) && L_.vor.getLayers().length) drawVoronoi();
@@ -1623,6 +1682,151 @@
 
   /* Sağ panel — seçilen sahanın detayı (inspector) */
   let SCORED = [];
+
+  /* ═══════════ SAĞ PANEL — üç ayrı konu ═══════════
+     1) listeden seçilen aday saha   2) haritada tıklanan nokta
+     3) mevcut mağaza (Migros ya da rakip)                          */
+
+  const ibRow = (l, v, c) =>
+    `<div class="ib-row"><span>${esc(l)}</span><b class="${c || ''}">${v}</b></div>`;
+
+  function inspHead(title, sub, tag) {
+    $('.insp-h').classList.add('on');
+    $('#insp-t').textContent = title;
+    $('#insp-s').innerHTML = (tag ? `<span class="insp-tag ${tag[1]}">${esc(tag[0])}</span>` : '') + esc(sub);
+  }
+
+  /* Aday sahanın / tıklanan noktanın finansal kartı — ikisinde de aynı. */
+  function siteCard(r, s) {
+    const cb = r.costs || {};
+    return `
+      <div class="ib ib-hero">
+        <div class="ib-big">
+          <div><b>%${s.score.toFixed(0)}</b><span>başarı skoru</span></div>
+          <div class="${r.ebitda > 0 ? 'go' : 'wr'}"><b>${TL(r.ebitda)}</b><span>yıllık net kâr</span></div>
+          <div><b>${r.payback === Infinity ? '—' : fmt(r.payback) + ' yıl'}</b><span>geri ödeme</span></div>
+          <div><b>${r.irr == null ? '—' : '%' + r.irr.toFixed(0)}</b><span>IRR</span></div>
+        </div>
+        <div class="ib-vwrap"><span class="ib-verdict ${r.verdict[1]}">${esc(r.verdict[0])}</span></div>
+      </div>
+      <div class="ib">
+        <div class="ib-t">MÜŞTERİ</div>
+        ${ibRow('Toplam çekilen', NUM(r.gross))}
+        ${ibRow('Mevcut Migros\'tan alınan', '−' + NUM(r.cannib) + ' (%' + r.cannibPct.toFixed(0) + ')', 'wr')}
+        ${ibRow('Gerçekten yeni müşteri', NUM(r.net), 'ok')}
+      </div>
+      <div class="ib">
+        <div class="ib-t">YILLIK HESAP</div>
+        ${ibRow('Ciro', TL(r.revenue))}
+        ${ibRow('Brüt kâr', TL(r.grossProfit))}
+        ${ibRow('Kira', '−' + TL(cb.rent || 0), 'wr')}
+        ${ibRow('Personel', '−' + TL(cb.staff || 0), 'wr')}
+        ${ibRow('İşletme', '−' + TL(cb.opex || 0), 'wr')}
+        ${ibRow('Diğer', '−' + TL(cb.other || 0), 'wr')}
+        ${ibRow('Lojistik', '−' + TL(cb.logistics || 0), 'wr')}
+        ${ibRow('Net kâr (EBITDA)', TL(r.ebitda), r.ebitda > 0 ? 'go' : 'wr')}
+      </div>
+      <div class="ib">
+        <div class="ib-t">YATIRIM</div>
+        ${ibRow('İlk yatırım', TL(r.capex))}
+        ${ibRow('10 yıllık bugünkü değer', TL(r.npv), r.npv > 0 ? 'go' : 'wr')}
+        ${ibRow('Başabaş müşteri', r.breakEvenPeople === Infinity ? '—' : NUM(r.breakEvenPeople))}
+        ${ibRow('Güvenlik payı', (r.safety > 0 ? '+' : '') + r.safety.toFixed(0) + '%',
+                r.safety > 0 ? 'go' : 'wr')}
+      </div>`;
+  }
+
+  /* Haritada tıklanan nokta */
+  function showAdHoc(x) {
+    const r = x.r;
+    inspHead(placeName(r.site) || 'Seçilen nokta',
+             `${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}`,
+             ['BURAYA AÇARSAK', 'q']);
+    $('#insp-body').innerHTML = siteCard(r, x.s);
+  }
+
+  /* Mevcut Migros mağazası */
+  function showStore(rep) {
+    const s = rep.store;
+    const ort = rep.vsAvg;
+    const dur = ort >= 1.25 ? ['ORTALAMANIN ÜSTÜNDE', 'go']
+              : ort >= 0.8  ? ['ORTALAMA CİVARI', 'q']
+                            : ['ORTALAMANIN ALTINDA', 'wr'];
+    inspHead(s.name || 'Migros',
+             `${placeName({ lat: s.lat, lon: s.lon })} · Migros mağazası`, dur);
+    const pay = (rep.chainShares || []).slice(0, 5).map(cs => {
+      const c = C.CHAINS[cs.chain] || { label: cs.chain, color: '#888' };
+      return `<div class="bar-r">
+        <span class="bn"><b class="chip" style="background:${c.color};color:${c.ink || '#fff'}">${esc(c.short || c.label)}</b></span>
+        <span class="bt"><i style="width:${(cs.share * 100).toFixed(1)}%;background:${c.color}"></i></span>
+        <span class="bv">%${(cs.share * 100).toFixed(1)}</span></div>`;
+    }).join('');
+    $('#insp-body').innerHTML = `
+      <div class="ib ib-hero">
+        <div class="ib-big">
+          <div><b>${NUM(rep.customers)}</b><span>yakaladığı müşteri</span></div>
+          <div><b>${TL(rep.revenue)}</b><span>tahmini yıllık ciro</span></div>
+          <div><b>${rep.rank}. / ${rep.ofTotal}</b><span>Migros içinde sıra</span></div>
+          <div class="${ort >= 1 ? 'go' : 'wr'}"><b>${(ort * 100).toFixed(0)}%</b><span>ortalamaya göre</span></div>
+        </div>
+        <div class="ib-vwrap"><span class="ib-verdict ${dur[1]}">${dur[0]}</span></div>
+      </div>
+      <div class="ib">
+        <div class="ib-t">BULUNDUĞU MAHALLEDE PAZAR PAYI</div>
+        ${pay || '<div class="ib-empty">—</div>'}
+      </div>
+      <div class="ib">
+        <div class="ib-t">1,5 KM İÇİNDE</div>
+        ${ibRow('Kendi mağazamız', rep.ownMigros.length + ' Migros',
+                rep.ownMigros.length > 1 ? 'wr' : '')}
+        ${ibRow('Rakip', rep.rivals.length + ' mağaza')}
+        ${rep.near.slice(0, 6).map(n => {
+            const c = C.CHAINS[n.store.chain] || { label: n.store.chain, color: '#888' };
+            return `<div class="ib-row"><span><b class="chip sm" style="background:${c.color};color:${c.ink || '#fff'}">${esc(c.short || c.label)}</b> ${esc(n.store.name)}</span><b>${n.km.toFixed(2)} km</b></div>`;
+          }).join('')}
+      </div>
+      <div class="ib ib-note">
+        Ciro, Migros'un yayımladığı ortalama mağaza cirosuna çapalanmış
+        Huff payından türetilir; mağazanın gerçek cirosu değildir.
+      </div>`;
+  }
+
+  /* Rakip mağaza */
+  function showRival(s) {
+    const c = C.CHAINS[s.chain] || { label: s.chain, color: '#888' };
+    const cell = AN.nearestCell(s.lat, s.lon);
+    const pay = (cell && cell.chainShares || []).slice(0, 5).map(cs => {
+      const cc = C.CHAINS[cs.chain] || { label: cs.chain, color: '#888' };
+      return `<div class="bar-r">
+        <span class="bn"><b class="chip" style="background:${cc.color};color:${cc.ink || '#fff'}">${esc(cc.short || cc.label)}</b></span>
+        <span class="bt"><i style="width:${(cs.share * 100).toFixed(1)}%;background:${cc.color}"></i></span>
+        <span class="bv">%${(cs.share * 100).toFixed(1)}</span></div>`;
+    }).join('');
+    const mig = STORES.filter(x => x.chain === 'migros')
+      .map(x => ({ x, km: A.haversine([x.lat, x.lon], [s.lat, s.lon]) }))
+      .sort((p, q) => p.km - q.km)[0];
+    inspHead(s.name || c.label,
+             `${placeName({ lat: s.lat, lon: s.lon })} · rakip mağaza`,
+             [(c.short || c.label).toUpperCase(), 'q']);
+    $('#insp-body').innerHTML = `
+      <div class="ib ib-hero">
+        <div class="ib-big">
+          <div><b style="color:${c.color}">${esc(c.short || c.label)}</b><span>zincir</span></div>
+          <div><b>${mig ? mig.km.toFixed(2) + ' km' : '—'}</b><span>en yakın Migros</span></div>
+          <div><b>%${cell ? (cell.huff * 100).toFixed(1) : '—'}</b><span>burada Migros payı</span></div>
+          <div><b>${cell ? NUM(cell.pop) : '—'}</b><span>çevre nüfus</span></div>
+        </div>
+      </div>
+      <div class="ib">
+        <div class="ib-t">BU MAHALLEDE PAZAR PAYI</div>
+        ${pay || '<div class="ib-empty">—</div>'}
+      </div>
+      <div class="ib ib-note">
+        Haritada boş bir yere tıklayarak oraya mağaza açmanın hesabını
+        görebilirsiniz.
+      </div>`;
+  }
+
   function showInspector(i) {
     const x = SCORED[i];
     const H = $('#insp-t'), S2 = $('#insp-s'), B = $('#insp-body');

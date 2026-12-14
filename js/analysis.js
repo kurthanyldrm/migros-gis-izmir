@@ -288,6 +288,18 @@ window.ANALYSIS = (function () {
     return out;
   }
 
+  /* Bir koordinata en yakın ızgara hücresi — haritada tıklanan noktanın
+     talep değişkenlerini okumak için. */
+  function nearestCell(lat, lon) {
+    let best = null, bd = Infinity;
+    for (const c of GRID) {
+      if (!c.land) continue;
+      const d = haversine([c.lat, c.lon], [lat, lon]);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
+
   /* ── kapsama boşlukları ───────────────────────────────────── */
   function gaps(thresholdKm) {
     const g = GRID.filter(c => c.land && c.dMig > thresholdKm && c.nPop > 0.10);
@@ -410,6 +422,6 @@ window.ANALYSIS = (function () {
 
   const places = () => PLACE_LIST || [];
   const grid = () => GRID;
-  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places, wideAt, mahalle: () => MAH || [], pazar: () => PAZAR,
+  return { compute, score, candidates, nearestCell, gaps, voronoi, allocate, byPlace, places, wideAt, mahalle: () => MAH || [], pazar: () => PAZAR,
            ramp, rampDiv, grid, populationAt };
 })();

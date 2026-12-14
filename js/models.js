@@ -17,15 +17,54 @@ window.MODELS = (function () {
      × mağazanın format çarpanı. Zincir tabanı artık tahmin değil, şirketlerin
      yayımladığı 2025 rakamlarından geliyor. Format çarpanı, aynı zincir
      içindeki büyük/küçük format farkını temsil eder. */
-  function attractiveness(s) {
-    if (s.attr != null) return s.attr;      // satış alanından türetilen çekicilik
+  /* ── OSM kapsama düzeltmesi ───────────────────────────────────
+     OpenStreetMap zincirleri eşit kaydetmiyor. Türkiye genelinde BİM'in
+     14.473, Migros'un 3.662 mağazası var — yani BİM 3,95 kat fazla. Ama
+     OSM'de İzmir'de ikisi de 109 nokta. İndirimciler sistematik olarak
+     eksik kayıtlı.
+
+     Düzeltme: her gözlenen mağaza, kendi zincirinden kaç gerçek mağazayı
+     temsil ediyorsa o kadar ağırlık alır. Migros = 1 kabul edilir, çünkü
+     mutlak kapsama oranı bilinemez; bilinen, zincirler ARASINDAKİ farktır.
+
+       w(zincir) = (ulusal_zincir / ulusal_Migros) ÷ (gözlenen_zincir / gözlenen_Migros)
+
+     Huff'ta aynı noktadaki N mağazanın toplam faydası N×u olduğundan,
+     faydayı w ile çarpmak w adet mağazaya denktir. Yaklaşıklık şurada:
+     gerçekte eksik mağazalar aynı noktada değil, çevreye dağılmıştır. */
+  let COV = null, COV_KEY = '';
+  function coverage(stores) {
+    /* Yalnızca GERÇEK mağazalar sayılır. Senaryoda veya değerlendirmede
+       eklenen sanal mağaza sayıma girerse Migros'un gözlenen sayısı artar,
+       bütün rakiplerin ağırlığı kayar ve il genelinde sahte yamyamlaşma
+       çıkar — aday başına 3 kat fazla. */
+    const real = stores.filter(s => !s.virtual);
+    const key = real.length + ':' + (real[0] && real[0].id);
+    if (COV && COV_KEY === key) return COV;
+    const obs = {};
+    for (const s of real) obs[s.chain] = (obs[s.chain] || 0) + 1;
+    const nat = C.CHAINS_FY2025;
+    const oM = obs.migros || 1, nM = nat.migros.stores;
+    const w = {};
+    for (const k in nat) {
+      const o = obs[k] || 0;
+      w[k] = o > 0 ? (nat[k].stores / nM) / (o / oM) : 1;
+    }
+    w.migros = 1;
+    COV = w; COV_KEY = key;
+    return w;
+  }
+  function clearCoverage() { COV = null; COV_KEY = ''; }
+
+  function attractiveness(s, cov) {
+    if (s.attr != null) return s.attr * ((cov && cov[s.chain]) || 1);
     const base = (C.CHAINS_FY2025[s.chain] || {}).attract ?? 0.5;
     const n = (s.name || '').toLowerCase();
     let fmt = 1.0;
     if (/macrocenter|maccenter/.test(n)) fmt = 1.60;
     else if (s.kind === 'mall' || /avm|mall|park|forum|point/.test(n)) fmt = 1.40;
     else if (s.kind === 'convenience' || /jet|hemen|express|kiosk/.test(n)) fmt = 0.70;
-    return base * fmt;
+    return base * fmt * ((cov && cov[s.chain]) || 1);
   }
 
   /* Tam yelpazeli formatlar. Sert indirimciler (BİM, A101, ŞOK) dar
@@ -53,7 +92,8 @@ window.MODELS = (function () {
                 (stores[stores.length - 1] && stores[stores.length - 1].id);
     if (NB && NB_KEY === key) return NB;
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
-    const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
+    const cov = coverage(stores);
+    const pool = stores.map(s => ({ s, a: attractiveness(s, cov), full: FULL_RANGE.has(s.chain) }));
     NB = grid.map(c => {
       const p = [c.lat, c.lon], list = [];
       for (const o of pool) {
@@ -66,13 +106,14 @@ window.MODELS = (function () {
     NB.beta = 2;
     return NB;
   }
-  const clearNB = () => { NB = null; NB_KEY = ''; };
+  const clearNB = () => { NB = null; NB_KEY = ''; clearCoverage(); };
 
   function huff(stores, beta = 2.0, wideShare = 0, sinkK = 0, extra = null) {
     const nb = neighbours(extra ? stores.slice(0, stores.length) : stores);
     const useCache = Math.abs(beta - 2) < 1e-9;
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
-    const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
+    const cov = coverage(stores);
+    const pool = stores.map(s => ({ s, a: attractiveness(s, cov), full: FULL_RANGE.has(s.chain) }));
     const capture = new Map();            // store.id → yakalanan nüfus endeksi
     const byChain = new Map();            // zincir → toplam yakalama
 
@@ -98,6 +139,14 @@ window.MODELS = (function () {
         }
       }
       if (!sumAll) { c.huff = 0; continue; }
+      /* Modellenmeyen perakende: bakkal, yerel zincir, semt pazarı, manav,
+         kasap, tekel. Terimin büyüklüğü toplam perakende yoğunluğuyla
+         (sumAll) ölçeklenir ve HER İKİ sepette de aynı büyüklüktedir.
+
+         Geniş sepette (alkol, şarküteri, taze ürün) indirimciler rakip
+         değildir — ama küçük bağımsız perakende tam da orada en güçlüdür.
+         Geniş sepeti Migros-Carrefour tekeli saymak Migros'u gerçekte
+         olmadığı kadar baskın gösteriyordu. */
       const sink = sumAll * sinkK;
       const denomAll = sumAll + sink;
       const denomWide = sumWide + sink;
@@ -544,7 +593,7 @@ window.MODELS = (function () {
     const virt = {
       id: 'appraise/' + site.lat.toFixed(4) + ',' + site.lon.toFixed(4),
       name: 'Aday saha', chain: 'migros',
-      lat: site.lat, lon: site.lon, kind: 'supermarket',
+      lat: site.lat, lon: site.lon, kind: 'supermarket', virtual: true,
       // Huff'un özgün formülasyonunda çekicilik satış alanıdır
       attr: Math.sqrt(p.area / REF_AREA)
     };
@@ -682,12 +731,30 @@ window.MODELS = (function () {
      hedeflenen gerçekçi paya inecek şekilde çözülür. Ölçekleme her hücrede
      aynı oranda uygulandığından tek adımda tam sonuç verir. */
   let SINK = null, SINK_KEY = '';
+  /* Modellenmeyen rekabetin şiddetini, Migros'un alan geneli payı hedefe
+     oturacak şekilde çözer.
+
+     Kapalı formül (k = ham/hedef − 1) yalnızca tek sepetli modelde
+     geçerli; iki sepette terim temel sepetin toplamıyla ölçeklendiği
+     için pay, k'nin doğrusal olmayan fonksiyonu. Pay k'de kesin azalan
+     olduğundan ikiye bölme güvenle yakınsıyor. */
   function sinkFor(stores, beta, wide, targetPct) {
     const key = [stores.length, beta, wide, targetPct].join('|');
     if (SINK != null && SINK_KEY === key) return SINK;
-    const raw = huff(stores, beta, wide, 0).share;
-    const t = Math.max(0.01, targetPct / 100);
-    SINK = raw > t ? raw / t - 1 : 0;
+    const t = Math.max(0.005, targetPct / 100);
+    const shareAt = k => huff(stores, beta, wide, k).share;
+
+    let k = 0;
+    if (shareAt(0) > t) {
+      let lo = 0, hi = 1;
+      while (shareAt(hi) > t && hi < 4096) hi *= 2;      // üst sınırı bul
+      for (let i = 0; i < 40 && hi - lo > 1e-4; i++) {   // ikiye bölme
+        const mid = (lo + hi) / 2;
+        if (shareAt(mid) > t) lo = mid; else hi = mid;
+      }
+      k = (lo + hi) / 2;
+    }
+    SINK = k;
     SINK_KEY = key;
     return SINK;
   }
@@ -816,10 +883,64 @@ window.MODELS = (function () {
     }).sort((a, b) => b.swing - a.swing);
   }
 
+  /* ── Mevcut bir mağazanın kendi performansı ────────────────────
+     Haritada bir mağazaya tıklandığında "buraya açarsak" değil, "burası
+     ne kazanıyor" sorusunun cevabı gerekir. Yakalanan müşteri Huff'tan,
+     ciro ise aday sahalarla AYNI çapadan gelir: modeldeki ortalama Migros
+     mağazasının yakaladığı müşteri, Migros'un yayımladığı ortalama mağaza
+     cirosuna eşitlenir.                                                */
+  function storeReport(stores, s, p, beta = 2.0, wide = 0, targetPct = 15) {
+    const k = sinkFor(stores, beta, wide, targetPct);
+    const h = baseHuff(stores, beta, wide, k);
+    const scale = peopleScale();
+    const mig = stores.filter(x => x.chain === 'migros');
+
+    let capSum = 0, capN = 0;
+    for (const x of mig) {
+      const b = h.capture.get(x.id) || 0;
+      if (b > 0) { capSum += b; capN++; }
+    }
+    const avgCapture = capN ? (capSum / capN) * scale : 1;
+    const revPerPerson = avgCapture > 0 ? p.avgStoreRevenue / avgCapture : 0;
+
+    const own = (h.capture.get(s.id) || 0) * scale;
+    const revenue = own * revPerPerson;
+
+    // Migros mağazaları arasındaki sırası
+    const sıra = mig.map(x => ({ id: x.id, v: h.capture.get(x.id) || 0 }))
+                    .sort((a, b) => b.v - a.v);
+    const rank = sıra.findIndex(x => x.id === s.id) + 1;
+
+    // mağazanın bulunduğu hücrede zincir payları
+    const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
+    let cell = null, cd = Infinity;
+    for (const c of grid) {
+      const d = A.haversine([c.lat, c.lon], [s.lat, s.lon]);
+      if (d < cd) { cd = d; cell = c; }
+    }
+
+    // 1,5 km içindeki rakipler
+    const near = stores
+      .filter(x => x.id !== s.id && A.haversine([x.lat, x.lon], [s.lat, s.lon]) <= 1.5)
+      .map(x => ({ store: x, km: A.haversine([x.lat, x.lon], [s.lat, s.lon]) }))
+      .sort((a, b) => a.km - b.km);
+
+    const ownMigros = near.filter(x => x.store.chain === 'migros');
+    const rivals    = near.filter(x => x.store.chain !== 'migros');
+
+    return {
+      store: s, customers: own, revenue, rank, ofTotal: mig.length,
+      avgCustomers: avgCapture, vsAvg: avgCapture > 0 ? own / avgCapture : 0,
+      cell, localShare: cell ? cell.huff : 0,
+      chainShares: cell ? cell.chainShares : [],
+      near, ownMigros, rivals, revPerPerson
+    };
+  }
+
   const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = '';
     BEFORE = null; BEFORE_KEY = ''; clearNB(); };
 
-  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, clearNB, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, coverage, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, clearNB, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
-           appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
+           appraise, appraiseAll, storeReport, finSensitivity, optimalArea, peopleScale, resetScale };
 })();
