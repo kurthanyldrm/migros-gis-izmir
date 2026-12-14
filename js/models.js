@@ -436,8 +436,12 @@ window.MODELS = (function () {
   function peopleScale() {
     if (PEOPLE_SCALE) return PEOPLE_SCALE;
     const b = C.CORE;
-    const inCore = C.DISTRICTS.filter(d =>
-      d.lat >= b.s && d.lat <= b.n && d.lon >= b.w && d.lon <= b.e);
+    /* Çekirdek alandaki gerçek nüfus: mahalle verisi varsa ondan,
+       yoksa ilçe toplamlarından. */
+    const mah = (AN.mahalle && AN.mahalle()) || [];
+    const inCore = mah.length
+      ? mah.filter(m2 => m2.lat >= b.s && m2.lat <= b.n && m2.lon >= b.w && m2.lon <= b.e)
+      : C.DISTRICTS.filter(d => d.lat >= b.s && d.lat <= b.n && d.lon >= b.w && d.lon <= b.e);
     const totalPop = inCore.reduce((a, d) => a + d.p, 0);
     const surface = AN.grid().filter(c => c.land).reduce((a, c) => a + c.pop, 0);
     PEOPLE_SCALE = surface ? totalPop / surface : 0;

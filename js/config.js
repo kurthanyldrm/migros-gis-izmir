@@ -7,35 +7,47 @@ window.CFG = (function () {
   // Tüm veri setinin kapsadığı alan (Çeşme–Aliağa–Torbalı dahil)
   const WIDE = { s: 38.10, w: 26.25, n: 38.92, e: 27.48 };
 
-  /* TÜİK ADNKS ilçe nüfusları (yaklaşık, 2024) + ilçe merkez koordinatı.
-     Nüfus yüzeyi bu noktalardan Gauss ağırlıklı olarak türetilir.
-     r = etki yarıçapı (km) — ilçenin yayılımını temsil eder. */
+  /* İlçe nüfusları: TÜİK ADNKS 2025. Toplam 4.504.185 — açıklanan
+     İzmir il toplamıyla birebir uyuşuyor (çapraz kontrol edildi).
+     lat/lon ilçe merkezi, r ise nüfusun yayıldığı etki yarıçapı (km) —
+     r bir MODELLEME SEÇİMİdir, ölçülmüş değildir; nüfus yüzeyi bu
+     yarıçapla Gauss çekirdeği kullanılarak türetilir.
+     Analiz ızgarasının dışında kalan uzak ilçelerin çekirdek alana
+     katkısı sıfıra yakındır; toplam nüfusun doğru olması için listede
+     tutulurlar. */
   const DISTRICTS = [
-    { n: 'Buca',        p: 523000, lat: 38.3900, lon: 27.1700, r: 6.0 },
-    { n: 'Karabağlar',  p: 474000, lat: 38.3700, lon: 27.1200, r: 5.0 },
-    { n: 'Bornova',     p: 458000, lat: 38.4700, lon: 27.2200, r: 6.0 },
-    { n: 'Karşıyaka',   p: 346000, lat: 38.4600, lon: 27.1100, r: 4.0 },
-    { n: 'Konak',       p: 325000, lat: 38.4189, lon: 27.1287, r: 4.0 },
-    { n: 'Bayraklı',    p: 318000, lat: 38.4620, lon: 27.1700, r: 3.8 },
-    { n: 'Çiğli',       p: 220000, lat: 38.4960, lon: 27.0680, r: 5.5 },
-    { n: 'Menemen',     p: 207000, lat: 38.6050, lon: 27.0700, r: 7.0 },
-    { n: 'Torbalı',     p: 206000, lat: 38.1550, lon: 27.3600, r: 7.0 },
-    { n: 'Gaziemir',    p: 141000, lat: 38.3230, lon: 27.1200, r: 4.0 },
-    { n: 'Ödemiş',      p: 127000, lat: 38.2290, lon: 27.9690, r: 7.0 },
-    { n: 'Kemalpaşa',   p: 119000, lat: 38.4260, lon: 27.4160, r: 6.5 },
-    { n: 'Aliağa',      p: 108000, lat: 38.8000, lon: 26.9700, r: 6.5 },
-    { n: 'Menderes',    p: 103000, lat: 38.2520, lon: 27.1340, r: 7.0 },
-    { n: 'Bergama',     p: 102000, lat: 39.1200, lon: 27.1800, r: 7.0 },
-    { n: 'Tire',        p:  86000, lat: 38.0890, lon: 27.7350, r: 6.0 },
-    { n: 'Balçova',     p:  76000, lat: 38.3900, lon: 27.0500, r: 2.6 },
-    { n: 'Urla',        p:  70000, lat: 38.3230, lon: 26.7660, r: 6.0 },
-    { n: 'Narlıdere',   p:  65000, lat: 38.3920, lon: 27.0000, r: 3.0 },
-    { n: 'Seferihisar', p:  56000, lat: 38.1970, lon: 26.8380, r: 6.0 },
-    { n: 'Çeşme',       p:  52000, lat: 38.3230, lon: 26.3060, r: 6.0 },
-    { n: 'Dikili',      p:  47000, lat: 39.0710, lon: 26.8900, r: 6.0 },
-    { n: 'Güzelbahçe',  p:  36000, lat: 38.3700, lon: 26.8900, r: 4.0 },
-    { n: 'Foça',        p:  35000, lat: 38.6690, lon: 26.7570, r: 5.0 }
+    { n: 'Buca',        p: 520941, lat: 38.3900, lon: 27.1700, r: 6.0 },
+    { n: 'Karabağlar',  p: 467572, lat: 38.3700, lon: 27.1200, r: 5.0 },
+    { n: 'Bornova',     p: 452479, lat: 38.4700, lon: 27.2200, r: 6.0 },
+    { n: 'Karşıyaka',   p: 339624, lat: 38.4600, lon: 27.1100, r: 4.0 },
+    { n: 'Konak',       p: 317399, lat: 38.4189, lon: 27.1287, r: 4.0 },
+    { n: 'Bayraklı',    p: 296481, lat: 38.4620, lon: 27.1700, r: 3.8 },
+    { n: 'Torbalı',     p: 224133, lat: 38.1550, lon: 27.3600, r: 7.0 },
+    { n: 'Menemen',     p: 220510, lat: 38.6050, lon: 27.0700, r: 7.0 },
+    { n: 'Çiğli',       p: 216430, lat: 38.4960, lon: 27.0680, r: 5.5 },
+    { n: 'Gaziemir',    p: 137220, lat: 38.3230, lon: 27.1200, r: 4.0 },
+    { n: 'Ödemiş',      p: 132548, lat: 38.2290, lon: 27.9690, r: 7.0 },
+    { n: 'Kemalpaşa',   p: 122840, lat: 38.4260, lon: 27.4160, r: 6.5 },
+    { n: 'Menderes',    p: 112853, lat: 38.2520, lon: 27.1340, r: 7.0 },
+    { n: 'Aliağa',      p: 110892, lat: 38.8000, lon: 26.9700, r: 6.5 },
+    { n: 'Bergama',     p: 107549, lat: 39.1200, lon: 27.1800, r: 7.0 },
+    { n: 'Tire',        p:  87571, lat: 38.0890, lon: 27.7350, r: 6.0 },
+    { n: 'Urla',        p:  82021, lat: 38.3230, lon: 26.7660, r: 6.0 },
+    { n: 'Balçova',     p:  75743, lat: 38.3900, lon: 27.0500, r: 2.6 },
+    { n: 'Seferihisar', p:  63712, lat: 38.1970, lon: 26.8380, r: 6.0 },
+    { n: 'Narlıdere',   p:  61320, lat: 38.3920, lon: 27.0000, r: 3.0 },
+    { n: 'Çeşme',       p:  51902, lat: 38.3230, lon: 26.3060, r: 6.0 },
+    { n: 'Dikili',      p:  49138, lat: 39.0710, lon: 26.8900, r: 6.0 },
+    { n: 'Kiraz',       p:  43340, lat: 38.2300, lon: 28.2040, r: 7.0 },
+    { n: 'Bayındır',    p:  39971, lat: 38.2200, lon: 27.6500, r: 7.0 },
+    { n: 'Güzelbahçe',  p:  39474, lat: 38.3700, lon: 26.8900, r: 4.0 },
+    { n: 'Selçuk',      p:  38578, lat: 37.9510, lon: 27.3680, r: 6.0 },
+    { n: 'Foça',        p:  37711, lat: 38.6690, lon: 26.7570, r: 5.0 },
+    { n: 'Kınık',       p:  28604, lat: 39.0870, lon: 27.3830, r: 6.0 },
+    { n: 'Karaburun',   p:  13725, lat: 38.6380, lon: 26.5120, r: 6.0 },
+    { n: 'Beydağ',      p:  11904, lat: 38.0840, lon: 28.2100, r: 5.0 }
   ];
+
 
   /* Önerilen dağıtım merkezi konumları — ana karayolu koridorlarına göre
      bu çalışma kapsamında belirlenmiştir, Migros'un gerçek tesisleri değildir. */

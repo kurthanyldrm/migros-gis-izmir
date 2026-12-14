@@ -808,6 +808,10 @@
     $('#rec-export').onclick = exportGeoJSON;
 
     setView('suit');
+    renderSummary(top);
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.toggle('done', i < 2); s.classList.toggle('active', i === 2);
+    });
     map.flyTo([top.r.site.lat, top.r.site.lon], 12.5, { duration: 1.1 });
     U.log(`öneriler hazır · en iyi saha <b>${top.r.district}</b> · başarı ` +
           `<b>%${top.s.score.toFixed(0)}</b> (${top.s.band[0]}) · yıllık net kâr ` +
@@ -1201,10 +1205,10 @@
       $('#iso-out').hidden = false;
       $('#iso-out').innerHTML = `<b>${store.name}</b><br>` +
         areas.map(x => `${x.t} dk erişim → <u>${x.a.toFixed(1)} km²</u>`).join('<br>');
-      U.feed('iso', 'on');
+      U.feed('iso', 'on'); syncStatus();
       U.log(`izokron çizildi · ${areas.map(x => `${x.t}dk=${x.a.toFixed(0)}km²`).join(' · ')}`, 'ok');
     } catch (e) {
-      U.feed('iso', 'err');
+      U.feed('iso', 'err'); syncStatus();
       U.log('Valhalla izokron servisi yanıt vermedi — Voronoi katmanı yedek olarak kullanılabilir', 'er');
     }
   }
@@ -1307,6 +1311,7 @@
     U.log(note, res.live ? 'ok' : 'wr');
     U.log(`1 km² ızgara hesaplandı (${Math.round(performance.now() - t0)} ms) · ` +
           'nüfus · rekabet · erişilebilirlik · yamyamlaşma katmanları hazır', 'inf');
+    renderDataQuality();
     if (gridDrawn) runSuitability(true);
     if (huffDrawn) runHuff();
     if (map.hasLayer(L_.vor) && L_.vor.getLayers().length) drawVoronoi();
@@ -1359,11 +1364,11 @@
       const txt = A.WX[weather.code] || '—';
       $('#tb-wx').innerHTML = `<span class="wx-t">${weather.t}°C</span>` +
         `<span class="wx-d">${txt} · rüzgâr ${Math.round(weather.wind)} km/sa</span>`;
-      U.feed('meteo', 'on');
+      U.feed('meteo', 'on'); syncStatus();
       U.log(`hava: ${txt}, ${weather.t}°C, rüzgâr ${Math.round(weather.wind)} km/sa → ` +
             `teslimat katsayısı <u>×${weather.penalty.toFixed(2)}</u>`, 'inf');
     } catch (e) {
-      U.feed('meteo', 'err');
+      U.feed('meteo', 'err'); syncStatus();
       $('#tb-wx').innerHTML = '<span class="wx-t">—</span><span class="wx-d">hava verisi yok</span>';
     }
     opts.weather = weather;
@@ -1374,9 +1379,9 @@
     U.feed('osrm', 'busy');
     try {
       const r = await A.route([38.4237, 27.1428], [38.4600, 27.2100]);
-      if (r.fallback) { U.feed('osrm', 'warn'); U.log('OSRM yanıt vermedi → kuş uçuşu tahminine düşüldü', 'wr'); }
-      else { U.feed('osrm', 'on'); U.log(`OSRM bağlandı · test rotası ${fmt(r.km)} km / ${Math.round(r.min)} dk`, 'ok'); }
-    } catch (e) { U.feed('osrm', 'err'); }
+      if (r.fallback) { U.feed('osrm', 'warn'); syncStatus(); U.log('OSRM yanıt vermedi → kuş uçuşu tahminine düşüldü', 'wr'); }
+      else { U.feed('osrm', 'on'); syncStatus(); U.log(`OSRM bağlandı · test rotası ${fmt(r.km)} km / ${Math.round(r.min)} dk`, 'ok'); }
+    } catch (e) { U.feed('osrm', 'err'); syncStatus(); }
   }
 
   /* ═══════════ DIŞA AKTARIM ═══════════ */
@@ -1443,6 +1448,23 @@
       scroller.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    // künye penceresi
+    const md = $('#modal-data');
+    $('#btn-data').onclick = () => { md.hidden = false; };
+    $('#md-close').onclick = () => { md.hidden = true; };
+    md.onclick = e => { if (e.target === md) md.hidden = true; };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') md.hidden = true; });
+
+    // sunum modu
+    $('#btn-present').onclick = () => {
+      const on = document.body.classList.toggle('present');
+      $('#btn-present').classList.toggle('on', on);
+      $('#btn-present').textContent = on ? 'Normal görünüm' : 'Sunum modu';
+      try { localStorage.setItem('mgis.present', on ? '1' : '0'); } catch (_) {}
+      setTimeout(() => map.invalidateSize(), 240);
+    };
+    try { if (localStorage.getItem('mgis.present') === '1') $('#btn-present').click(); } catch (_) {}
+
     // sekmeler
     document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
       document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
@@ -1451,6 +1473,7 @@
       const sc = $('#left').querySelector('.panel-scroll');
       sc.scrollTop = 0; $('#to-top').hidden = true;
       // sekme değişince haritayı o sekmenin görünümüne al
+      $('#sec-telemetry').hidden = t.dataset.pane !== 'p-ops';
       const want = { 'p-site': 'suit', 'p-market': 'share', 'p-ops': 'ops' }[t.dataset.pane];
       if (want && VIEWS[want]) setView(gridDrawn || want === 'ops' ? want : 'network');
     });
@@ -1649,6 +1672,60 @@
     });
   }
 
+  /* ═══════════ ÜRÜN KABUĞU ═══════════ */
+
+  /* Üst bardaki tek durum göstergesi — dört ayrı LED yerine özet */
+  function syncStatus() {
+    const f = ['osm', 'osrm', 'iso', 'meteo'].map(k => $o('#feed-' + k)?.className || '');
+    const err = f.filter(c => c.includes('err')).length;
+    const warn = f.filter(c => c.includes('warn')).length;
+    const on = f.filter(c => c.includes(' on') || c.endsWith('on')).length;
+    const el = $('#tb-status'), t = $('#tb-status-t');
+    if (err >= 2) { el.className = 'tb-status err'; t.textContent = 'veri kaynakları sınırlı'; }
+    else if (warn || err) { el.className = 'tb-status warn'; t.textContent = 'kısmen çevrimdışı'; }
+    else if (on >= 2) { el.className = 'tb-status ok'; t.textContent = 'canlı veri bağlı'; }
+    else { el.className = 'tb-status'; t.textContent = 'bağlanıyor…'; }
+  }
+
+  /* Sağ panel — veri kalitesi künyesi */
+  function renderDataQuality() {
+    const M = C.MIGROS_FY2025;
+    const mah = AN.mahalle ? AN.mahalle() : [];
+    const meta = window.IZ_META || {};
+    const poi = Object.values(window.POI || {}).reduce((a, b) => a + b.length, 0);
+    const mig = STORES.filter(s => s.chain === 'migros').length;
+    const row = (l, v, s) => `<div class="dq-r"><span>${l}${s ? `<small>${s}</small>` : ''}</span><b>${v}</b></div>`;
+    $('#dq').innerHTML =
+      row('Mahalle nüfusu', NUM(meta.pop || 0), `${meta.matched || 0} mahalle · kapsama %${meta.coverage || 0}`) +
+      row('Perakende noktası', STORES.length, `${mig} Migros · ${STORES.length - mig} rakip`) +
+      row('POI yoğunluk verisi', NUM(poi), 'durak, otopark, okul, eczane, alkol…') +
+      row('Semt pazarı', (AN.pazar ? AN.pazar().length : 0), 'İZBB açık verisi') +
+      row('Finansal çapa', NUM(M.revPerStore / 1e6) + ' mn ₺', 'Migros 2025 raporu · mağaza başına');
+  }
+
+  /* Sağ panel — analiz özeti */
+  function renderSummary(top) {
+    const b = $('#summary-b');
+    if (!top) {
+      b.innerHTML = `<p class="empty">Analiz çalıştırılmadı.</p>
+        <button class="btn btn-prim" id="sum-run" type="button">Şube önerilerini hesapla</button>`;
+      $o('#sum-run') && ($o('#sum-run').onclick = () => {
+        document.querySelector('.tab[data-pane="p-site"]')?.click();
+        $('#btn-rec').click();
+      });
+      return;
+    }
+    b.innerHTML = `<div class="sum-card">
+      <div class="sum-t">ÖNERİLEN SAHA</div>
+      <div class="sum-v">${placeName(top.r.site)}</div>
+      <div class="sum-r"><span>Başarı skoru</span><b>%${top.s.score.toFixed(0)}</b></div>
+      <div class="sum-r"><span>Yıllık net kâr</span><b>${TL(top.r.ebitda)}</b></div>
+      <div class="sum-r"><span>Geri ödeme</span><b>${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}</b></div>
+      <div class="sum-r"><span>Yamyamlaşma</span><b>%${top.r.cannibPct.toFixed(0)}</b></div>
+      <div class="sum-when">${new Date().toLocaleString('tr-TR')} · ${FIN_RESULTS.length} aday değerlendirildi</div>
+    </div>`;
+  }
+
   /* ═══════════ BAŞLAT ═══════════ */
   function start() {
     initMap(); drawDCs(); wire(); tmApply(); setView('network');
@@ -1659,7 +1736,8 @@
       get stores() { return STORES; }
     });
 
-    U.log('komuta merkezi başlatıldı · v2 · Huff · doğrulama · izokron · 3D', 'ok');
+    renderSummary(null); syncStatus();
+    U.log('sistem başlatıldı · v2 · Huff · doğrulama · izokron · 3D', 'ok');
     loadData(false); loadWeather(); pingOSRM();
     setInterval(loadWeather, 10 * 60 * 1000);
     setInterval(() => { if (V3.isVisible()) V3.syncSim(S); }, 110);

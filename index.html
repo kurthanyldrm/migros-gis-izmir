@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=25">
+<link rel="stylesheet" href="css/app.css?v=32">
 </head>
 <body>
 
@@ -27,21 +27,34 @@
 
 <header id="topbar">
   <div class="tb-brand">
-    <span class="tb-dot"></span>
-    <strong>İZMİR GIS COMMAND</strong>
-    <span class="tb-sep">/</span>
-    <span class="tb-sub">Migros · İzmir vaka çalışması</span>
+    <span class="tb-mark" aria-hidden="true">M</span>
+    <div class="tb-name">
+      <strong>Mağaza Yeri Karar Destek Sistemi</strong>
+      <small>Migros Ticaret A.Ş. · İzmir vaka çalışması</small>
+    </div>
   </div>
-  <div class="tb-feeds">
-    <div class="feed" id="feed-osm"   title="OpenStreetMap veri kaynağı"><i></i><span>OSM</span></div>
-    <div class="feed" id="feed-osrm"  title="OSRM yol ağı rota motoru"><i></i><span>OSRM</span></div>
-    <div class="feed" id="feed-iso"   title="Valhalla izokron servisi"><i></i><span>ISO</span></div>
-    <div class="feed" id="feed-meteo" title="Open-Meteo canlı hava durumu"><i></i><span>METEO</span></div>
-  </div>
+
+  <nav class="steps" id="steps" aria-label="Çalışma akışı">
+    <button class="step done" data-pane="p-site" type="button"><i>1</i>Veri</button>
+    <button class="step active" data-pane="p-site" type="button"><i>2</i>Analiz</button>
+    <button class="step" data-pane="p-site" type="button"><i>3</i>Karar</button>
+  </nav>
+
   <div class="tb-right">
-    <button class="tb-3d" id="btn-3d" type="button" title="3D şehir görünümü">3D</button>
-    <div class="tb-wx" id="tb-wx"><span class="wx-t">--°</span><span class="wx-d">bağlanıyor</span></div>
-    <div class="tb-clock"><span id="tb-time">--:--:--</span><small id="tb-date">—</small></div>
+    <button class="tb-btn" id="btn-data" type="button" title="Her girdinin kaynağı">Veri künyesi</button>
+    <button class="tb-btn" id="btn-present" type="button" title="Projeksiyon için büyük yazı">Sunum modu</button>
+    <button class="tb-btn" id="btn-3d" type="button" title="3D şehir görünümü">3D</button>
+    <div class="tb-status" id="tb-status" title="Veri kaynakları">
+      <span class="dot" id="dot-all"></span><span id="tb-status-t">bağlanıyor…</span>
+    </div>
+    <div class="tb-feeds" hidden>
+      <div class="feed" id="feed-osm"><i></i><span>OSM</span></div>
+      <div class="feed" id="feed-osrm"><i></i><span>OSRM</span></div>
+      <div class="feed" id="feed-iso"><i></i><span>ISO</span></div>
+      <div class="feed" id="feed-meteo"><i></i><span>METEO</span></div>
+    </div>
+    <div class="tb-wx" id="tb-wx" hidden><span class="wx-t"></span><span class="wx-d"></span></div>
+    <div class="tb-clock" hidden><span id="tb-time"></span><small id="tb-date"></small></div>
   </div>
 </header>
 
@@ -389,8 +402,26 @@
 <!-- ══ SAĞ PANEL ══ -->
 <aside id="right" class="panel">
   <div class="panel-scroll">
-    <section class="mod">
-      <h2 class="mod-h">Canlı telemetri</h2>
+
+    <section class="mod" id="sec-summary">
+      <h2 class="mod-h">Analiz özeti</h2>
+      <div class="mod-b" id="summary-b">
+        <p class="empty">Analiz çalıştırılmadı.</p>
+      </div>
+    </section>
+
+    <section class="mod" id="sec-data">
+      <h2 class="mod-h">Veri kalitesi</h2>
+      <div class="mod-b">
+        <div class="dq" id="dq"></div>
+        <div id="chain-bars" class="bars"></div>
+        <div class="split" id="top-dist"></div>
+        <span id="n-migros" hidden></span><span id="n-comp" hidden></span><span id="n-dc" hidden></span>
+      </div>
+    </section>
+
+    <section class="mod" id="sec-telemetry" hidden>
+      <h2 class="mod-h">Teslimat telemetrisi</h2>
       <div class="mod-b">
         <div class="kpis">
           <div class="kpi"><b id="k-act">0</b><span>aktif kurye</span></div>
@@ -407,31 +438,89 @@
           <div class="kpi sm"><b id="k-co2">0.0</b><span>kg CO₂</span></div>
           <div class="kpi sm"><b id="k-eta">—</b><span>en yakın ETA</span></div>
         </div>
-      </div>
-    </section>
-
-    <section class="mod">
-      <h2 class="mod-h">Aktif görevler</h2>
-      <div class="mod-b"><div id="tasks" class="tasks"><p class="empty">görev yok — haritaya tıklayın</p></div></div>
-    </section>
-
-    <section class="mod">
-      <h2 class="mod-h">Mağaza ağı</h2>
-      <div class="mod-b">
-        <div id="chain-bars" class="bars"></div>
-        <div class="split" id="top-dist"></div>
-        <span id="n-migros" hidden></span><span id="n-comp" hidden></span><span id="n-dc" hidden></span>
+        <div id="tasks" class="tasks"><p class="empty">görev yok</p></div>
       </div>
     </section>
 
     <section class="mod mod-log">
       <details class="drawer drawer-flat">
-        <summary>Sistem günlüğü</summary>
+        <summary>İşlem kayıtları</summary>
         <div class="drawer-b"><div id="log" class="log" role="log" aria-live="polite"></div></div>
       </details>
     </section>
   </div>
 </aside>
+
+
+<!-- ══ VERİ KÜNYESİ ══ -->
+<div class="modal" id="modal-data" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="md-t">
+    <header class="modal-h">
+      <h2 id="md-t">Veri künyesi</h2>
+      <p>Modeldeki her girdinin kaynağı. Ölçülen ile varsayılan ayrı tutulur;
+         varsayımlar arayüzden değiştirilebilir.</p>
+      <button class="modal-x" id="md-close" type="button" aria-label="Kapat">×</button>
+    </header>
+    <div class="modal-b">
+      <section class="dsec">
+        <h3><span class="tag ok">Ölçülen</span> Doğrulanabilir kaynaktan</h3>
+        <table class="dtab">
+          <tr><th>Girdi</th><th>Değer</th><th>Kaynak</th></tr>
+          <tr><td>İlçe nüfusları</td><td>30 ilçe · 4.504.185</td><td>TÜİK ADNKS 2025</td></tr>
+          <tr><td>Mağaza konumları</td><td id="dk-stores">—</td><td>OpenStreetMap (ODbL)</td></tr>
+          <tr><td>POI yoğunlukları</td><td id="dk-poi">—</td><td>OSM vektör döşemeleri · 22.11.2026</td></tr>
+          <tr><td>Mahalle ve semt adları</td><td id="dk-places">—</td><td>OpenStreetMap</td></tr>
+          <tr><td>Sürüş rotaları ve süreleri</td><td>canlı sorgu</td><td>OSRM yol ağı</td></tr>
+          <tr><td>Erişim alanları (izokron)</td><td>canlı sorgu</td><td>Valhalla</td></tr>
+          <tr><td>Hava durumu</td><td>canlı sorgu</td><td>Open-Meteo</td></tr>
+          <tr><td>Migros ciro / FAVÖK</td><td>412,8 mlr ₺ · 27,3 mlr ₺</td><td>Migros 2025 Entegre Faaliyet Raporu</td></tr>
+          <tr><td>Migros mağaza / alan / personel</td><td>3.792 · 2,089 mn m² · 55.872</td><td>aynı rapor</td></tr>
+          <tr><td>Migros yatırım harcaması</td><td>13,8 mlr ₺</td><td>aynı rapor</td></tr>
+          <tr><td>BİM cirosu ve mağaza sayısı</td><td>721 mlr ₺ · 14.473</td><td>basın · Mısır ve Fas dahil</td></tr>
+          <tr><td>ŞOK cirosu ve mağaza sayısı</td><td>279 mlr ₺ · 11.074</td><td>KAP</td></tr>
+          <tr><td>CarrefourSA cirosu</td><td>83,6 mlr ₺ · ~1.250</td><td>KAP</td></tr>
+          <tr><td>İlçe kirası · 4 ilçe</td><td>Karşıyaka 1,08 · Konak 1,04 · Buca 0,97 · Bornova 0,96</td><td>ödenen medyan kira/m² · konut</td></tr>
+        </table>
+      </section>
+
+      <section class="dsec">
+        <h3><span class="tag warn">Varsayım</span> Bizim seçimimiz, değiştirilebilir</h3>
+        <table class="dtab">
+          <tr><th>Girdi</th><th>Değer</th><th>Neden / risk</th></tr>
+          <tr class="hi"><td>Migros'un İzmir pazar payı</td><td>%15</td>
+            <td><b>En hassas girdi.</b> Yayımlanmış değil. Yamyamlaşma oranını doğrudan belirler.</td></tr>
+          <tr class="hi"><td>Yatırımın yeni mağazalara payı</td><td>%50</td>
+            <td>Raporda kalem kırılımı yok. Geri ödeme süresini doğrudan belirler.</td></tr>
+          <tr><td>Brüt marj</td><td>%25</td><td>Sektör varsayımı; marjı şirket açıklamıyor.</td></tr>
+          <tr><td>Nüfus yayılım yarıçapı</td><td>2,6 – 7 km</td>
+            <td>İlçe merkezinden Gauss dağılımı. Mahalle nüfusu olsaydı gerekmezdi.</td></tr>
+          <tr><td>Dağıtım merkezi konumları</td><td>4 adet</td>
+            <td><b>Tamamen bizim önerimiz</b>, Migros'un gerçek tesisleri değil.</td></tr>
+          <tr><td>Geniş sepet tabanı</td><td>%38</td><td>Alkol ve geniş yelpazenin harcamadaki payı.</td></tr>
+          <tr><td>Çekicilik yumuşatma üssü</td><td>0,5</td><td>Ağ yoğunluğunun iki kez sayılmasını önler.</td></tr>
+          <tr><td>Mesafe sönüm üssü β</td><td>2,0</td><td>Huff modelinde yaygın değer.</td></tr>
+          <tr><td>Kira endeksi · 26 ilçe</td><td>tahmin</td><td>Yalnızca 4 ilçede ölçülmüş veri var.</td></tr>
+          <tr><td>Saatlik trafik ve talep eğrisi</td><td>24 değerli dizi</td><td>Gerçek sayım verisi değil, tipik şehir profili.</td></tr>
+          <tr><td>Hazırlık ve teslim süresi</td><td>6 dk + 2 dk/durak</td><td>Operasyon verisi yok.</td></tr>
+          <tr><td>Lojistik maliyeti</td><td>24 ₺/km · günde 1 sefer</td><td>Sözleşme verisi yok.</td></tr>
+          <tr><td>A101 cirosu</td><td>~300 mlr ₺</td><td><b>Teyit edilemedi</b>, ikincil kaynak.</td></tr>
+          <tr><td>CO₂ katsayısı</td><td>0,192 kg/km</td><td>Hafif ticari araç için genel kabul.</td></tr>
+        </table>
+      </section>
+
+      <section class="dsec">
+        <h3><span class="tag">Yöntem</span> Modelin kendini sınaması</h3>
+        <p class="dnote">Model, ortalama bir mağaza için Migros'un yayımladığı
+          <b>%6,6 FAVÖK marjını</b> üretecek şekilde kalibre edilir ve her aday sahada
+          bu karşılaştırma gösterilir. Ayrıca mevcut 110 Migros mağazasının skoru
+          boş hücrelerle karşılaştırılarak <b>AUC</b> hesaplanır: model gerçek
+          yerleşimi açıklayamıyorsa bunu söyler.</p>
+        <p class="dnote warn">Bu akademik bir çalışmadır. Migros'un kurumsal
+          sistemleriyle bağlantısı yoktur, hiçbir iç verisi kullanılmamıştır.</p>
+      </section>
+    </div>
+  </div>
+</div>
 
 <button id="toggle-left"  class="pt pt-l" type="button" aria-label="Sol paneli aç/kapat">‹</button>
 <button id="toggle-right" class="pt pt-r" type="button" aria-label="Sağ paneli aç/kapat">›</button>
@@ -440,15 +529,16 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=25"></script>
-<script src="js/places-data.js?v=25"></script>
-<script src="js/config.js?v=25"></script>
-<script src="js/api.js?v=25"></script>
-<script src="js/analysis.js?v=25"></script>
-<script src="js/models.js?v=25"></script>
-<script src="js/sim.js?v=25"></script>
-<script src="js/view3d.js?v=25"></script>
-<script src="js/ui.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
+<script src="js/seed-data.js?v=32"></script>
+<script src="js/places-data.js?v=32"></script>
+<script src="js/izmir-data.js?v=32"></script>
+<script src="js/config.js?v=32"></script>
+<script src="js/api.js?v=32"></script>
+<script src="js/analysis.js?v=32"></script>
+<script src="js/models.js?v=32"></script>
+<script src="js/sim.js?v=32"></script>
+<script src="js/view3d.js?v=32"></script>
+<script src="js/ui.js?v=32"></script>
+<script src="js/app.js?v=32"></script>
 </body>
 </html>

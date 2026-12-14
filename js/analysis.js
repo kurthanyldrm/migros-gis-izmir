@@ -29,8 +29,25 @@ window.ANALYSIS = (function () {
     return cells;
   }
 
-  /* ── nüfus potansiyel yüzeyi (Gauss çekirdekli yoğunluk) ──── */
+  /* ── nüfus yüzeyi ──────────────────────────────────────────
+     Birincil kaynak: İzmir Büyükşehir açık verisi — 1.212 mahallenin
+     GERÇEK nüfusu, muhtarlık koordinatlarına bağlı (kapsama %94,1).
+     Her mahallenin nüfusu kendi noktası etrafında dar bir Gauss
+     çekirdeğiyle (σ = 600 m) yayılır; bu yalnızca mahalle sınırı
+     olmadığı için yapılan yumuşatmadır, nüfusun kendisi ölçülmüştür.
+     Mahalle verisi yoksa ilçe merkezli eski yönteme düşülür.        */
+  const SIG = 0.6, SIG2 = 2 * SIG * SIG;
   function populationAt(lat, lon) {
+    if (MAH && MAH.length) {
+      let v = 0;
+      for (const m of MAH) {
+        if (Math.abs(m.lat - lat) > 0.022 || Math.abs(m.lon - lon) > 0.028) continue;
+        const km = haversine([lat, lon], [m.lat, m.lon]);
+        if (km > 2.2) continue;
+        v += m.p * Math.exp(-(km * km) / SIG2);
+      }
+      return v;
+    }
     let v = 0;
     for (const d of C.DISTRICTS) {
       const km = haversine([lat, lon], [d.lat, d.lon]);
@@ -41,10 +58,11 @@ window.ANALYSIS = (function () {
   }
 
   /* ── ızgarayı mağaza verisiyle besle ──────────────────────── */
-  let POIS = [], ALC = [], HOS = [];
+  let POIS = [], ALC = [], HOS = [], MAH = null, PAZAR = [];
   function compute(stores) {
     if (!GRID) GRID = buildGrid();
     if (!PLACE_LIST) PLACE_LIST = (window.PLACES || []).slice();
+    if (!MAH) { MAH = window.IZ_MAHALLE || []; PAZAR = window.IZ_PAZAR || []; }
     if (!POIS.length) POIS = allPoi();
     if (!ALC.length) { ALC = (window.POI || {}).alcohol || []; HOS = (window.POI || {}).hosp || []; }
     const mig  = stores.filter(s => s.chain === 'migros');
@@ -121,16 +139,36 @@ window.ANALYSIS = (function () {
       }
       c.alc = alc; c.hos = hos;
 
-      // en yakın mahalle / semt
-      if (PLACE_LIST && PLACE_LIST.length) {
+      /* Semt pazarı yakınlığı — haftada bir iki gün kurulan pazar
+         meyve-sebzeyi marketten alır. Taze ürün kategorisi cironun
+         önemli bir kısmı olduğundan yakınlık ciroyu aşağı çeker. */
+      let pz = 0;
+      for (const q of PAZAR) {
+        if (Math.abs(q.lat - c.lat) > 0.012 || Math.abs(q.lon - c.lon) > 0.016) continue;
+        const d = haversine(p, [q.lat, q.lon]);
+        if (d < 1.2) pz = Math.max(pz, Math.exp(-(d * d) / (2 * 0.5 * 0.5)));
+      }
+      c.pazar = pz;
+
+      // en yakın mahalle — önce resmî mahalle listesi
+      if (MAH && MAH.length) {
+        let bm = null, bd = Infinity;
+        for (const m of MAH) {
+          if (Math.abs(m.lat - c.lat) > 0.03 || Math.abs(m.lon - c.lon) > 0.04) continue;
+          const d = haversine(p, [m.lat, m.lon]);
+          if (d < bd) { bd = d; bm = m; }
+        }
+        if (bm && bd < 2.5) { c.place = { n: bm.n, lat: bm.lat, lon: bm.lon }; c.mah = bm; c.placeKm = bd; }
+      }
+      if (!c.place && PLACE_LIST && PLACE_LIST.length) {
         let bp = null, bd = Infinity;
         for (const pl of PLACE_LIST) {
           if (Math.abs(pl.lat - c.lat) > 0.045 || Math.abs(pl.lon - c.lon) > 0.06) continue;
           const d = haversine(p, [pl.lat, pl.lon]);
           if (d < bd) { bd = d; bp = pl; }
         }
-        c.place = bd < 3.0 ? bp : null;
-        c.placeKm = bd;
+        c.place = bd < 3.0 ? bp : c.place || null;
+        if (bd < 3.0) c.placeKm = bd;
       }
     }
 
@@ -295,6 +333,6 @@ window.ANALYSIS = (function () {
 
   const places = () => PLACE_LIST || [];
   const grid = () => GRID;
-  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places, wideAt,
+  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places, wideAt, mahalle: () => MAH || [], pazar: () => PAZAR,
            ramp, rampDiv, grid, populationAt };
 })();
