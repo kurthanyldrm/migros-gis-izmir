@@ -654,3 +654,62 @@ b,strong{font-weight:600}
 .mcheck b{color:var(--ink);font-family:var(--mono)}
 .mcheck em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--ink4);white-space:nowrap}
 .mcheck.ok em{color:var(--good)} .mcheck.wr em{color:var(--warn)}
+
+/* ═══ v4 — gezinme ve mobil ═══ */
+.to-top{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;z-index:30;
+  background:var(--brand);color:#160800;border:0;border-radius:20px;padding:9px 16px;
+  font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.to-top:hover{background:#FF7D33}
+#left{position:fixed}
+
+.tm-cap{font-size:11.5px;color:var(--ink3);line-height:1.3;white-space:nowrap;
+  padding-right:4px;border-right:1px solid var(--line2);margin-right:2px}
+.tm-cap small{display:block;font-size:10.5px;color:var(--ink4)}
+
+/* Mobil: tek sütun, paneller tam ekran çekmece */
+@media (max-width:700px){
+  :root{--tb:46px;--lw:100vw;--rw:100vw}
+  #left,#right{width:100vw;box-shadow:none}
+  .tabs{position:sticky;top:0}
+  .tab b{font-size:12.5px} .tab small{display:none}
+  .pt{width:34px;height:48px;top:auto;bottom:16px;border-radius:6px;
+    display:grid;place-items:center;font-size:15px;
+    background:var(--brand);color:#160800;border-color:var(--brand)}
+  .pt-l{left:12px;border-left:1px solid var(--brand)}
+  .pt-r{right:12px;border-right:1px solid var(--brand)}
+  .pt-l.off,.pt-r.off{left:12px;right:12px}
+  .pt-r.off{left:auto}
+  .mapbar{top:8px;left:8px;right:8px}
+  .mv{width:100%;flex-wrap:wrap}
+  .mv-b{flex:1 0 32%;min-height:40px;font-size:11.5px;padding:0 6px}
+  .mv-opts{gap:4px}
+  .pill{font-size:11.5px;padding:0 9px;min-height:32px}
+  .legend{left:8px;right:8px;width:auto;bottom:auto;top:auto;
+    position:absolute;bottom:72px}
+  .maptitle{display:none}
+  .map-hud{left:8px;bottom:8px;gap:4px}
+  .hud-src,.hud-scale{display:none}
+  .tm{left:8px;right:8px;transform:none;width:auto;bottom:70px;flex-wrap:wrap;gap:8px}
+  .tm-cap{border-right:0;width:100%;padding-right:0}
+  .tm-body{flex:1 1 100%;order:3}
+  .rec-pct b{font-size:34px}
+  .rec-kpis{grid-template-columns:1fr 1fr}
+  .to-top{bottom:76px}
+  .kpis{grid-template-columns:1fr 1fr}
+}
+@media (max-width:420px){
+  .mv-b{flex:1 0 48%}
+  .rec-loc{font-size:19px}
+  .task{padding:13px 12px}
+  .drawer>summary{padding:12px}
+  .drawer-b{padding:12px}
+}
+
+/* mahalle adı etiketleri */
+.plabel{display:inline-block;font-size:11.5px;font-weight:600;color:var(--ink);
+  background:rgba(11,14,19,.82);border:1px solid var(--line2);border-radius:3px;
+  padding:1px 6px;white-space:nowrap;letter-spacing:.01em;
+  text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.plabel.top{color:#160800;background:var(--brand);border-color:var(--brand)}
+.fin-ct small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink4);
+  font-weight:400;margin-top:2px}

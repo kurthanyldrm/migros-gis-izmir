@@ -3,6 +3,15 @@ window.ANALYSIS = (function () {
   const C = window.CFG, { haversine } = window.API;
 
   let GRID = null;   // hücre dizisi, bir kez kurulur
+  let PLACE_LIST = null;
+
+  /* Tüm POI'ler tek listede — yerleşim maskesi ve yoğunluk için */
+  function allPoi() {
+    const P = window.POI || {};
+    const out = [];
+    for (const k in P) for (const p of P[k]) out.push(p);
+    return out;
+  }
 
   /* ── 1 km'lik analiz ızgarası ──────────────────────────────── */
   function buildGrid() {
@@ -32,8 +41,11 @@ window.ANALYSIS = (function () {
   }
 
   /* ── ızgarayı mağaza verisiyle besle ──────────────────────── */
+  let POIS = [];
   function compute(stores) {
     if (!GRID) GRID = buildGrid();
+    if (!PLACE_LIST) PLACE_LIST = (window.PLACES || []).slice();
+    if (!POIS.length) POIS = allPoi();
     const mig  = stores.filter(s => s.chain === 'migros');
     const comp = stores.filter(s => s.chain !== 'migros');
 
@@ -73,14 +85,31 @@ window.ANALYSIS = (function () {
       }
       c.dMig = dmin; c.nearest = who;
 
-      // Kara/yerleşim maskesi vekili: 1.25 km içinde en az bir perakende noktası.
-      // Marketler yalnızca karada ve yerleşim içinde bulunduğundan körfez ve
-      // boş kırsal hücreler analiz dışında kalır.
-      let anyPoi = false;
-      for (const s of stores) {
-        if (haversine(p, [s.lat, s.lon]) < 1.25) { anyPoi = true; break; }
+      /* Yerleşim maskesi. Önceki sürüm yalnızca 414 market noktasına
+         bakıyordu ve deniz ile boş kırsal hücreler eleyemiyordu.
+         Artık OSM'den çözülmüş ~11.000 POI (durak, okul, eczane, otopark,
+         kafe…) kullanılıyor: bir hücrede 900 m içinde en az 3 POI yoksa
+         orası yerleşim sayılmaz. */
+      let poiNear = 0;
+      for (const q of POIS) {
+        if (Math.abs(q[0] - c.lat) > 0.012 || Math.abs(q[1] - c.lon) > 0.016) continue;
+        if (haversine(p, q) < 0.9) { poiNear++; if (poiNear >= 3) break; }
       }
-      c.land = anyPoi;
+      c.poiN = poiNear;
+      c.land = POIS.length ? poiNear >= 3
+             : stores.some(s => haversine(p, [s.lat, s.lon]) < 1.25);
+
+      // en yakın mahalle / semt
+      if (PLACE_LIST && PLACE_LIST.length) {
+        let bp = null, bd = Infinity;
+        for (const pl of PLACE_LIST) {
+          if (Math.abs(pl.lat - c.lat) > 0.045 || Math.abs(pl.lon - c.lon) > 0.06) continue;
+          const d = haversine(p, [pl.lat, pl.lon]);
+          if (d < bd) { bd = d; bp = pl; }
+        }
+        c.place = bd < 3.0 ? bp : null;
+        c.placeKm = bd;
+      }
     }
 
     // 0–1 normalizasyon (yüzde 98'lik dilimle uç değer kırpması)
@@ -204,7 +233,35 @@ window.ANALYSIS = (function () {
   ];
   const rampDiv = t => interp(DIV, t);
 
+  /* Hücreleri mahalleye göre toplar. Harita 1 km'lik kareler yerine
+     semt semt okunur hale gelir. */
+  function byPlace(minCells = 1) {
+    const m = new Map();
+    for (const c of GRID) {
+      if (!c.land || !c.place) continue;
+      const k = c.place.n + '|' + c.place.lat.toFixed(3);
+      if (!m.has(k)) m.set(k, { place: c.place, cells: [], score: 0, pop: 0, dMig: 0, huff: 0 });
+      m.get(k).cells.push(c);
+    }
+    const out = [];
+    for (const g of m.values()) {
+      if (g.cells.length < minCells) continue;
+      const n = g.cells.length;
+      g.score = g.cells.reduce((a, c) => a + (c.score || 0), 0) / n;
+      g.huff  = g.cells.reduce((a, c) => a + (c.huff || 0), 0) / n;
+      g.pop   = g.cells.reduce((a, c) => a + c.pop, 0);
+      g.dMig  = g.cells.reduce((a, c) => a + c.dMig, 0) / n;
+      g.lat   = g.cells.reduce((a, c) => a + c.lat, 0) / n;
+      g.lon   = g.cells.reduce((a, c) => a + c.lon, 0) / n;
+      g.area  = n;
+      g.best  = g.cells.reduce((a, c) => (c.score || 0) > (a.score || 0) ? c : a, g.cells[0]);
+      out.push(g);
+    }
+    return out.sort((a, b) => b.score - a.score);
+  }
+
+  const places = () => PLACE_LIST || [];
   const grid = () => GRID;
-  return { compute, score, candidates, gaps, voronoi, allocate,
+  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places,
            ramp, rampDiv, grid, populationAt };
 })();

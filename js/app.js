@@ -33,7 +33,7 @@
     }).addTo(map);
 
     ['grid', 'huff', 'gaps', 'iso', 'vor', 'alloc', 'heat', 'comp', 'migros',
-     'dc', 'cands', 'robust', 'virtual', 'routes', 'orders', 'couriers']
+     'dc', 'cands', 'labels', 'robust', 'virtual', 'routes', 'orders', 'couriers']
       .forEach(k => { L_[k] = L.layerGroup(); L_[k].addTo(map); });
 
     L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
@@ -95,6 +95,8 @@
      görünüm seçilir; başlık ve lejant neye bakıldığını söyler.     */
 
   let VIEW = 'network';
+  let SHOW_TOP = 0.25;        // uygunluk yüzeyinde gösterilen en iyi dilim
+  let SUIT_CUT = 0;
   const THEMATIC = ['grid', 'huff', 'gaps'];
 
   const VIEWS = {
@@ -106,11 +108,15 @@
     },
     suit: {
       t: 'Uygunluk yüzeyi',
-      sub: () => gridDrawn ? '1 km² hücre · ağırlıklı çakıştırma' : 'henüz hesaplanmadı',
+      sub: () => gridDrawn
+        ? `en uygun %${Math.round(SHOW_TOP * 100)} · ${L_.grid.getLayers().length} hücre`
+        : 'henüz hesaplanmadı',
       layers: ['grid', 'cands'],
       run: () => { if (!gridDrawn) runSuitability(); },
-      legend: () => ramp('Uygunluk skoru', AN.ramp, ['düşük', 'yüksek'],
-        'Sarı üçgenler aday sahalar. Hücre rengi dört kriterin ağırlıklı skoru.')
+      legend: () => ramp('Uygunluk skoru', AN.ramp,
+        [`eşik ${(SUIT_CUT * 100).toFixed(0)}`, '100'],
+        `Yalnızca <b>en uygun %${Math.round(SHOW_TOP * 100)}</b> gösteriliyor; ` +
+        'eşiğin altındaki hücreler boş bırakılır. Üçgenler aday sahalar.')
     },
     share: {
       t: 'Pazar payı',
@@ -168,7 +174,11 @@
     }
     if (cfg.layers.includes('cands')) { if (!map.hasLayer(L_.cands)) map.addLayer(L_.cands); }
     else if (v !== 'suit') map.removeLayer(L_.cands);
+    if (['suit', 'gaps', 'share'].includes(v)) { if (!map.hasLayer(L_.labels)) map.addLayer(L_.labels); }
+    else map.removeLayer(L_.labels);
 
+    // Zaman makinesi yalnızca teslimat görünümünde anlamlı
+    $('#tm').hidden = (v !== 'ops');
     $('#maptitle-t').textContent = cfg.t;
     $('#maptitle-sub').textContent = cfg.sub();
     const lg = cfg.legend();
@@ -249,6 +259,21 @@
     U.log(`Voronoi: <u>${mig.length}</u> mağaza için etki alanı çözüldü`, 'inf');
   }
 
+  /* En iyi mahallelerin adını haritaya yazar — 1 km'lik kareler tek
+     başına "neresi burası" sorusunu cevaplamıyordu. */
+  function drawPlaceLabels(metric = 'score', n = 12) {
+    L_.labels.clearLayers();
+    const groups = AN.byPlace(2).filter(g => g[metric] > 0);
+    groups.sort((x, y) => y[metric] - x[metric]);
+    groups.slice(0, n).forEach((g, i) => {
+      L.marker([g.lat, g.lon], {
+        interactive: false, zIndexOffset: 650,
+        icon: L.divIcon({ className: '', iconSize: [120, 16], iconAnchor: [60, 8],
+          html: `<span class="plabel${i < 3 ? ' top' : ''}">${g.place.n}</span>` })
+      }).addTo(L_.labels);
+    });
+  }
+
   /* Aday saha işaretleri */
   function drawCandidates(list) {
     L_.cands.clearLayers();
@@ -257,7 +282,7 @@
         icon: L.divIcon({ className: '', iconSize: [16, 14], iconAnchor: [8, 14],
           html: '<div class="pin-cand"></div>' }), zIndexOffset: 700
       }).bindPopup(
-        `<div class="pp-t">Aday Saha #${i + 1}</div>
+        `<div class="pp-t">#${i + 1} · ${placeName(c)}</div>
          <div class="pp-r"><span>uygunluk skoru</span><b>${((c.score || 0) * 100).toFixed(1)} / 100</b></div>
          <div class="pp-r"><span>nüfus potansiyeli</span><b>${((c.nPop || 0) * 100).toFixed(0)}</b></div>
          <div class="pp-r"><span>rakip ≤2 km</span><b>${c.compN ?? '—'}</b></div>
@@ -279,12 +304,18 @@
     AN.score(w);
     const cells = AN.grid();
 
+    /* Yüzeyin tamamını boyamak "her yer uygun" izlenimi veriyordu.
+       Yalnızca en iyi dilim çizilir; eşik lejantta yazılıdır. */
+    const pool = cells.filter(c => c.land && c.nPop >= 0.04).map(c => c.score).sort((x, y) => x - y);
+    const cut = pool.length ? pool[Math.floor(pool.length * (1 - SHOW_TOP))] : 0;
+    SUIT_CUT = cut;
     L_.grid.clearLayers();
     const surf = [];
     for (const c of cells) {
-      if (!c.land || c.nPop < 0.04) continue;
+      if (!c.land || c.nPop < 0.04 || c.score < cut) continue;
       bindInfo(L.rectangle(c.bounds, { renderer: canvas, stroke: false,
-        fillColor: AN.ramp(c.score), fillOpacity: .13 + c.score * .46 }),
+        fillColor: AN.ramp((c.score - cut) / Math.max(0.001, 1 - cut)),
+        fillOpacity: .22 + (c.score - cut) / Math.max(0.001, 1 - cut) * .45 }),
         `<div class="pp-t">Uygunluk hücresi</div>
          <div class="pp-r"><span>skor</span><b>${(c.score * 100).toFixed(1)}</b></div>
          <div class="pp-r"><span>nüfus</span><b>${(c.nPop * 100).toFixed(0)}</b></div>
@@ -295,6 +326,7 @@
     }
     if (V3.ready()) V3.setSurface(surf, AN.ramp, 1500);
 
+    drawPlaceLabels();
     const top = AN.candidates(8, 2.5);
     drawCandidates(top);
 
@@ -302,7 +334,7 @@
     $('#suit-list').innerHTML = top.map((c, i) =>
       `<li data-lat="${c.lat}" data-lon="${c.lon}" data-scn="1">
          <span class="rk">${i + 1}</span>
-         <span class="nm">${c.lat.toFixed(3)}, ${c.lon.toFixed(3)} · ${nearestDistrict(c)}</span>
+         <span class="nm">${placeName(c)}</span>
          <span class="sc">${(c.score * 100).toFixed(1)}</span></li>`).join('');
     $('#suit-list').querySelectorAll('li').forEach(li => li.onclick = () => {
       const ll = { lat: +li.dataset.lat, lng: +li.dataset.lon };
@@ -322,6 +354,15 @@
     const d = nearestDistrict({ lat: s.lat, lon: s.lon });
     const n = (s.name || 'Migros').replace(/\s+/g, ' ').trim();
     return n.toLowerCase() === 'migros' ? `Migros · ${d}` : `${n} · ${d}`;
+  }
+
+  /* Koordinat yerine okunabilir yer adı: "Bozyaka, Karabağlar" */
+  function placeName(c) {
+    const cell = c.lat != null && c.place !== undefined ? c
+      : AN.grid().find(g => Math.abs(g.lat - c.lat) < 0.006 && Math.abs(g.lon - c.lon) < 0.008);
+    const d = nearestDistrict(c);
+    const n = cell && cell.place ? cell.place.n : null;
+    return n && n !== d ? `${n}, ${d}` : d;
   }
 
   function nearestDistrict(c) {
@@ -356,6 +397,7 @@
       `eşik <u>${km.toFixed(1)} km</u> · açık hücre <b>${g.cells.length}</b><br>` +
       `yaklaşık <b>${g.area.toFixed(0)} km²</b> · en uzak nokta ` +
       `<b>${fmt(Math.max(0, ...g.cells.map(c => c.dMig)))} km</b>`;
+    drawPlaceLabels('dMig', 10);
     U.log(`kapsama analizi: <b>${g.cells.length}</b> hücrede açık (> ${km.toFixed(1)} km)`, 'wr');
   }
 
@@ -609,7 +651,7 @@
     $('#sens-list').innerHTML = r.results.slice(0, 10).map((x, i) =>
       `<li data-lat="${x.cell.lat}" data-lon="${x.cell.lon}">
          <span class="rk">${i + 1}</span>
-         <span class="nm">${x.cell.lat.toFixed(3)}, ${x.cell.lon.toFixed(3)} · ${nearestDistrict(x.cell)}</span>
+         <span class="nm">${placeName(x.cell)}</span>
          <span class="sc">%${(x.freq * 100).toFixed(0)}</span></li>`).join('');
     $('#sens-list').querySelectorAll('li').forEach(li => li.onclick = () =>
       map.flyTo([+li.dataset.lat, +li.dataset.lon], 14, { duration: .9 }));
@@ -689,7 +731,7 @@
     const rows = scored.map((x, i) => `
       <li class="rec-row" data-i="${i}">
         <span class="rk">${i + 1}</span>
-        <span class="nm">${x.r.district}<small>${x.r.site.lat.toFixed(3)}, ${x.r.site.lon.toFixed(3)}</small></span>
+        <span class="nm">${placeName(x.r.site)}<small>${x.r.district}</small></span>
         <span class="rec-sc ${x.s.band[1]}">%${x.s.score.toFixed(0)}</span>
         <span class="rec-pf">${TL(x.r.ebitda)}<small>yıllık</small></span>
       </li>`).join('');
@@ -697,8 +739,8 @@
     $('#rec-out').innerHTML = `
       <div class="rec-hero ${top.s.band[1]}">
         <div class="rec-hl">EN İYİ SAHA</div>
-        <div class="rec-loc">${top.r.district}</div>
-        <div class="rec-coord">${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
+        <div class="rec-loc">${placeName(top.r.site)}</div>
+        <div class="rec-coord">${top.r.district} · ${top.r.site.lat.toFixed(4)}, ${top.r.site.lon.toFixed(4)}</div>
         <div class="rec-ring">
           <div class="rec-pct"><b>%${top.s.score.toFixed(0)}</b><span>başarı skoru</span></div>
           <div class="rec-band ${top.s.band[1]}">${top.s.band[0]}</div>
@@ -910,7 +952,7 @@
     const row = (l, v, cls) => `<div class="fin-r"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
     const cb = r.costs;
     return `<div class="fin-card ${r.verdict[1]}">
-      <div class="fin-ct">${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}</div>
+      <div class="fin-ct">${placeName(r.site)}<small>${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}</small></div>
 
       <div class="fin-sec">Talep</div>
       ${row('Brüt yakalanan müşteri', NUM(r.gross) + ' kişi')}
@@ -1347,12 +1389,41 @@
 
   /* ═══════════ OLAYLAR ═══════════ */
   function wire() {
+    /* Çekmeceler akordeon gibi davranır: yeni biri açılınca diğerleri
+       kapanır ve açılan başlık görünür alana kaydırılır. Yoksa kullanıcı
+       uzun panelde nerede olduğunu kaybediyordu. */
+    document.querySelectorAll('.drawer').forEach(d => {
+      if (d.classList.contains('drawer-flat')) return;
+      d.addEventListener('toggle', () => {
+        if (!d.open) return;
+        d.closest('.pane, #right')?.querySelectorAll('.drawer[open]').forEach(o => {
+          if (o !== d && !o.classList.contains('drawer-flat')) o.open = false;
+        });
+        setTimeout(() => d.querySelector('summary')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      });
+    });
+
+    /* Uzun panelde yukarı dönüş — çekmece açınca sonuç kartı gözden
+       kayboluyordu. */
+    const scroller = $('#left').querySelector('.panel-scroll');
+    const toTop = $('#to-top');
+    scroller.addEventListener('scroll', () => { toTop.hidden = scroller.scrollTop < 240; });
+    toTop.onclick = () => {
+      document.querySelectorAll('.pane.active .drawer[open]').forEach(d => d.open = false);
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     // sekmeler
     document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
       document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
       document.querySelectorAll('.pane').forEach(p =>
         p.classList.toggle('active', p.id === t.dataset.pane));
-      $('#left').querySelector('.panel-scroll').scrollTop = 0;
+      const sc = $('#left').querySelector('.panel-scroll');
+      sc.scrollTop = 0; $('#to-top').hidden = true;
+      // sekme değişince haritayı o sekmenin görünümüne al
+      const want = { 'p-site': 'suit', 'p-market': 'share', 'p-ops': 'ops' }[t.dataset.pane];
+      if (want && VIEWS[want]) setView(gridDrawn || want === 'ops' ? want : 'network');
     });
 
     const bind = (id, layer, after) => {

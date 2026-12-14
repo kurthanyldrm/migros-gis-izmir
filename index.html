@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=20">
+<link rel="stylesheet" href="css/app.css?v=23">
 </head>
 <body>
 
@@ -310,6 +310,8 @@
 
   </div>
 
+  <button class="to-top" id="to-top" type="button" hidden>↑ Sonuçlara dön</button>
+
   <footer class="panel-foot">
     <details class="drawer drawer-flat">
       <summary>Kaynaklar ve yöntem</summary>
@@ -362,7 +364,8 @@
   </div>
   <div class="map-tip" id="map-tip">haritaya tıkla → sipariş oluştur</div>
 
-  <div class="tm" id="tm">
+  <div class="tm" id="tm" hidden>
+    <div class="tm-cap">Saat simülasyonu<small>sipariş yoğunluğu ve trafik</small></div>
     <button class="tm-play" id="tm-play" type="button" aria-label="24 saati oynat">▶</button>
     <div class="tm-body">
       <div class="tm-head">
@@ -372,7 +375,7 @@
       <input type="range" id="tm-slider" min="-1" max="23" value="-1" aria-label="Saat">
       <div class="tm-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
     </div>
-    <button class="tm-now" id="tm-now" type="button">canlı</button>
+    <button class="tm-now" id="tm-now" type="button" title="Gerçek saate dön">gerçek saat</button>
   </div>
 </main>
 
@@ -430,14 +433,15 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=20"></script>
-<script src="js/config.js?v=20"></script>
-<script src="js/api.js?v=20"></script>
-<script src="js/analysis.js?v=20"></script>
-<script src="js/models.js?v=20"></script>
-<script src="js/sim.js?v=20"></script>
-<script src="js/view3d.js?v=20"></script>
-<script src="js/ui.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/seed-data.js?v=23"></script>
+<script src="js/places-data.js?v=23"></script>
+<script src="js/config.js?v=23"></script>
+<script src="js/api.js?v=23"></script>
+<script src="js/analysis.js?v=23"></script>
+<script src="js/models.js?v=23"></script>
+<script src="js/sim.js?v=23"></script>
+<script src="js/view3d.js?v=23"></script>
+<script src="js/ui.js?v=23"></script>
+<script src="js/app.js?v=23"></script>
 </body>
 </html>
