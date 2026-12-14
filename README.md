@@ -202,6 +202,50 @@ ilerler. `R` tuşu otomatik dönüş.
 `S` akışı başlat/durdur · `O` tek sipariş · `A` uygunluk analizi · `H` Huff ·
 `D` 3D görünüm · `R` 3D'de otomatik dönüş
 
+
+## Finansal modelin çapaları — Migros 2025 raporlanan rakamları
+
+Bu projenin en zayıf noktası finansal varsayımlar olabilirdi. Bütün büyük kalemler
+Migros'un yayımladığı 2025 rakamlarından türetildi; tahmin edilen tek şey paylaşım
+oranları ve bunlar arayüzde açıkça işaretli.
+
+| Girdi | Nasıl türetildi | Değer |
+|---|---|---|
+| Ortalama mağaza cirosu | 412,8 milyar ₺ net satış ÷ ~3.662 ortalama mağaza | ~113 mn ₺/yıl |
+| Ciro yoğunluğu | 412,8 milyar ₺ ÷ ~2,06 milyon m² ortalama satış alanı | ~200.000 ₺/m²/yıl |
+| Ortalama mağaza alanı | 2,06 milyon m² ÷ 3.662 mağaza | ~563 m² |
+| Personel | 55.872 kişi ÷ 2,089 milyon m² | 0,027 kişi/m² |
+| Mağaza başı yatırım | 13,8 milyar ₺ capex, 259 yeni mağaza, **%50 paylaşım varsayımı** | ~26,6 mn ₺ (~47.000 ₺/m²) |
+| Diğer giderler | Ortalama mağaza **%6,6 FAVÖK marjını** üretecek şekilde kalibre | cironun ~%8'i |
+
+Önceki sürümde ciro yoğunluğu 120.000 ₺/m² varsayılmıştı; gerçek değer 200.000 çıktı,
+yani model ciroyu sistematik olarak %40 eksik hesaplıyordu.
+
+### Modellenmeyen rekabet — en kritik düzeltme
+Veride yalnızca 414 zincir mağaza var. Bakkallar, yerel zincirler ve semt pazarları
+yok. Bu yüzden Huff modeli Migros'a **%52** pay veriyor, açılan her yeni mağaza
+**%61 yamyamlaşma** gösteriyor ve bütün yatırımlar zararda çıkıyordu.
+
+Huff'a *artık seçenek* terimi eklendi: her hücrede mevcut seçeneklerin toplam
+faydasının k katı kadar modellenmeyen arz varsayılır, k da Migros'un bölgedeki
+gerçekçi payı (varsayılan %15) hedefine göre çözülür. Çok terimli seçim modellerinde
+yeni bir seçenek diğerlerinden paylarıyla orantılı çaldığı için **yamyamlaşma oranı
+matematiksel olarak Migros'un yerel payına eşittir** — %61 değil %15.
+
+### Model kendini sınıyor
+Karar kartı, modelin ürettiği mağaza EBITDA marjını Migros'un yayımladığı konsolide
+FAVÖK marjıyla karşılaştırır. Tutmuyorsa maliyet varsayımları gerçekçi değildir.
+Mevcut durumda model %7,2, Migros %6,6 — tutarlı.
+
+### Aday seçimi artan değere göre
+Adaylar ham talebe göre değil **artan değere** göre seçilir: 30 sahalık havuz tam
+finansal değerlendirmeden geçirilip NPV'ye göre sıralanır. En yoğun hücre genelde
+mevcut bir Migros'a yakındır; talep sıralamasında birinci, yatırım sıralamasında
+geride olabilir.
+
+**Örnek çıktı:** Karabağlar — başarı skoru %61, yıllık 11,6 milyon ₺ katkı,
+3,2 yıl geri ödeme, %28 IRR.
+
 ## Erişilebilirlik ve arayüz
 - **Kontrast:** bütün metin renkleri en koyu yüzeyde bile WCAG 2.2 AA eşiğinin
   (4,5:1) üzerinde; değerler `tools` ile ölçülerek seçildi.
@@ -253,11 +297,13 @@ migros-gis/
   sebeplerinden biri budur.
 - **Huff çekiciliği mağaza alanı değil, tür vekilidir.** OSM'de satış alanı verisi
   güvenilir biçimde bulunmadığından format üzerinden atanmıştır.
-- **Finansal rakamların hepsi varsayımdır.** Migros'un gerçek maliyet verisi
-  kullanılmamıştır. Çapa olarak girilen ortalama mağaza cirosunu Migros'un yıllık
-  raporundan (sunumda zaten kaynak gösteriliyor) doğrulayıp girin; kira, personel ve
-  yatırım kalemlerini kendi araştırmanızla güncelleyin. Modelin değeri rakamlarda
-  değil, rakamlar değiştiğinde kararın nasıl döndüğünü göstermesinde.
+- **Finansal çapalar rapordan, paylaşım oranları varsayım.** Ciro, satış alanı,
+  personel ve toplam capex Migros'un 2025 raporundan alındı. Capex'in yeni mağazalara
+  giden payı (%50) raporda yok, bizim varsayımımız — sonuca en çok etki eden tek
+  varsayım budur ve tornado grafiğinde görünür.
+- **Migros'un bölgedeki gerçek pazar payı (%15) bir varsayımdır** ve yamyamlaşma
+  oranını doğrudan belirler. İzmir için yayımlanmış bir rakam bulunamadı.
+- **Kira endeksi** ilçelerin göreli ticari cazibesine dayanan kendi tahminimizdir.
 - **Sepet ayrımı bir modelleme varsayımıdır.** İndirimcilerin alkol ruhsatı ve ürün
   yelpazesi mağaza bazında değişir; model bunu zincir düzeyinde basitleştirir.
 - **Kalibrasyon aynı veriyle hem eğitilir hem ölçülür.** Ayrı bir test kümesi yoktur;

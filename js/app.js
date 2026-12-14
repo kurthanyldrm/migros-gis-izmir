@@ -630,7 +630,11 @@
       { k: 'Finansal getiri',   w: .30, v: clamp(r.npv / r.capex) },
       { k: 'Geri dönüş hızı',   w: .20, v: clamp((8 - r.payback) / 5.5) },
       { k: 'Risk payı',         w: .15, v: clamp(r.safety / 150) },
-      { k: 'Rekabet konumu',    w: .10, v: clamp(cell && cell.huff != null ? cell.huff / 0.6 : .5) }
+      /* Hücredeki Migros payı, bölge hedef payının iki katına göre
+         normalize edilir: hedefin iki katı = tam puan. */
+      { k: 'Rekabet konumu',    w: .10,
+        v: clamp(cell && cell.huff != null
+            ? cell.huff / Math.max(0.05, (finParams().targetShare / 100) * 2) : .5) }
     ];
     const score = parts.reduce((a, p) => a + p.w * p.v, 0) * 100;
     const band = score >= 75 ? ['ÇOK GÜÇLÜ', 'go'] : score >= 58 ? ['GÜÇLÜ', 'go']
