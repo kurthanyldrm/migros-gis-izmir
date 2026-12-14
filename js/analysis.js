@@ -58,7 +58,7 @@ window.ANALYSIS = (function () {
   }
 
   /* ── ızgarayı mağaza verisiyle besle ──────────────────────── */
-  let POIS = [], ALC = [], HOS = [], MAH = null, PAZAR = [], TRANSIT = [], PARK = [];
+  let POIS = [], ALC = [], HOS = [], MAH = null, PAZAR = [], TRANSIT = [], PARK = [], FASHION = [];
   let SEGE_BY = {};
   function nearestDistrictName(lat, lon) {
     let best = null, bd = Infinity;
@@ -79,6 +79,10 @@ window.ANALYSIS = (function () {
       POIS = allPoi();
       TRANSIT = (window.POI || {}).transit || [];
       PARK = (window.POI || {}).parking || [];
+      /* Karşılaştırmalı alışveriş: giyim, ayakkabı, AVM, çok katlı mağaza.
+         Bu zincirler (Zara, LCW, Boyner…) yer seçerken şehrin en kolay
+         ulaşılan noktalarını arar; konumları merkezîliğin vekilidir. */
+      FASHION = (window.POI || {}).fashion || [];
     }
     if (!ALC.length) { ALC = (window.POI || {}).alcohol || []; HOS = (window.POI || {}).hosp || []; }
     const mig  = stores.filter(s => s.chain === 'migros');
@@ -181,7 +185,14 @@ window.ANALYSIS = (function () {
         const d = haversine(p, q);
         if (d < 1.1) pk += 1;
       }
-      c.transit = tr; c.park = pk;
+      /* Karşılaştırmalı alışveriş yoğunluğu — merkezîlik vekili.
+         1,3 km, giyim mağazası kümelerinin yürüme yarıçapı. */
+      let fsh = 0;
+      for (const q of FASHION) {
+        if (Math.abs(q[0] - c.lat) > 0.014 || Math.abs(q[1] - c.lon) > 0.019) continue;
+        if (haversine(p, q) < 1.3) fsh += 1;
+      }
+      c.transit = tr; c.park = pk; c.fashion = fsh;
 
       /* Hane yoğunluğu ve harcama gücü — İZSU konut aboneliği verisinden.
          Abone adedi = hane sayısı; hane başına tüketim refah vekilidir
@@ -233,6 +244,7 @@ window.ANALYSIS = (function () {
     const mCmp = q(land.map(c => c.comp), .98) || 1;
     const mAcc = q(land.map(c => c.acc), .98) || 1;
     const mAccC = q(land.map(c => c.accC), .98) || 1;
+    const mFsh  = q(land.map(c => c.fashion || 0), .98) || 1;
     const mAlc = q(land.map(c => c.alc), .95) || 1;
     const mHos = q(land.map(c => c.hos), .95) || 1;
     const mTr = q(land.map(c => c.transit), .95) || 1;
@@ -251,6 +263,7 @@ window.ANALYSIS = (function () {
       // %70 alkol mekânı + %30 yeme-içme yoğunluğu
       c.nTransit = Math.min(1, c.transit / mTr);
       c.nPark    = Math.min(1, c.park / mPk);
+      c.nFashion = Math.min(1, (c.fashion || 0) / mFsh);
       c.nHane    = Math.min(1, c.hane / mHane);
       c.nAfflu   = aHi > aLo ? Math.max(0, Math.min(1, (c.afflu - aLo) / (aHi - aLo))) : 0.5;
       c.nPazar   = c.pazar || 0;

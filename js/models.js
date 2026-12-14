@@ -242,7 +242,8 @@ window.MODELS = (function () {
     ['sege',    'SEGE gelişmişlik',      c => c.nSege ?? .5],
     ['water',   'Su tüketimi (refah)',   c => c.nAfflu ?? .5],
     ['pazar',   'Semt pazarı yakınlığı', c => c.nPazar ?? 0],
-    ['acc',     'Ticari yoğunluk',       c => c.nAccC]
+    ['acc',     'Ticari yoğunluk',       c => c.nAccC],
+    ['fashion', 'Merkezîlik (giyim/AVM)', c => c.nFashion ?? 0]
   ];
 
   function vScore(c, w) {

@@ -10,6 +10,10 @@
   let map, STORES = [], SRC = {}, weather = null;
   let gridDrawn = false, huffDrawn = false;
   let clickMode = 'order';            // order | iso | scenario
+  /* Canvas ile çizilen işaretçilerde stopPropagation haritanın kendi
+     tıklamasını durdurmuyor: önce mağaza paneli açılıyor, hemen ardından
+     harita tıklaması üstüne yazıyordu. Zaman damgası ikisini ayırır. */
+  let lastMarkerClick = 0;
   let isoCosting = 'auto';
   const VIRTUAL = [];                 // senaryo mağazaları
   const L_ = {};
@@ -87,8 +91,29 @@
       addVirtual(latlng);
     } else {
       hideTip();
-      inspectPoint(latlng);
+      if (Date.now() - lastMarkerClick < 350) return;
+      /* Canvas ile çizilen daireler tıklamayı güvenilir yakalamıyor.
+         Ekranda ~16 piksel içinde mağaza varsa o mağaza kastedilmiştir;
+         bu aynı zamanda kullanıcıya nokta atışı tıklama zorunluluğu
+         getirmez. */
+      const near = nearestStoreOnScreen(latlng, 16);
+      if (near) inspectStore(near); else inspectPoint(latlng);
     }
+  }
+
+  /* Tıklanan noktaya ekran üzerinde en yakın mağaza (piksel toleransıyla) */
+  function nearestStoreOnScreen(latlng, tolPx) {
+    if (!STORES.length) return null;
+    const p0 = map.latLngToContainerPoint(latlng);
+    let best = null, bd = Infinity;
+    for (const s of STORES) {
+      const p = map.latLngToContainerPoint([s.lat, s.lon]);
+      const d = Math.hypot(p.x - p0.x, p.y - p0.y);
+      // kendi mağazalarımız biraz daha büyük çizildiği için önceliklidir
+      const t = s.chain === 'migros' ? tolPx : tolPx * 0.7;
+      if (d <= t && d < bd) { bd = d; best = s; }
+    }
+    return best;
   }
 
   /* Haritada herhangi bir noktaya tıklanınca orası aday saha gibi
@@ -246,22 +271,22 @@
       const own = s.chain === 'migros';
       const col = C.CHAINS[s.chain]?.color || '#7D90A6';
       const mk = L.circleMarker([s.lat, s.lon], {
-        renderer: canvas, radius: own ? 5 : 2.8,
+        renderer: canvas, radius: own ? 6 : 3.2,
         color: own ? '#FFC9A3' : col, weight: own ? 1.2 : .9,
         fillColor: col, fillOpacity: own ? .92 : .62
       });
       mk.on('click', ev => {
         if (clickMode !== 'order') return;
+        lastMarkerClick = Date.now();
         L.DomEvent.stopPropagation(ev);
         inspectStore(s);
       });
-      bindInfo(mk,
-        `<div class="pp-t">${esc(s.name)}</div>
-         <div class="pp-r"><span>zincir</span><b>${C.CHAINS[s.chain]?.label || '—'}</b></div>
-         <div class="pp-r"><span>çekicilik A<sub>j</sub></span><b>${M.attractiveness(s).toFixed(2)}</b></div>
-         <div class="pp-r"><span>konum</span><b>${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</b></div>
-         <div class="pp-r"><span>kaynak</span><b>OSM ${esc(s.id)}</b></div>`,
-        own ? (ll) => clickMode === 'iso' ? runIsochrone(s) : handleClick(ll) : null);
+      /* Balon kaldırıldı: tıklayınca sağ panel aynı bilgiyi ve fazlasını
+         gösteriyor, balon ise haritanın yarısını kapatıyordu. İzokron ve
+         senaryo modları tıklamayı kendi işlerine yönlendirmeye devam eder. */
+      if (own) mk.on('click', e => {
+        if (clickMode === 'iso') { L.DomEvent.stopPropagation(e); runIsochrone(s); }
+      });
       if (own) {
         const f = C.formatOfName(s.name);
         if (f) mk.bindTooltip(f, { permanent: true, direction: 'right',
@@ -821,9 +846,13 @@
 
   function runCompetition() {
     const beta = +$('#beta').value / 10;
-    const basic = M.huff(STORES, beta, 0);          // tek sepet
-    const seg   = M.huff(STORES, beta, wideShare()); // iki sepet
-    const w = wideShare();
+    const w = wideShare(), tgt = finParams().targetShare;
+    /* Modellenmeyen perakende hesaba katılmadan (sink = 0) çalıştırılıyordu;
+       bu, Migros'un payını da bütün zincirlerin payını da şişiriyordu. */
+    const kB = M.sinkFor(STORES, beta, 0, tgt);
+    const kS = M.sinkFor(STORES, beta, w, tgt);
+    const basic = M.huff(STORES, beta, 0, kB);       // tek sepet
+    const seg   = M.huff(STORES, beta, w, kS);       // iki sepet
 
     const mB = basic.chains.find(c => c.chain === 'migros');
     const mS = seg.chains.find(c => c.chain === 'migros');
@@ -870,7 +899,9 @@
       <div class="fin-sec">Tüm zincirler rakip</div>
       ${basic.chains.map(c => bar(c)).join('')}
       <div class="fin-sec">Alkol ve geniş ürün dahil</div>
-      ${seg.chains.map(c => bar(c, basic.chains)).join('')}`;
+      ${seg.chains.map(c => bar(c, basic.chains)).join('')}
+      <div class="fin-sec">Model kendini sınıyor</div>
+      ${chainCheck()}`;
 
     U.log(`rakip konumlandırma: temel sepet payı <b>%${(mB.share * 100).toFixed(1)}</b> → ` +
           `birleşik <b>%${(mS.share * 100).toFixed(1)}</b> (+${lift.toFixed(1)} puan yapısal avantaj) · ` +
@@ -1032,6 +1063,43 @@
       <span>Model EBITDA marjı <b>%${mine.toFixed(1)}</b> ·
         Migros 2025 konsolide FAVÖK marjı <b>%${real.toFixed(1)}</b></span>
       <em>${verdict[0]}</em></div>`;
+  }
+
+  /* İkinci kendi kendini sınama: modelin beş zincir arasında ürettiği
+     pazar payı, zincirlerin YAYIMLADIĞI ciro paylarına yakın mı?
+
+     Bu bir hedef değil, bağımsız bir kontrol: paylar yayımlanan ciroya
+     göre AYARLANMIYOR; yalnızca mağaza sayılarından türeyen kapsama
+     düzeltmesi uygulanıyor. İkisinin tutması, düzeltmenin doğru yönde
+     olduğunu gösterir. */
+  function chainCheck() {
+    const k = M.sinkFor(STORES, 2.0, wideShare(), finParams().targetShare);
+    const h = M.huff(STORES, 2.0, wideShare(), k);
+    const F = C.CHAINS_FY2025;
+    let rt = 0; for (const n in F) rt += F[n].rev;
+    const rows = h.chains.map(x => {
+      const c = C.CHAINS[x.chain] || { label: x.chain, color: '#888' };
+      const pub = F[x.chain] ? F[x.chain].rev / rt * 100 : 0;
+      const mine = x.share * 100;
+      const d = mine - pub;
+      return `<div class="cc-r">
+        <span class="cc-n"><b class="chip" style="background:${c.color};color:${c.ink || '#fff'}">${esc(c.short || c.label)}</b></span>
+        <span class="cc-v">%${mine.toFixed(1)}</span>
+        <span class="cc-s">yayımlanan %${pub.toFixed(1)}</span>
+        <span class="cc-d ${Math.abs(d) <= 7 ? 'ok' : 'wr'}">${d > 0 ? '+' : ''}${d.toFixed(1)}</span>
+      </div>`;
+    }).join('');
+    const err = h.chains.reduce((s, x) => {
+      const pub = F[x.chain] ? F[x.chain].rev / rt * 100 : 0;
+      return s + Math.abs(x.share * 100 - pub);
+    }, 0) / h.chains.length;
+    return `<div class="ccheck">
+      <div class="cc-t">Model pazar payı · yayımlanan ciro payı</div>
+      ${rows}
+      <div class="cc-f ${err <= 7 ? 'ok' : 'wr'}">ortalama sapma ${err.toFixed(1)} puan —
+        paylar yayımlanan ciroya göre ayarlanmadı, yalnızca mağaza
+        sayılarından gelen kapsama düzeltmesi uygulandı</div>
+    </div>`;
   }
 
   /* Bu saha için en kârlı mağaza boyutu */
@@ -1782,7 +1850,12 @@
         ${ibRow('Rakip', rep.rivals.length + ' mağaza')}
         ${rep.near.slice(0, 6).map(n => {
             const c = C.CHAINS[n.store.chain] || { label: n.store.chain, color: '#888' };
-            return `<div class="ib-row"><span><b class="chip sm" style="background:${c.color};color:${c.ink || '#fff'}">${esc(c.short || c.label)}</b> ${esc(n.store.name)}</span><b>${n.km.toFixed(2)} km</b></div>`;
+            const nm = (n.store.name || '').trim();
+            const kisa = (c.short || c.label || '').trim();
+            // "BİM BİM" gibi tekrarları önle
+            const ek = nm && nm.toLowerCase() !== kisa.toLowerCase()
+                     && !nm.toLowerCase().startsWith(kisa.toLowerCase()) ? ' ' + esc(nm) : '';
+            return `<div class="ib-row"><span><b class="chip sm" style="background:${c.color};color:${c.ink || '#fff'}">${esc(kisa)}</b>${ek}</span><b>${n.km.toFixed(2)} km</b></div>`;
           }).join('')}
       </div>
       <div class="ib ib-note">
@@ -1905,7 +1978,7 @@
   }
 
   // doğrulama ve hata ayıklama için
-  window.__DBG = { stores: () => STORES, params: () => finParams(),
+  window.__DBG = { stores: () => STORES, params: () => finParams(), map: () => map,
                    wide: () => wideShare(), scored: () => SCORED };
 
   /* ?oto=1 — açılışta analizi kendi çalıştırır. Canlı sunumda ekranın
