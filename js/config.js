@@ -141,6 +141,19 @@ window.CFG = (function () {
     get ebitdaMargin(){ return this.ebitda / this.netSales * 100; }   // ~%6,6
   };
 
+  /* Migros format bantları. Mağaza sayıları 2025 raporundan (resmî);
+     alan aralıkları formatların bilinen ölçeklerine göre BİZİM
+     eşlemelerimizdir — rapor format başına m² vermiyor. Optimum alan
+     taraması bir m² üretir, bu tablo onu format adına çevirir.        */
+  const FORMATS = [
+    { n: 'Migros Jet',    max:  250, count: 1191, note: 'yaya trafiği, sık ve küçük sepet' },
+    { n: 'M Migros',      max:  600, count: 1434, note: 'mahalle marketi' },
+    { n: 'MM Migros',     max: 1200, count:  563, note: 'haftalık alışveriş' },
+    { n: 'MMM Migros',    max: 2500, count:  170, note: 'otoparklı, geniş yelpaze' },
+    { n: 'Hipermarket',   max: 1e9,  count:   52, note: 'bölgesel çekim' }
+  ];
+  const formatFor = m2 => FORMATS.find(f => m2 <= f.max) || FORMATS[FORMATS.length - 1];
+
   /* Rakip zincirlerin 2025 yayımlanmış rakamları.
      Huff çekicilik katsayıları artık tahmin değil, mağaza başına yıllık
      cirodan türetiliyor: gerçekleşen ciro, mağazanın çekim gücünün
@@ -222,5 +235,5 @@ window.CFG = (function () {
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, rentIdx, MIGROS_FY2025, CHAINS_FY2025, ATTRACT_EXP, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, rentIdx, MIGROS_FY2025, CHAINS_FY2025, ATTRACT_EXP, FORMATS, formatFor, CO2_PER_KM, GRID_KM };
 })();

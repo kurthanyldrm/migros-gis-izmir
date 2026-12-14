@@ -1,7 +1,7 @@
 /* ═══ UYGULAMA — harita, katmanlar, modeller, olaylar ═══ */
 (function () {
   const C = window.CFG, A = window.API, AN = window.ANALYSIS, M = window.MODELS,
-        S = window.SIM, V3 = window.VIEW3D, U = window.UI;
+        V3 = window.VIEW3D, U = window.UI;
   const $ = U.$;
   const $o = s => document.querySelector(s);          // olmayabilir
   const setHTML = (s, html) => { const e = $o(s); if (e) { e.innerHTML = html; e.hidden = false; } };
@@ -33,7 +33,7 @@
     }).addTo(map);
 
     ['grid', 'huff', 'gaps', 'iso', 'vor', 'alloc', 'heat', 'comp', 'migros',
-     'dc', 'cands', 'labels', 'wide', 'robust', 'virtual', 'routes', 'orders', 'couriers']
+     'dc', 'cands', 'labels', 'wide', 'robust', 'virtual']
       .forEach(k => { L_[k] = L.layerGroup(); L_[k].addTo(map); });
 
     L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
@@ -76,7 +76,6 @@
     } else if (clickMode === 'scenario') {
       addVirtual(latlng);
     } else {
-      S.addOrder(latlng);
       hideTip();
     }
   }
@@ -146,15 +145,6 @@
         [['#D1495B', 'nüfuslu ama en yakın Migros eşikten uzak']],
         'Koyuluk nüfus potansiyeliyle artar.')
     },
-    ops: {
-      t: 'Teslimat',
-      sub: () => `${S.active()} aktif kurye · ${S.stats.done} teslim`,
-      layers: [],
-      legend: () => swatches('Teslimat',
-        [['#5B93F0', 'optimize rota — OSRM gerçek yol'],
-         ['#C7941F', 'naif rota — kuş uçuşu atama'],
-         ['#E2596B', 'bekleyen sipariş'], ['#45B47B', 'teslim edildi']])
-    }
   };
 
   function ramp(title, fn, ends, note) {
@@ -187,8 +177,6 @@
     if (['suit', 'gaps', 'share'].includes(v)) { if (!map.hasLayer(L_.labels)) map.addLayer(L_.labels); }
     else map.removeLayer(L_.labels);
 
-    // Zaman makinesi yalnızca teslimat görünümünde anlamlı
-    $('#tm').hidden = (v !== 'ops');
     $('#maptitle-t').textContent = cfg.t;
     $('#maptitle-sub').textContent = cfg.sub();
     const lg = cfg.legend();
@@ -503,62 +491,6 @@
     return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" ` +
            `aria-label="Gerçek mağaza hücreleri ile boş hücrelerin skor dağılımı">` +
            g + b + ax + `</svg>`;
-  }
-
-  // Filo büyüklüğü – SLA aşım oranı eğrisi
-  function fleetChart(all, rec, sla) {
-    const W = 276, H = 124, mL = 28, mR = 8, mT = 10, mB = 22;
-    const pw = W - mL - mR, ph = H - mT - mB;
-
-    /* Az kuryede aşım oranı %100'e dayanır ve asıl karar aralığını
-       eksenin tepesine sıkıştırır. Grafik, oranın ilk kez %60'ın altına
-       indiği noktadan başlatılarak anlamlı bölgeye odaklanır. */
-    let from = all.findIndex(c => c.lateRate < 0.60);
-    from = from < 0 ? 0 : Math.max(0, from - 1);
-    const curve = all.slice(from);
-    const maxRate = Math.max(0.08, ...curve.map(c => c.lateRate));
-    const x = i => mL + (curve.length < 2 ? 0 : i / (curve.length - 1) * pw);
-    const y = v => mT + ph - v / maxRate * ph;
-
-    let g = '';
-    for (let i = 0; i <= 2; i++) {
-      const v = maxRate * i / 2, py = y(v);
-      g += `<line class="gl" x1="${mL}" y1="${py.toFixed(1)}" x2="${W - mR}" y2="${py.toFixed(1)}"/>` +
-           `<text x="${mL - 4}" y="${(py + 3).toFixed(1)}" font-size="7.5" text-anchor="end">` +
-           `%${(v * 100).toFixed(0)}</text>`;
-    }
-    // %5 hedef çizgisi
-    const ty = y(0.05);
-    const target = ty > mT ? `<line class="ref" x1="${mL}" y1="${ty.toFixed(1)}" ` +
-      `x2="${W - mR}" y2="${ty.toFixed(1)}"/>` +
-      `<text x="${W - mR}" y="${(ty - 3).toFixed(1)}" font-size="7.5" text-anchor="end" ` +
-      `fill="#98A3AF">hedef %5</text>` : '';
-
-    const pts = curve.map((c, i) => `${x(i).toFixed(1)},${y(c.lateRate).toFixed(1)}`).join(' ');
-    const ri = curve.indexOf(rec);
-    const mark = ri >= 0 ? `<line class="ax" x1="${x(ri).toFixed(1)}" y1="${mT}" ` +
-      `x2="${x(ri).toFixed(1)}" y2="${mT + ph}" stroke="#F36B21"/>` +
-      `<circle cx="${x(ri).toFixed(1)}" cy="${y(rec.lateRate).toFixed(1)}" r="3.4" ` +
-      `fill="#F36B21" stroke="#0B0E13" stroke-width="1.5"/>` +
-      `<text x="${Math.min(W - mR - 2, x(ri) + 6).toFixed(1)}" y="${(mT + 9).toFixed(1)}" ` +
-      `font-size="8" fill="#E4E9EF">${rec.couriers} kurye</text>` : '';
-
-    const dots = curve.map((c, i) =>
-      `<circle cx="${x(i).toFixed(1)}" cy="${y(c.lateRate).toFixed(1)}" r="5" fill="transparent">` +
-      `<title>${c.couriers} kurye · aşım %${(c.lateRate * 100).toFixed(1)} · ` +
-      `doluluk %${(c.utilization * 100).toFixed(0)}</title></circle>`).join('');
-
-    return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" ` +
-      `aria-label="Kurye sayısına göre SLA aşım oranı">` + g + target +
-      `<polyline points="${pts}" fill="none" stroke="#5B93F0" stroke-width="2" ` +
-      `stroke-linejoin="round"/>` + mark + dots +
-      `<line class="ax" x1="${mL}" y1="${mT + ph}" x2="${W - mR}" y2="${mT + ph}"/>` +
-      `<text x="${mL}" y="${H - 7}" font-size="7.5">${curve[0].couriers} kurye</text>` +
-      `<text x="${(mL + pw / 2).toFixed(0)}" y="${H - 7}" font-size="7.5" text-anchor="middle">` +
-      `SLA ${sla} dk aşım oranı</text>` +
-      `<text x="${W - mR}" y="${H - 7}" font-size="7.5" text-anchor="end">` +
-      `${curve[curve.length - 1].couriers}</text>` +
-      `</svg>`;
   }
 
   function soloRow(label, auc) {
@@ -1215,59 +1147,95 @@
     }
   }
 
-  /* ═══════════ 10 · FİLO ═══════════ */
-  function runFleet() {
-    const rate = +$('#frate').value, sla = +$('#fsla').value;
-    const st = S.stats;
-    const svc = st.done ? st.minSum / st.done : 22;     // gözlenen ort. teslimat
-    const r = M.fleet(rate, svc, sla, 30, 6);
+  /* ═══════════ FORMAT VE REKABET MANTIĞI ═══════════ */
 
-    $('#fleet-out').hidden = false;
-    $('#fleet-out').innerHTML = `
-      <div class="fl-head">Önerilen filo<b>${r.recommended.couriers} kurye</b></div>
-      ${fleetChart(r.curve, r.recommended, sla)}
-      <p class="ch-cap">Her nokta bir filo büyüklüğü; imleci üzerine getirin.
-         Turuncu çizgi, <b>%5 SLA aşım hedefini</b> doluluk %90'ın altında kalarak
-         tutturan en küçük filo.</p>
-      <div class="kpi-mini">
-        saatlik <u>${rate}</u> sipariş · hizmet süresi <u>${fmt(svc, 0)} dk</u>
-        ${st.done ? '(simülasyondan ölçüldü)' : '(varsayılan)'}<br>
-        <b>${r.recommended.couriers} kurye</b> ile SLA aşımı
-        <b>%${(r.recommended.lateRate * 100).toFixed(1)}</b> ·
-        doluluk <u>%${(r.recommended.utilization * 100).toFixed(0)}</u><br>
-        ort. bekleme <u>${fmt(r.recommended.avgWait, 1)} dk</u> ·
-        ort. döngü <u>${fmt(r.recommended.avgCycle, 1)} dk</u> ·
-        en kötü bekleme <u>${fmt(r.recommended.maxWait, 0)} dk</u><br>
-        teorik alt sınır <u>${Math.ceil(rate * svc / 60)} kurye</u>
-        (${rate}×${fmt(svc, 0)} dk ÷ 60)
-      </div>`;
-    U.log(`filo boyutlandırma: ${rate} sipariş/saat · ${fmt(svc, 0)} dk hizmet → ` +
-          `<b>${r.recommended.couriers} kurye</b> (SLA ${sla} dk, aşım %` +
-          `${(r.recommended.lateRate * 100).toFixed(1)})`, 'hi');
+  function renderBands() {
+    const tot = C.FORMATS.reduce((s, f) => s + f.count, 0);
+    $('#fmt-bands').innerHTML = C.FORMATS.map((f, i) => {
+      const lo = i ? C.FORMATS[i - 1].max + 1 : 0;
+      const hi = f.max > 1e8 ? '2.500+' : f.max.toLocaleString('tr-TR');
+      return `<div class="band">
+        <span class="band-n">${f.n}</span>
+        <span class="band-a">${lo.toLocaleString('tr-TR')}–${hi} m²</span>
+        <span class="band-b"><i style="width:${(f.count / tot * 100).toFixed(0)}%"></i></span>
+        <span class="band-c">${f.count.toLocaleString('tr-TR')}</span>
+        <small>${f.note}</small></div>`;
+    }).join('');
   }
 
-  /* ═══════════ ZAMAN MAKİNESİ ═══════════ */
-  let tmPlay = null;
-  function tmApply() {
-    const h = opts.hour;
-    const hh = h < 0 ? new Date().getHours() : h;
-    $('#tm-hour').textContent = h < 0 ? 'şu an · ' + String(hh).padStart(2, '0') + ':00'
-                                      : String(hh).padStart(2, '0') + ':00';
-    const tf = C.TRAFFIC[hh], df = C.DEMAND[hh];
-    const lvl = df > 1.6 ? 'zirve' : df > 1.1 ? 'yoğun' : df > 0.6 ? 'normal' : 'sakin';
-    $('#tm-state').innerHTML =
-      `trafik <b>×${tf.toFixed(2)}</b> · talep <b>×${df.toFixed(2)}</b> · ${lvl}`;
-    $('#tm').classList.toggle('peak', df > 1.6);
-    $('#tm-now').classList.toggle('on', h < 0);
-  }
-  function tmToggle() {
-    if (tmPlay) { clearInterval(tmPlay); tmPlay = null; $('#tm-play').textContent = '▶'; return; }
-    $('#tm-play').textContent = '❙❙';
-    tmPlay = setInterval(() => {
-      let h = opts.hour < 0 ? new Date().getHours() : opts.hour;
-      h = (h + 1) % 24;
-      opts.hour = h; $('#tm-slider').value = h; tmApply();
-    }, 1300);
+  async function runFormat() {
+    if (!FIN_RESULTS.length) {
+      showTip('önce "Şube aç" sekmesinde önerileri hesaplayın', true);
+      return U.log('format analizi için önce şube önerileri gerekli', 'wr');
+    }
+    const btn = $('#btn-fmt'), prog = $('#fmt-prog');
+    btn.disabled = true; prog.hidden = false;
+    const step = f => prog.firstElementChild.style.width = (f * 100) + '%';
+    U.log('format ve rekabet mantığı çözülüyor…', 'inf');
+
+    const p = finParams(), beta = +$('#beta').value / 10, w = wideShare();
+
+    // 1 · her aday için kârı en yükseğe çıkaran alan
+    const rows = [];
+    for (let i = 0; i < FIN_RESULTS.length; i++) {
+      const r = FIN_RESULTS[i];
+      const { best } = M.optimalArea(STORES, r.site, p, beta, w);
+      rows.push({ r, best, fmt: C.formatFor(best.area) });
+      step(i / FIN_RESULTS.length * 0.6);
+      await new Promise(res => setTimeout(res, 0));
+    }
+    step(.65);
+    await new Promise(res => setTimeout(res, 20));
+
+    // 2 · Migros ve indirimcilerin yerleşim mantığı
+    const cmp = M.compareSiting(STORES, 300);
+    step(1); prog.hidden = true; btn.disabled = false;
+
+    const bar = (v) => `<i><b class="${v >= 0 ? '' : 'neg'}"
+        style="width:${Math.min(100, Math.abs(v) * 3.2).toFixed(0)}%"></b></i>`;
+    const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0);
+
+    $('#fmt-empty').hidden = true;
+    $('#fmt-out').hidden = false;
+    $('#fmt-out').innerHTML = `
+      <div class="fin-lh">Aday sahalar · kârı en yükseğe çıkaran format</div>
+      <ol class="suit-list fmt-list">
+        ${rows.map((x, i) => `<li data-i="${i}">
+          <span class="rk">${i + 1}</span>
+          <span class="nm">${placeName(x.r.site)}<small>${x.fmt.note}</small></span>
+          <span class="fmt-f">${x.fmt.n}<small>${x.best.area.toLocaleString('tr-TR')} m²</small></span>
+          <span class="rec-pf">${TL(x.best.npv)}<small>NPV</small></span>
+        </li>`).join('')}
+      </ol>
+
+      <div class="fin-lh" style="margin-top:14px">Yerleşim mantığı · Migros vs sert indirimciler</div>
+      <div class="cmp-auc">
+        <span>Migros modeli <b>AUC ${cmp.migros.auc.toFixed(3)}</b> · ${cmp.migros.n} mağaza</span>
+        <span>İndirimci modeli <b>AUC ${cmp.discount.auc.toFixed(3)}</b> · ${cmp.discount.n} mağaza</span>
+      </div>
+      <div class="cmp-tab">
+        <div class="cmp-head"><span>Kriter</span><em>Migros</em><em>İndirimci</em><u>fark</u></div>
+        ${cmp.diff.map(d => `<div class="cmp-row">
+          <span>${d.label}</span>
+          <em class="${d.migros >= 0 ? '' : 'neg'}">${sg(d.migros)}</em>
+          <em class="${d.discount >= 0 ? '' : 'neg'}">${sg(d.discount)}</em>
+          <u class="${Math.abs(d.gap) > 12 ? 'big' : ''}">${sg(d.gap)}</u>
+        </div>`).join('')}
+      </div>
+      <p class="ch-cap">Aynı değişken seti, aynı yöntem; yalnızca pozitif sınıf değişti.
+        Fark sütunu büyük olan kriterler iki iş modelinin saha seçiminde ayrıştığı
+        yerlerdir.</p>`;
+
+    $('#fmt-out').querySelectorAll('.fmt-list li').forEach(li => li.onclick = () => {
+      const x = rows[+li.dataset.i];
+      map.flyTo([x.r.site.lat, x.r.site.lon], 14.5, { duration: .9 });
+      showTip(`${placeName(x.r.site)} · ${x.fmt.n} · ${x.best.area.toLocaleString('tr-TR')} m²`, true);
+    });
+
+    const top3 = cmp.diff.slice(0, 3).map(d => `${d.label} ${sg(d.gap)}`).join(' · ');
+    U.log(`format analizi · en iyi saha için <b>${rows[0].fmt.n}</b> ` +
+          `(${rows[0].best.area.toLocaleString('tr-TR')} m²) · ` +
+          `Migros ile indirimcinin en çok ayrıştığı kriterler: ${top3}`, 'hi');
   }
 
   /* ═══════════ 3D ═══════════ */
@@ -1374,7 +1342,6 @@
       $('#tb-wx').innerHTML = '<span class="wx-t">—</span><span class="wx-d">hava verisi yok</span>';
     }
     opts.weather = weather;
-    tmApply();
   }
 
   async function pingOSRM() {
@@ -1475,9 +1442,8 @@
       const sc = $('#left').querySelector('.panel-scroll');
       sc.scrollTop = 0; $('#to-top').hidden = true;
       // sekme değişince haritayı o sekmenin görünümüne al
-      $('#sec-telemetry').hidden = t.dataset.pane !== 'p-ops';
-      const want = { 'p-site': 'suit', 'p-market': 'share', 'p-ops': 'ops' }[t.dataset.pane];
-      if (want && VIEWS[want]) setView(gridDrawn || want === 'ops' ? want : 'network');
+      const want = { 'p-site': 'suit', 'p-market': 'share', 'p-ops': 'suit' }[t.dataset.pane];
+      if (want && VIEWS[want] && gridDrawn) setView(want);
     });
 
     const bind = (id, layer, after) => {
@@ -1548,6 +1514,8 @@
     });
     $('#btn-fin').onclick = runFinance;
     $('#btn-rec').onclick = runRecommendations;
+    $('#btn-fmt').onclick = runFormat;
+    renderBands();
     $('#wide').addEventListener('input', e => {
       $('#wide-v').textContent = '%' + e.target.value;
       if (!$('#comp-out').hidden) { clearTimeout(e.target._t); e.target._t = setTimeout(runCompetition, 240); }
@@ -1595,46 +1563,8 @@
       if (V3.ready()) V3.setIso([]);
     };
 
-    // simülasyon
-    $('#mode-opt').onclick = () => {
-      opts.mode = 'opt';
-      $('#mode-opt').classList.add('active'); $('#mode-naive').classList.remove('active');
-      U.log('atama stratejisi: <b>optimize</b> (OSRM gerçek sürüş süresi)', 'hi');
-    };
-    $('#mode-naive').onclick = () => {
-      opts.mode = 'naive';
-      $('#mode-naive').classList.add('active'); $('#mode-opt').classList.remove('active');
-      U.log('atama stratejisi: <b>naif</b> (kuş uçuşu en yakın mağaza)', 'wr');
-    };
-    $('#batch').onchange = e => opts.batch = e.target.checked;
-    $('#traffic').onchange = e => opts.traffic = e.target.checked;
-    $('#rate').addEventListener('input', e => {
-      opts.rate = +e.target.value; $('#rate-v').textContent = RATE_LBL[opts.rate];
-    });
-    $('#btn-sim').onclick = () => {
-      const on = S.isRunning() ? S.stopFlow() : S.startFlow();
-      if (on) setView('ops');
-      $('#btn-sim').textContent = on ? 'Akışı durdur' : 'Akışı başlat';
-      $('#btn-sim').classList.toggle('live', !!on);
-    };
-    $('#btn-order').onclick = () => S.addOrder(S.randomDest());
-    $('#btn-clear').onclick = () => {
-      S.reset();
-      $('#btn-sim').textContent = 'Akışı başlat'; $('#btn-sim').classList.remove('live');
-    };
 
-    // filo
-    $('#frate').addEventListener('input', e => $('#frate-v').textContent = e.target.value);
-    $('#fsla').addEventListener('input', e => $('#fsla-v').textContent = e.target.value + ' dk');
-    $('#btn-fleet').onclick = runFleet;
 
-    // zaman makinesi
-    $('#tm-slider').addEventListener('input', e => { opts.hour = +e.target.value; tmApply(); });
-    $('#tm-play').onclick = tmToggle;
-    $('#tm-now').onclick = () => {
-      if (tmPlay) tmToggle();
-      opts.hour = -1; $('#tm-slider').value = -1; tmApply();
-    };
 
     // 3D
     $('#btn-3d').onclick = toggle3D;
@@ -1665,8 +1595,6 @@
     document.addEventListener('keydown', e => {
       if (e.target.matches('input, textarea')) return;
       const k = e.key.toLowerCase();
-      if (k === 's') $('#btn-sim').click();
-      if (k === 'o') $('#btn-order').click();
       if (k === 'a') $('#btn-suit').click();
       if (k === 'h') $('#btn-huff').click();
       if (k === 'd') $('#btn-3d').click();
@@ -1730,20 +1658,14 @@
 
   /* ═══════════ BAŞLAT ═══════════ */
   function start() {
-    initMap(); drawDCs(); wire(); tmApply(); setView('network');
+    initMap(); drawDCs(); wire(); setView('network');
 
-    S.init({
-      map, layer: L_, log: U.log, opts,
-      onUpdate: throttle(() => { U.telemetry(); refreshView(); if (V3.isVisible()) V3.syncSim(S); }, 220),
-      get stores() { return STORES; }
-    });
 
     renderSummary(null); syncStatus();
     U.log('sistem başlatıldı · v2 · Huff · doğrulama · izokron · 3D', 'ok');
     loadData(false); loadWeather(); pingOSRM();
     setInterval(loadWeather, 10 * 60 * 1000);
-    setInterval(() => { if (V3.isVisible()) V3.syncSim(S); }, 110);
-    showTip('haritaya tıkla → sipariş · S akış · A uygunluk · H Huff · D 3D');
+    showTip('Şube önerilerini hesapla ile başlayın · A uygunluk · H pazar payı · D 3D');
   }
 
   function throttle(fn, ms) {

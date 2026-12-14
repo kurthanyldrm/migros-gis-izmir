@@ -24,7 +24,11 @@ function unproject(x, y, z, px, py, extent) {
 
 /* İlgilendiğimiz POI grupları — OpenMapTiles subclass değerleri */
 const GROUPS = {
-  alcohol:  new Set(['bar', 'pub', 'nightclub', 'biergarten', 'alcohol', 'wine']),
+  // EVDE tüketim için satış yapan noktalar — tekel bayi, şarapçı.
+  // Migros'tan alkol alan müşteriyle aynı satın alma anı.
+  offtrade: new Set(['alcohol', 'wine', 'beverages']),
+  // DIŞARIDA tüketim — bar, meyhane, gece kulübü. Farklı bir talep.
+  ontrade:  new Set(['bar', 'pub', 'nightclub', 'biergarten']),
   hosp:     new Set(['restaurant', 'cafe', 'fast_food', 'hotel', 'hostel', 'guest_house', 'resort']),
   parking:  new Set(['parking']),
   transit:  new Set(['bus_stop', 'bus_station', 'tram_stop', 'subway', 'station', 'halt', 'ferry_terminal']),
@@ -110,7 +114,7 @@ async function getTile(z, x, y, tries = 3) {
   const counts = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length]));
   console.log('\nPOI:', counts, '\nmahalle/semt:', places.length, '| POI içeren döşeme:', withPoi);
 
-  fs.writeFileSync('js/places-data.js',
+  fs.writeFileSync('js/places-data2.js',
     '// OpenStreetMap (ODbL) · OpenFreeMap vektör döşemelerinden çözüldü, 2026-11-22 anlık görüntüsü.\n' +
     '// POI yoğunlukları ve mahalle/semt adları. Nüfus sayımı değildir.\n' +
     'window.POI = ' + JSON.stringify(out) + ';\n' +

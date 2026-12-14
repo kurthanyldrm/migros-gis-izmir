@@ -629,6 +629,55 @@ window.MODELS = (function () {
   }
   const otherPctOf = p => otherCostPct(p);
 
+  /* Zincirlerin yerleşim mantığını karşılaştırır.
+     Aynı değişken seti, aynı yöntem; pozitif sınıf olarak sırayla
+     Migros ve sert indirimciler alınır. Öğrenilen ağırlıklardaki fark,
+     iki iş modelinin saha seçiminde neye baktığını gösterir. */
+  function compareSiting(stores, iters = 300, onProgress) {
+    const land = AN.grid().filter(c => c.land);
+    const cellsOf = (pred) => {
+      const hit = new Set();
+      for (const s of stores.filter(pred)) {
+        let best = null, bd = Infinity;
+        for (const c of land) {
+          const d = A.haversine([s.lat, s.lon], [c.lat, c.lon]);
+          if (d < bd) { bd = d; best = c; }
+        }
+        if (best && bd < 1.2) hit.add(best);
+      }
+      return { store: [...hit], bg: land.filter(c => !hit.has(c)) };
+    };
+
+    const sets = {
+      migros:   cellsOf(s => s.chain === 'migros'),
+      discount: cellsOf(s => ['bim', 'a101', 'sok'].includes(s.chain))
+    };
+
+    const fit = (cl) => {
+      let best = null;
+      for (let i = 0; i < iters; i++) {
+        const w = { pop: Math.random() };
+        for (const [k] of VARS) if (k !== 'pop') w[k] = Math.random() * 2 - 1;
+        const auc = aucOf(cl.store.map(c => vScore(c, w)), cl.bg.map(c => vScore(c, w)));
+        if (!best || auc > best.auc) best = { w, auc };
+      }
+      let t = 0;
+      for (const [k] of VARS) t += Math.abs(best.w[k] || 0);
+      const pct = {};
+      for (const [k, label] of VARS) pct[k] = { label, v: (best.w[k] || 0) / (t || 1) * 100 };
+      return { auc: best.auc, pct, n: cl.store.length };
+    };
+
+    const out = { migros: fit(sets.migros), discount: fit(sets.discount) };
+    out.diff = VARS.map(([k, label]) => ({
+      k, label,
+      migros: out.migros.pct[k].v,
+      discount: out.discount.pct[k].v,
+      gap: out.migros.pct[k].v - out.discount.pct[k].v
+    })).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+    return out;
+  }
+
   /* Birden çok adayı değerlendirip NPV'ye göre sıralar */
   function appraiseAll(stores, sites, p, beta = 2.0, onProgress, wide = 0) {
     return new Promise(resolve => {
@@ -686,7 +735,7 @@ window.MODELS = (function () {
 
   const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = ''; };
 
-  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
            appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();

@@ -839,3 +839,28 @@ body.present .legend .lg-t{font-size:13.5px}
 .cal-r i b.neg{background:var(--d1)}
 .cal-r u{font-family:var(--mono);font-size:11.5px;color:var(--ink);text-decoration:none;text-align:right}
 .cal-r u.neg{color:var(--d1)}
+/* format bantları ve karşılaştırma */
+.band{display:grid;grid-template-columns:92px 86px 1fr 44px;gap:8px;align-items:center;
+  font-size:12px;color:var(--ink2);padding:5px 0;border-bottom:1px solid var(--line2)}
+.band-n{font-weight:600;color:var(--ink)}
+.band-a{font-family:var(--mono);font-size:11.5px;color:var(--ink4)}
+.band-b{height:6px;background:var(--line2);display:block}
+.band-b i{display:block;height:100%;background:var(--brand)}
+.band-c{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink)}
+.band small{grid-column:1/-1;font-size:11px;color:var(--ink4);margin-top:-2px}
+.fmt-list li{grid-template-columns:20px 1fr auto auto;gap:10px}
+.fmt-list .nm small{display:block;font-size:11px;color:var(--ink4)}
+.fmt-f{font-size:12.5px;font-weight:600;color:var(--brand);text-align:right}
+.fmt-f small{display:block;font-family:var(--mono);font-size:11px;color:var(--ink3);font-weight:400}
+.cmp-auc{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink3);margin-bottom:9px}
+.cmp-auc b{font-family:var(--mono);color:var(--ink)}
+.cmp-tab{background:var(--sunk);border:1px solid var(--line2);border-radius:3px;padding:8px 10px}
+.cmp-head,.cmp-row{display:grid;grid-template-columns:1fr 46px 56px 46px;gap:6px;align-items:baseline}
+.cmp-head{font-size:11px;color:var(--ink4);padding-bottom:5px;border-bottom:1px solid var(--line2);
+  margin-bottom:4px}
+.cmp-head em,.cmp-head u{font-style:normal;text-decoration:none;text-align:right}
+.cmp-row{font-size:12px;color:var(--ink2);padding:3px 0}
+.cmp-row em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--ink);text-align:right}
+.cmp-row em.neg{color:var(--d1)}
+.cmp-row u{font-family:var(--mono);font-size:11.5px;color:var(--ink4);text-decoration:none;text-align:right}
+.cmp-row u.big{color:var(--brand);font-weight:600}

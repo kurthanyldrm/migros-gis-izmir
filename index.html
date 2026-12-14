@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=34">
+<link rel="stylesheet" href="css/app.css?v=37">
 </head>
 <body>
 
@@ -282,46 +282,26 @@
   <!-- 3 · TESLİMAT -->
   <div class="pane" id="p-ops">
     <div class="task">
-      <div class="task-q">Teslimat nasıl işliyor?</div>
-      <div class="empty-state">
-        <p>Haritaya tıklayın ya da akışı başlatın. Sistem en uygun mağazayı seçer,
-           OSRM'den <b>gerçek sürüş rotasını</b> alır ve kuryeyi yol üzerinde hareket
-           ettirir. Sağ panelde canlı telemetri.</p>
-        <div class="row2" style="width:100%">
-          <button class="btn btn-prim btn-lg" id="btn-sim" type="button">Akışı başlat</button>
-          <button class="btn" id="btn-order" type="button">Tek sipariş</button>
-        </div>
+      <div class="task-q">Hangi formatta açmalıyız?</div>
+      <div id="fmt-empty" class="empty-state">
+        <p>Her aday saha için kârı en yükseğe çıkaran <b>satış alanı</b> taranır ve
+           Migros'un kendi format bantlarına çevrilir. Ayrıca Migros ile sert
+           indirimcilerin <b>yerleşim mantığı karşılaştırılır</b>: aynı yöntemle iki
+           ayrı model eğitilir, ağırlık farkı iki iş modelinin neye baktığını gösterir.</p>
+        <button class="btn btn-prim btn-lg" id="btn-fmt" type="button">
+          Format ve rekabet mantığını çöz</button>
+        <small>önce "Şube aç" sekmesinde önerileri hesaplayın</small>
       </div>
+      <div class="gauge-bar sens-bar" id="fmt-prog" hidden><i></i></div>
+      <div id="fmt-out" hidden></div>
     </div>
 
-    <details class="drawer" open>
-      <summary>Atama stratejisi <span>optimize vs naif</span></summary>
-      <div class="drawer-b">
-        <div class="seg" role="group">
-          <button class="seg-b active" id="mode-opt" type="button">Optimize<small>gerçek sürüş süresi</small></button>
-          <button class="seg-b" id="mode-naive" type="button">Naif<small>kuş uçuşu</small></button>
-        </div>
-        <div class="sld"><label>Sipariş yoğunluğu<b id="rate-v">orta</b></label>
-          <input type="range" id="rate" min="1" max="5" value="3"></div>
-        <label class="chk"><input type="checkbox" id="batch" checked>
-          <span>Toplu teslimat — 3 siparişe kadar, en yakın komşu sıralaması</span></label>
-        <label class="chk"><input type="checkbox" id="traffic" checked>
-          <span>Saat dilimine göre trafik ve hava etkisi</span></label>
-        <button class="btn btn-ghost sm" id="btn-clear" type="button">Simülasyonu sıfırla</button>
-      </div>
-    </details>
-
     <details class="drawer">
-      <summary>Filo boyutlandırma <span>kaç kurye gerekir</span></summary>
+      <summary>Format bantları <span>Migros'un kendi ölçekleri</span></summary>
       <div class="drawer-b">
-        <p class="hint sub">Poisson varışlı kesikli olay kuyruğu. Hedefi tutturan en
-          küçük kararlı filo önerilir.</p>
-        <div class="sld"><label>Saatlik sipariş<b id="frate-v">60</b></label>
-          <input type="range" id="frate" min="10" max="240" step="10" value="60"></div>
-        <div class="sld"><label>SLA hedefi<b id="fsla-v">45 dk</b></label>
-          <input type="range" id="fsla" min="20" max="90" step="5" value="45"></div>
-        <button class="btn btn-prim" id="btn-fleet" type="button">Filoyu boyutlandır</button>
-        <div id="fleet-out" class="fleet-out" hidden></div>
+        <div id="fmt-bands"></div>
+        <p class="hint sub">Mağaza sayıları Migros 2025 raporundan (resmî). Alan
+          aralıkları bizim eşlememizdir — rapor format başına m² vermiyor.</p>
       </div>
     </details>
   </div>
@@ -360,7 +340,6 @@
       <button class="mv-b" data-view="share" type="button">Pazar payı</button>
       <button class="mv-b" data-view="wide" type="button">Geniş sepet</button>
       <button class="mv-b" data-view="gaps" type="button">Hizmet açığı</button>
-      <button class="mv-b" data-view="ops" type="button">Teslimat</button>
     </div>
     <details class="mv-more"><summary>Katmanlar</summary>
     <div class="mv-opts">
@@ -382,21 +361,8 @@
     <div class="hud-src" id="src-label">kaynak: —</div>
     <button class="hud-btn" id="btn-rescan" type="button">yeniden tara</button>
   </div>
-  <div class="map-tip" id="map-tip">haritaya tıkla → sipariş oluştur</div>
+  <div class="map-tip" id="map-tip">harita görünümünü üstten değiştirin</div>
 
-  <div class="tm" id="tm" hidden>
-    <div class="tm-cap">Saat simülasyonu<small>sipariş yoğunluğu ve trafik</small></div>
-    <button class="tm-play" id="tm-play" type="button" aria-label="24 saati oynat">▶</button>
-    <div class="tm-body">
-      <div class="tm-head">
-        <span class="tm-hour" id="tm-hour">şu an</span>
-        <span class="tm-state" id="tm-state">trafik ×1.00 · talep normal</span>
-      </div>
-      <input type="range" id="tm-slider" min="-1" max="23" value="-1" aria-label="Saat">
-      <div class="tm-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
-    </div>
-    <button class="tm-now" id="tm-now" type="button" title="Gerçek saate dön">gerçek saat</button>
-  </div>
 </main>
 
 <!-- ══ SAĞ PANEL ══ -->
@@ -420,27 +386,7 @@
       </div>
     </section>
 
-    <section class="mod" id="sec-telemetry" hidden>
-      <h2 class="mod-h">Teslimat telemetrisi</h2>
-      <div class="mod-b">
-        <div class="kpis">
-          <div class="kpi"><b id="k-act">0</b><span>aktif kurye</span></div>
-          <div class="kpi"><b id="k-done">0</b><span>teslim edildi</span></div>
-          <div class="kpi"><b id="k-km">0.0</b><span>toplam km</span></div>
-          <div class="kpi"><b id="k-avg">—</b><span>ort. teslimat</span></div>
-        </div>
-        <div class="gauge">
-          <div class="gauge-h"><span>Optimize vs Naif kazanım</span><b id="k-gain">—</b></div>
-          <div class="gauge-bar"><i id="gain-bar"></i></div>
-          <small id="gain-note">iki modda da sipariş tamamlanınca karşılaştırma açılır</small>
-        </div>
-        <div class="kpis kpis-2">
-          <div class="kpi sm"><b id="k-co2">0.0</b><span>kg CO₂</span></div>
-          <div class="kpi sm"><b id="k-eta">—</b><span>en yakın ETA</span></div>
-        </div>
-        <div id="tasks" class="tasks"><p class="empty">görev yok</p></div>
-      </div>
-    </section>
+    
 
     <section class="mod mod-log">
       <details class="drawer drawer-flat">
@@ -529,16 +475,15 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=34"></script>
-<script src="js/places-data.js?v=34"></script>
-<script src="js/izmir-data.js?v=34"></script>
-<script src="js/config.js?v=34"></script>
-<script src="js/api.js?v=34"></script>
-<script src="js/analysis.js?v=34"></script>
-<script src="js/models.js?v=34"></script>
-<script src="js/sim.js?v=34"></script>
-<script src="js/view3d.js?v=34"></script>
-<script src="js/ui.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
+<script src="js/seed-data.js?v=37"></script>
+<script src="js/places-data.js?v=37"></script>
+<script src="js/izmir-data.js?v=37"></script>
+<script src="js/config.js?v=37"></script>
+<script src="js/api.js?v=37"></script>
+<script src="js/analysis.js?v=37"></script>
+<script src="js/models.js?v=37"></script>
+<script src="js/view3d.js?v=37"></script>
+<script src="js/ui.js?v=37"></script>
+<script src="js/app.js?v=37"></script>
 </body>
 </html>
