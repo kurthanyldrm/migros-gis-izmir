@@ -226,20 +226,29 @@ independent sources agreeing is the strongest evidence we have that the model is
 ### Slayt 18 — The recommendation
 Here is the answer the system gives.
 
-İnönü, in Karabağlar. Success score 70 out of 100. Eleven and a half million lira of
-net profit a year, payback in 3.3 years, 28 per cent IRR, and 27.4 million lira of net
-present value over ten years on a 37.6 million lira investment.
+Barış, in Karabağlar — and the model also tells us what to build there: an MMM Migros
+of about 1,700 square metres. It tests every size from 450 to 2,300 square metres at
+every site and keeps the most profitable one.
 
-And the number we think is the most useful one on this slide: of the 19,096
-customers it captures, 4,088 come out of existing Migros stores. Only 15,008 are
+Twenty-one million lira of net profit a year on 304 million lira of sales. Payback in
+3.8 years, 23 per cent IRR, 39 million lira of net present value on a 80 million lira
+investment.
+
+And the number we think is the most useful one on this slide: of the 16,570
+customers it captures, 2,683 come out of existing Migros stores. Only 13,887 are
 genuinely new. A model that did not subtract that would make every site look good.
 
-It breaks even at 7,808 customers, so it has a 92 per cent margin of safety.
+It breaks even at 8,052 customers, so it has a 72 per cent margin of safety.
+
+And one more thing, which we think is the most important sentence on this slide: the
+model's own verdict is *evaluate*, not *open*. The net present value falls just short of
+half the capital cost, which is the threshold we set for an unqualified yes. We are
+showing you a model that is willing to say "not quite" about its own best answer.
 
 ### Slayt 18 — How large should it be?
 The system also answers the size question. It tries every Migros format — Jet, M,
-MM, MMM — and keeps the most profitable. For the top site it recommends MMM; for a
-quieter site like Kemalpaşa in Menderes it recommends a smaller MM at 800 square metres. Bigger stores attract more customers, but they also pay
+MM, MMM — and keeps the most profitable. The top five sites get MMM stores of 1,400 to 1,700
+square metres; the quieter ones in Buca and Gaziemir get MM stores of 1,000 to 1,200. Bigger stores attract more customers, but they also pay
 more rent and more staff, so profit peaks and then falls.
 
 ### Slayt 19 — What we can and cannot claim
@@ -317,6 +326,16 @@ Birkaç yüz müşterilik fark bundan. Kusur değil, canlı veriyle çalışman�
 **"Bir rakip oraya açarsa?"**
 Haritaya deneme mağazası koyma özelliği var; rakip zinciri seçip aynı noktaya
 koyarsanız bizim mağazanın payı ve kârı yeniden hesaplanıyor.
+
+**"Neden 'AÇ' değil de 'DEĞERLENDİR' diyor?"**
+NPV 39,1 mn ₺, yatırım 79,9 mn ₺. Koyduğumuz eşik: NPV sermayenin yarısını geçmeli.
+39,1 < 40,0, yani kıl payı altında. Eşiği gevşetip "AÇ" yazdırabilirdik, yazmadık.
+
+**"Mağaza boyutlarını bilmiyorsanız model nasıl güvenilir olsun?"**
+Bilmediğimizi saklamıyoruz. 109 Migros'un 94'ünün formatı kamuya açık değil, hepsi
+ortalama boy sayılıyor. Bunun yan etkisi modelin yeni mağazalara fazla iyimser
+bakmasıydı; biz de tahmini İzmir'in en iyi mağazasının 1,2 katıyla sınırladık.
+Uydurma bir sayı koymaktansa gözlemle frenlemeyi tercih ettik.
 
 **"Kaç kişi ne yaptı?"**
 *Bunu kendiniz cevaplayın — gerçek dağılımı söyleyin.*
