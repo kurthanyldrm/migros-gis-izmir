@@ -7,3 +7,5 @@ tj.json
 data/izmir/su_tuketimi.csv
 sunum/png/
 sunum/*.pdf
+sunum/docxpng/
+node_modules/
