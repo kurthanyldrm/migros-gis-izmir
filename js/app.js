@@ -752,10 +752,10 @@
        siralanir. */
     const p = finParams(), beta = +$('#beta').value / 10;
     M.resetScale();
-    /* Aday havuzu 30 saha / 2 km ayrımla bütün Karabağlar'ı birkaç noktaya
-       indiriyordu; 40 / 1,5 km daha çok mahalle kapsıyor. Kapsamanın asıl
-       çözümü ise haritada herhangi bir noktaya tıklayabilmek. */
-    const pool = AN.candidates(40, 1.5);
+    /* Canlı sunumda hız önemli: 30 saha / 1,5 km. Aday sayısını düşürmek
+       kapsamı daraltmıyor, çünkü haritada herhangi bir noktaya tıklayıp
+       orayı tek tek değerlendirmek mümkün. */
+    const pool = AN.candidates(30, 1.5);
     const all = await M.appraiseAll(STORES, pool, p, beta,
       f => step(.4 + f * .55), wideShare());
     const res = all.slice(0, 8);

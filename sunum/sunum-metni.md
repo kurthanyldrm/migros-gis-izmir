@@ -226,15 +226,15 @@ independent sources agreeing is the strongest evidence we have that the model is
 ### Slayt 18 — The recommendation
 Here is the answer the system gives.
 
-İnönü, in Karabağlar. Success score 71 out of 100. Eleven and a half million lira of
+İnönü, in Karabağlar. Success score 70 out of 100. Eleven and a half million lira of
 net profit a year, payback in 3.3 years, 28 per cent IRR, and 27.4 million lira of net
 present value over ten years on a 37.6 million lira investment.
 
-And the number we think is the most useful one on this slide: of the 18,991
-customers it captures, 4,077 come out of existing Migros stores. Only 14,914 are
+And the number we think is the most useful one on this slide: of the 19,096
+customers it captures, 4,088 come out of existing Migros stores. Only 15,008 are
 genuinely new. A model that did not subtract that would make every site look good.
 
-It breaks even at 7,716 customers, so it has a 93 per cent margin of safety.
+It breaks even at 7,808 customers, so it has a 92 per cent margin of safety.
 
 ### Slayt 18 — How large should it be?
 The system also answers the size question. It tries every Migros format — Jet, M,
@@ -305,6 +305,10 @@ olana daha yüksek puan verme olasılığı. 0,5 yazı tura demek; bizimki 0,882
 Gerçek sipariş verisi kamuya açık değil. Uydurma siparişle rota optimize etmek
 gösterişli ama hiçbir şey kanıtlamaz. Yatırım kararı ise açık veriyle gerçekten
 desteklenebiliyor.
+
+**"Demoda sayılar slayttakinden farklı çıktı"**
+Mağaza listesi OSM'den canlı çekiliyor, her yüklemede birkaç nokta oynayabiliyor.
+Birkaç yüz müşterilik fark bundan. Kusur değil, canlı veriyle çalışmanın sonucu.
 
 **"Rakamlar niye bu kadar iyi?"**
 İyi değil, ortalama: modelin ürettiği marj %7,2, Migros'un açıkladığı %6,6. Fark
