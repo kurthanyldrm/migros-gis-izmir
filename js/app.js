@@ -140,7 +140,7 @@
     const p = finParams(), wide = wideShare();
     U.log(`nokta değerlendiriliyor: ${site.lat.toFixed(4)}, ${site.lon.toFixed(4)}`, 'inf');
     let r;
-    try { r = M.appraise(STORES, site, p, 2.0, wide); }
+    try { r = M.appraiseBest(STORES, site, p, 2.0, wide); }
     catch (err) { U.log('nokta değerlendirilemedi: ' + err.message, 'wr'); return; }
     const cell = AN.nearestCell(site.lat, site.lon);
     const s = successScore(r, cell);
@@ -771,8 +771,11 @@
        kapsamı daraltmıyor, çünkü haritada herhangi bir noktaya tıklayıp
        orayı tek tek değerlendirmek mümkün. */
     const pool = AN.candidates(30, 1.5);
+    /* Her saha kendi en kârlı büyüklüğünde değerlendirilir. Sabit alanla
+       çalışınca talebi yüksek sahaların hepsi kapasite tavanına dayanıp
+       aynı kârı gösteriyordu. */
     const all = await M.appraiseAll(STORES, pool, p, beta,
-      f => step(.4 + f * .55), wideShare());
+      f => step(.4 + f * .55), wideShare(), true);
     const res = all.slice(0, 8);
     FIN_RESULTS = res;
     window.__CANDS = res.map(r => pool.find(c =>
@@ -784,8 +787,13 @@
 
     const cellOf = r => AN.grid().find(c =>
       Math.abs(c.lat - r.site.lat) < 1e-6 && Math.abs(c.lon - r.site.lon) < 1e-6) || r.site;
+    /* Sıralama YARATILAN DEĞERE (10 yıllık NPV) göre. Başarı skoruna göre
+       sıralamak, her saha kendi en kârlı büyüklüğünde değerlendirildikten
+       sonra yanıltıcı oluyordu: küçük ve sermaye verimi yüksek bir saha
+       birinci çıkıp, iki katı kâr eden büyük sahanın üstünde görünüyordu.
+       Skor kalite rozeti olarak kalıyor. */
     const scored = res.map(r => ({ r, s: successScore(r, cellOf(r)) }))
-                      .sort((a, b) => b.s.score - a.s.score);
+                      .sort((a, b) => b.r.npv - a.r.npv);
 
     step(1);
     prog.hidden = true; btn.disabled = false;
@@ -798,7 +806,7 @@
         <span class="rk">${i + 1}</span>
         <span class="nm">${esc(placeName(x.r.site))}<small>${esc(x.r.district)}</small></span>
         <span class="rec-sc ${x.s.band[1]}">%${x.s.score.toFixed(0)}</span>
-        <span class="rec-pf">${TL(x.r.ebitda)}<small>yıllık</small></span>
+        <span class="rec-pf">${TL(x.r.ebitda)}<small>${x.r.area ? C.formatFor(x.r.area).n + ' · ' + NUM(x.r.area) + ' m²' : 'yıllık'}</small></span>
       </li>`).join('');
 
     $('#rec-out').innerHTML = `
@@ -815,6 +823,7 @@
           <div><b>${top.r.payback === Infinity ? '—' : fmt(top.r.payback) + ' yıl'}</b><span>geri ödeme</span></div>
           <div><b>${top.r.irr == null ? '—' : '%' + top.r.irr.toFixed(0)}</b><span>IRR</span></div>
           <div><b>${NUM(top.r.net)}</b><span>net yeni müşteri</span></div>
+          ${top.r.area ? `<div><b>${esc(C.formatFor(top.r.area).n)}</b><span>${NUM(top.r.area)} m² önerilen</span></div>` : ''}
         </div>
         <div class="rec-parts">
           ${top.s.parts.map(p2 => `<div class="rec-part"><span>${p2.k}</span>
@@ -822,7 +831,7 @@
              <u>%${(p2.v * 100).toFixed(0)}</u></div>`).join('')}
         </div>
       </div>
-      <div class="fin-lh">Tüm aday sahalar · başarı skoruna göre</div>
+      <div class="fin-lh">Tüm aday sahalar · yaratılan değere göre</div>
       <ol class="suit-list rec-list">${rows}</ol>
       <div class="rec-foot">
         <button class="btn btn-ghost sm" id="rec-detail" type="button">Finansal detayı aç</button>
@@ -1790,10 +1799,13 @@
           <div><b>${r.payback === Infinity ? '—' : fmt(r.payback) + ' yıl'}</b><span>geri ödeme</span></div>
           <div><b>${r.irr == null ? '—' : '%' + r.irr.toFixed(0)}</b><span>IRR</span></div>
         </div>
-        <div class="ib-vwrap"><span class="ib-verdict ${r.verdict[1]}">${esc(r.verdict[0])}</span></div>
+        <div class="ib-vwrap"><span class="ib-verdict ${r.verdict[1]}">${esc(r.verdict[0])}</span>
+          ${r.area ? `<span class="ib-size">${C.formatFor(r.area).n} · ${NUM(r.area)} m²</span>` : ''}</div>
       </div>
       <div class="ib">
         <div class="ib-t">MÜŞTERİ</div>
+        ${r.ceilHit ? `<div class="ib-warn">Tahmin, şehirdeki en iyi mevcut
+           Migros'un (${NUM(r.obsMax)} müşteri) 1,2 katıyla sınırlandı.</div>` : ''}
         ${ibRow('Toplam çekilen', NUM(r.gross))}
         ${ibRow('Mevcut Migros\'tan alınan', '−' + NUM(r.cannib) + ' (%' + r.cannibPct.toFixed(0) + ')', 'wr')}
         ${ibRow('Gerçekten yeni müşteri', NUM(r.net), 'ok')}

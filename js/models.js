@@ -635,6 +635,25 @@ window.MODELS = (function () {
       if (b > 0) { capSum += b; capN++; }
     }
 
+    /* GÖZLENEN TAVAN — modelin kendini frenlemesi.
+       Model, hiçbir mevcut Migros'un ulaşamadığı müşteri sayılarını
+       öngörebiliyordu: İzmir'in en iyi mağazası ~13.800 kişi çekerken
+       yeni bir saha için 19.000–40.000 çıkıyordu. Bunun başlıca sebebi
+       mevcut mağazaların GERÇEK BÜYÜKLÜĞÜNÜN bilinmemesi: 109 Migros'un
+       94'ünün formatı OSM'de yazmıyor, hepsi ortalama boy sayılıyor,
+       dolayısıyla büyük mağazaların rekabeti eksik modelleniyor.
+
+       Tahmin uydurmak yerine model gözlemle sınırlanıyor: bir yeni
+       mağaza, şehirdeki en iyi mevcut mağazanın en fazla 1,2 katını
+       çekebilir. Sınır devreye girdiğinde kullanıcıya bildiriliyor. */
+    const obsMax = maxObservedCapture(stores, before, scale);
+    const demandCeil = obsMax > 0 ? obsMax * 1.2 : Infinity;
+    const ceilHit = gross > demandCeil;
+    if (ceilHit) {
+      const f = demandCeil / gross;
+      gross *= f; cannib *= f;
+    }
+
     const net = Math.max(0, gross - cannib);
     const cannibPct = gross > 0 ? cannib / gross * 100 : 0;
 
@@ -724,7 +743,7 @@ window.MODELS = (function () {
       otherPct: otherCostPct(p) * 100, staffN, densityDecay,
       dcKm, dc: dc ? dc.n : '—',
       ebitda, capex, payback, npv, irr,
-      breakEvenPeople, safety, verdict
+      breakEvenPeople, safety, verdict, ceilHit, obsMax
     };
   }
 
@@ -830,7 +849,47 @@ window.MODELS = (function () {
   }
 
   /* Birden çok adayı değerlendirip NPV'ye göre sıralar */
-  function appraiseAll(stores, sites, p, beta = 2.0, onProgress, wide = 0) {
+  /* Sahanın KENDİ en kârlı büyüklüğünde değerlendirilmesi.
+
+     Sabit 800 m² ile çalışmak modeli köreltiyordu: talebi tavanı aşan her
+     saha aynı cironun (alan × m² verimi) üstünü çöpe atıyor, maliyetler de
+     alana bağlı olduğu için sabit kalıyordu. Sonuç: iyi sahaların hepsi
+     aynı kârı gösteriyordu. Talep fazlaysa doğru cevap kârı kesmek değil,
+     mağazayı büyütmektir.
+
+     Önce kaba tarama, sonra en iyinin çevresinde ince tarama. */
+  const SIZE_COARSE = [450, 800, 1200, 1700, 2300];
+  function appraiseBest(stores, site, p, beta = 2.0, wide = 0) {
+    let best = null;
+    for (const a of SIZE_COARSE) {
+      const r = appraise(stores, site, { ...p, area: a }, beta, wide);
+      if (!best || r.npv > best.npv) { best = r; best.area = a; }
+    }
+    const a0 = best.area;
+    for (const a of [a0 - 200, a0 + 200]) {
+      if (a < 250 || a > 2500) continue;
+      const r = appraise(stores, site, { ...p, area: a }, beta, wide);
+      if (r.npv > best.npv) { best = r; best.area = a; }
+    }
+    return best;
+  }
+
+  /* Şehirdeki en iyi mevcut Migros'un çektiği müşteri (ölçek uygulanmış) */
+  let OBSMAX = null, OBSMAX_KEY = '';
+  function maxObservedCapture(stores, h, scale) {
+    const key = stores.length + '|' + h.beta + '|' + h.wideShare;
+    if (OBSMAX != null && OBSMAX_KEY === key) return OBSMAX;
+    let mx = 0;
+    for (const s of stores) {
+      if (s.chain !== 'migros' || s.virtual) continue;
+      const v = (h.capture.get(s.id) || 0) * scale;
+      if (v > mx) mx = v;
+    }
+    OBSMAX = mx; OBSMAX_KEY = key;
+    return mx;
+  }
+
+  function appraiseAll(stores, sites, p, beta = 2.0, onProgress, wide = 0, bestSize = false) {
     return new Promise(resolve => {
       const out = [];
       let i = 0;
@@ -839,7 +898,8 @@ window.MODELS = (function () {
           out.sort((a, b) => b.npv - a.npv);
           return resolve(out);
         }
-        out.push(appraise(stores, sites[i], p, beta, wide));
+        out.push(bestSize ? appraiseBest(stores, sites[i], p, beta, wide)
+                          : appraise(stores, sites[i], p, beta, wide));
         i++;
         onProgress && onProgress(i / sites.length);
         setTimeout(step, 0);
@@ -939,9 +999,10 @@ window.MODELS = (function () {
   }
 
   const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = '';
+    OBSMAX = null; OBSMAX_KEY = '';
     BEFORE = null; BEFORE_KEY = ''; clearNB(); };
 
   return { huff, attractiveness, coverage, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, clearNB, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
-           appraise, appraiseAll, storeReport, finSensitivity, optimalArea, peopleScale, resetScale };
+           appraise, appraiseAll, appraiseBest, storeReport, finSensitivity, optimalArea, peopleScale, resetScale };
 })();
