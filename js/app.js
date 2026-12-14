@@ -33,7 +33,7 @@
     }).addTo(map);
 
     ['grid', 'huff', 'gaps', 'iso', 'vor', 'alloc', 'heat', 'comp', 'migros',
-     'dc', 'cands', 'labels', 'wide', 'robust', 'virtual']
+     'dc', 'cands', 'labels', 'robust', 'virtual']
       .forEach(k => { L_[k] = L.layerGroup(); L_[k].addTo(map); });
 
     L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
@@ -96,7 +96,7 @@
   let VIEW = 'network';
   let SHOW_TOP = 0.25;        // uygunluk yüzeyinde gösterilen en iyi dilim
   let SUIT_CUT = 0;
-  const THEMATIC = ['grid', 'huff', 'gaps', 'wide'];
+  const THEMATIC = ['grid', 'huff', 'gaps'];
 
   const VIEWS = {
     network: {
@@ -124,16 +124,6 @@
       run: () => { if (!huffDrawn) runCompetition(); },
       legend: () => ramp('Migros pazar payı', AN.rampDiv, ['rakip güçlü', 'Migros güçlü'],
         'Gri orta nokta başa baş. Huff olasılık modeliyle çözülür.')
-    },
-    wide: {
-      t: 'Geniş sepet talebi',
-      sub: () => 'alkol ve yeme-içme yoğunluğundan türetildi',
-      layers: ['wide'],
-      run: () => drawWide(),
-      legend: () => ramp('Geniş sepet payı', AN.ramp, ['düşük', 'yüksek'],
-        'Alkol servisi yapan işletme yoğunluğu (%70) ve yeme-içme yoğunluğu (%30). ' +
-        'Yüksek olduğu yerde Migros\'un alkol ruhsatı ve geniş yelpazesi indirimcilere ' +
-        'karşı avantaj sağlar.')
     },
     gaps: {
       t: 'Hizmet açığı',
@@ -270,25 +260,6 @@
           html: `<span class="plabel${i < 3 ? ' top' : ''}">${g.place.n}</span>` })
       }).addTo(L_.labels);
     });
-  }
-
-  /* Geniş sepet talebi yüzeyi */
-  function drawWide() {
-    L_.wide.clearLayers();
-    const base = wideShare();
-    for (const c of AN.grid()) {
-      if (!c.land || c.wideIdx == null) continue;
-      const w = AN.wideAt(c, base);
-      bindInfo(L.rectangle(c.bounds, { renderer: canvas, stroke: false,
-        fillColor: AN.ramp(c.wideIdx), fillOpacity: .18 + c.wideIdx * .45 }),
-        `<div class="pp-t">${c.place ? c.place.n : 'Geniş sepet talebi'}</div>
-         <div class="pp-r"><span>yerel geniş sepet payı</span><b>%${(w * 100).toFixed(0)}</b></div>
-         <div class="pp-r"><span>şehir tabanı</span><b>%${(base * 100).toFixed(0)}</b></div>
-         <div class="pp-r"><span>alkol mekânı yoğunluğu</span><b>${c.alc.toFixed(2)}</b></div>
-         <div class="pp-r"><span>yeme-içme yoğunluğu</span><b>${c.hos.toFixed(1)}</b></div>`
-      ).addTo(L_.wide);
-    }
-    drawPlaceLabels('score', 10);
   }
 
   /* Aday saha işaretleri */

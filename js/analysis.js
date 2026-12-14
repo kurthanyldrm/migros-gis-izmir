@@ -249,7 +249,6 @@ window.ANALYSIS = (function () {
       c.nAcc = Math.min(1, c.acc / mAcc);
       c.nAccC = Math.min(1, c.accC / mAccC);
       // %70 alkol mekânı + %30 yeme-içme yoğunluğu
-      c.wideIdx = Math.min(1, 0.7 * (c.alc / mAlc) + 0.3 * (c.hos / mHos));
       c.nTransit = Math.min(1, c.transit / mTr);
       c.nPark    = Math.min(1, c.park / mPk);
       c.nHane    = Math.min(1, c.hane / mHane);
@@ -258,7 +257,10 @@ window.ANALYSIS = (function () {
       c.nSege    = sHi > sLo ? (c.sege - sLo) / (sHi - sLo) : 0.5;
       /* Yerel harcama gücü: ilçe SEGE'si (%50) + mahalle su tüketimi (%50).
          Biri resmî ilçe endeksi, diğeri mahalle düzeyinde ölçüm. */
-      c.nSpend   = 0.5 * c.nSege + 0.5 * c.nAfflu;
+      /* SEGE (ilçe) ile su tüketimi (mahalle) birbiriyle r = −0,11,
+         yani aynı şeyi ölçmüyorlar. Ortalamalarını almak yerine ikisi
+         de ayrı değişken olarak modele verilir, ağırlıklarını veri seçer. */
+      c.nSpend   = c.nSege;
       // 1.2 km'den yakın mevcut Migros → yamyamlaşma riski
       c.nCan = Math.exp(-(c.dMig * c.dMig) / (2 * 1.2 * 1.2));
     }
@@ -394,12 +396,21 @@ window.ANALYSIS = (function () {
     return out.sort((a, b) => b.score - a.score);
   }
 
-  /* Hücrenin geniş sepet payı: şehir geneli taban, yerel talebe göre
-     0,45× ile 1,55× arasında ölçeklenir. */
-  function wideAt(cell, base) {
-    const f = 0.45 + 1.10 * (cell.wideIdx ?? 0.5);
-    return Math.max(0.03, Math.min(0.80, base * f));
-  }
+  /* Geniş sepet payı ŞEHİR GENELİNDE SABİTTİR.
+
+     Önceki sürümde alkol servisi yapan işletme yoğunluğundan mahalle
+     bazında türetiliyordu. Bu vekil değişken test edildi ve bırakıldı:
+       · hane alkol tüketimiyle ilişkisi doğrulanamadı — ilçe bazında
+         tüketim verisi yayımlanmıyor;
+       · ölçülen korelasyonlar vekilin aslında başka bir şeyi ölçtüğünü
+         gösterdi: ticari yoğunlukla r = 0,56, refahla r = 0,09;
+       · bar yoğunluğu dışarıda tüketimi ölçer, markette satılan alkol
+         ise evde tüketim içindir — Alsancak'ın bar yoğunluğu oranın
+         sakinlerini değil, şehrin tamamına hizmet ettiğini gösterir;
+       · evde tüketimin doğru vekili tekel bayi yoğunluğu olurdu, ama
+         OSM'de tüm İzmir için yalnızca 24 kayıt var.
+     Doğrulanamayan bir değişkeni modelde tutmaktansa çıkarmak yeğlendi. */
+  function wideAt(cell, base) { return base; }
 
   const places = () => PLACE_LIST || [];
   const grid = () => GRID;

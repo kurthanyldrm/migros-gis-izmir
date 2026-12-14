@@ -136,8 +136,8 @@ window.MODELS = (function () {
     ['comp',    'Rekabetten uzaklık',    c => 1 - c.nComp],
     ['transit', 'Toplu taşıma erişimi',  c => c.nTransit ?? 0],
     ['park',    'Otopark erişimi',       c => c.nPark ?? 0],
-    ['spend',   'Harcama gücü',          c => c.nSpend ?? 0.5],
-    ['wide',    'Geniş sepet talebi',    c => c.wideIdx ?? 0],
+    ['sege',    'SEGE gelişmişlik',      c => c.nSege ?? .5],
+    ['water',   'Su tüketimi (refah)',   c => c.nAfflu ?? .5],
     ['pazar',   'Semt pazarı yakınlığı', c => c.nPazar ?? 0],
     ['acc',     'Ticari yoğunluk',       c => c.nAccC]
   ];

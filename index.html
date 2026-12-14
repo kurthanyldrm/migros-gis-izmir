@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=37">
+<link rel="stylesheet" href="css/app.css?v=38">
 </head>
 <body>
 
@@ -237,14 +237,15 @@
           <input type="range" id="wide" min="0" max="70" value="38"></div>
         <div class="sld"><label>Mesafe sönüm üssü β<b id="beta-v">2.0</b></label>
           <input type="range" id="beta" min="10" max="35" value="20"></div>
-        <p class="hint sub">Bu değer <b>şehir geneli tabandır</b>. Her mahallede
-          yerel talebe göre 0,45× ile 1,55× arasında ölçeklenir: alkol servisi yapan
-          işletme yoğunluğu (%70) ve yeme-içme yoğunluğu (%30). Haritada
-          <b>Geniş sepet</b> görünümüyle bakabilirsiniz.</p>
-        <p class="hint sub">Model mahallelerin inanç ya da siyasi eğilimi hakkında
-          çıkarım yapmaz; yalnızca OSM'de kayıtlı işletme yoğunluğunu ölçer.
-          İzmir genelinde 120 alkol mekânı ve 1.849 yeme-içme noktası kayıtlı —
-          alkol kaydı seyrek olduğu için yeme-içme destekleyici sinyal olarak kullanılır.</p>
+        <p class="hint sub">Bu değer <b>şehir geneli için tek bir senaryo
+          parametresidir</b>, mahalleye göre değişmez.</p>
+        <p class="hint sub"><b>Neden değişmiyor:</b> mahalle bazında alkol talebini
+          ölçmeyi denedik ve bıraktık. Bar yoğunluğundan türettiğimiz vekil değişken
+          test edildiğinde ticari yoğunlukla r&nbsp;=&nbsp;0,56, refahla
+          r&nbsp;=&nbsp;0,09 çıktı — yani alkol talebini değil başka bir şeyi
+          ölçüyordu. Bar dışarıda tüketimi ölçer; markette satılan alkol evde
+          tüketim içindir. Doğru vekil tekel bayi yoğunluğu olurdu ama OSM'de tüm
+          İzmir için 24 kayıt var. Doğrulanamayan değişkeni modelde tutmadık.</p>
       </div>
     </details>
 
@@ -338,7 +339,6 @@
       <button class="mv-b active" data-view="network" type="button">Mağaza ağı</button>
       <button class="mv-b" data-view="suit" type="button">Uygunluk</button>
       <button class="mv-b" data-view="share" type="button">Pazar payı</button>
-      <button class="mv-b" data-view="wide" type="button">Geniş sepet</button>
       <button class="mv-b" data-view="gaps" type="button">Hizmet açığı</button>
     </div>
     <details class="mv-more"><summary>Katmanlar</summary>
@@ -475,15 +475,15 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=37"></script>
-<script src="js/places-data.js?v=37"></script>
-<script src="js/izmir-data.js?v=37"></script>
-<script src="js/config.js?v=37"></script>
-<script src="js/api.js?v=37"></script>
-<script src="js/analysis.js?v=37"></script>
-<script src="js/models.js?v=37"></script>
-<script src="js/view3d.js?v=37"></script>
-<script src="js/ui.js?v=37"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/seed-data.js?v=38"></script>
+<script src="js/places-data.js?v=38"></script>
+<script src="js/izmir-data.js?v=38"></script>
+<script src="js/config.js?v=38"></script>
+<script src="js/api.js?v=38"></script>
+<script src="js/analysis.js?v=38"></script>
+<script src="js/models.js?v=38"></script>
+<script src="js/view3d.js?v=38"></script>
+<script src="js/ui.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
 </body>
 </html>
