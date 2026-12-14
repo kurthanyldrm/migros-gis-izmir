@@ -43,7 +43,34 @@ window.MODELS = (function () {
      ve açılan her yeni mağaza "kendi ağından çalıyor" gibi görünür.
      Her hücrede mevcut seçeneklerin toplam faydasının k katı kadar
      bir artık seçenek eklenir. */
-  function huff(stores, beta = 2.0, wideShare = 0, sinkK = 0) {
+  /* Hücre–mağaza mesafeleri her çağrıda yeniden hesaplanıyordu.
+     Mağaza listesi değerlendirme boyunca sabit olduğundan komşuluk
+     tablosu bir kez kurulup tekrar kullanılır. Tek aday değerlendirmesi
+     30 kez Huff çözdüğü için bu en büyük maliyetti. */
+  let NB = null, NB_KEY = '';
+  function neighbours(stores) {
+    const key = stores.length + '|' + (stores[0] && stores[0].id) + '|' +
+                (stores[stores.length - 1] && stores[stores.length - 1].id);
+    if (NB && NB_KEY === key) return NB;
+    const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
+    const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
+    NB = grid.map(c => {
+      const p = [c.lat, c.lon], list = [];
+      for (const o of pool) {
+        const d = A.haversine(p, [o.s.lat, o.s.lon]);
+        if (d <= MAX_KM) list.push([o.s, o.a / Math.pow(Math.max(d, D_MIN), 2), o.full, d]);
+      }
+      return { c, list };
+    });
+    NB_KEY = key;
+    NB.beta = 2;
+    return NB;
+  }
+  const clearNB = () => { NB = null; NB_KEY = ''; };
+
+  function huff(stores, beta = 2.0, wideShare = 0, sinkK = 0, extra = null) {
+    const nb = neighbours(extra ? stores.slice(0, stores.length) : stores);
+    const useCache = Math.abs(beta - 2) < 1e-9;
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
     const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
     const capture = new Map();            // store.id → yakalanan nüfus endeksi
@@ -51,17 +78,24 @@ window.MODELS = (function () {
 
     let migTotal = 0, allTotal = 0;
 
-    for (const c of grid) {
+    for (let gi = 0; gi < grid.length; gi++) {
+      const c = grid[gi];
       const p = [c.lat, c.lon];
       const util = [];
       let sumAll = 0, sumWide = 0;
-      for (const o of pool) {
-        const d = A.haversine(p, [o.s.lat, o.s.lon]);
-        if (d > MAX_KM) continue;
-        const u = o.a / Math.pow(Math.max(d, D_MIN), beta);
-        util.push([o.s, u, o.full]);
-        sumAll += u;
-        if (o.full) sumWide += u;
+      if (useCache && nb[gi] && nb[gi].c === c) {
+        for (const [s, u, full] of nb[gi].list) {
+          util.push([s, u, full]); sumAll += u; if (full) sumWide += u;
+        }
+      } else {
+        for (const o of pool) {
+          const d = A.haversine(p, [o.s.lat, o.s.lon]);
+          if (d > MAX_KM) continue;
+          const u = o.a / Math.pow(Math.max(d, D_MIN), beta);
+          util.push([o.s, u, o.full]);
+          sumAll += u;
+          if (o.full) sumWide += u;
+        }
       }
       if (!sumAll) { c.huff = 0; continue; }
       const sink = sumAll * sinkK;
@@ -87,6 +121,26 @@ window.MODELS = (function () {
         }
       }
       c.huff = mig;                       // 0–1, hücredeki Migros pazar payı
+      /* Tek mağaza eklemenin etkisi kapalı formülle hesaplanabilsin diye
+         hücre bazlı toplamlar saklanır: yeni mağaza eklendiğinde tüm
+         model baştan çözülmek yerine paydalar güncellenir. */
+      c._sumAll = denomAll; c._sumWide = denomWide; c._sink = sink;
+      c._migB = 0; c._migW = 0;
+      for (const [s, u, full] of util) if (s.chain === 'migros') {
+        c._migB += u / denomAll;
+        if (full && denomWide) c._migW += u / denomWide;
+      }
+      // hücredeki zincir payları — "baskın zincir" görünümü için
+      const ps = {};
+      for (const [s, u, full] of util) {
+        const prB = u / denomAll;
+        const prW = (full && denomWide) ? u / denomWide : 0;
+        ps[s.chain] = (ps[s.chain] || 0) + wBasic * prB + wide * prW;
+      }
+      c.chainShares = Object.entries(ps).map(([chain, share]) => ({ chain, share }))
+        .sort((x, y) => y.share - x.share);
+      c.leadChain = c.chainShares[0] ? c.chainShares[0].chain : null;
+      c.leadShare = c.chainShares[0] ? c.chainShares[0].share : 0;
       c.huffBasic = wide ? (() => {
         let m = 0;
         for (const [s, u] of util) if (s.chain === 'migros') m += u / denomAll;
@@ -474,6 +528,15 @@ window.MODELS = (function () {
   }
 
   /* Tek bir saha için tam değerlendirme */
+  let BEFORE = null, BEFORE_KEY = '';
+  function baseHuff(stores, beta, wide, k) {
+    const key = [stores.length, beta, wide, k].join('|');
+    if (BEFORE && BEFORE_KEY === key) return BEFORE;
+    BEFORE = huff(stores, beta, wide, k);
+    BEFORE_KEY = key;
+    return BEFORE;
+  }
+
   function appraise(stores, site, p, beta = 2.0, wide = 0) {
     const k = sinkFor(stores, beta, wide, p.targetShare ?? 15);
     const scale = peopleScale();
@@ -486,21 +549,41 @@ window.MODELS = (function () {
       attr: Math.sqrt(p.area / REF_AREA)
     };
 
-    const before = huff(stores, beta, wide, k);
-    const after  = huff([...stores, virt], beta, wide, k);
+    const before = baseHuff(stores, beta, wide, k);
 
-    // yeni mağazanın topladığı brüt talep (kişi)
-    const gross = (after.capture.get(virt.id) || 0) * scale;
+    /* Yeni mağazanın etkisi kapalı formülle:
+       çok terimli seçim modelinde bir seçenek eklendiğinde diğerlerinin
+       payı denomB/denomA oranında küçülür. Bütün modeli yeniden çözmeye
+       gerek yok — 30 aday için 30 kez çözmek en büyük maliyetti.       */
+    const grid0 = AN.grid().filter(c => c.land && c.nPop > 0.02);
+    const aV = virt.attr, wB = 1 - wide, sinkK = k;
+    let gross = 0, cannib = 0;
+    for (const c of grid0) {
+      if (!c._sumAll) continue;
+      const d = A.haversine([c.lat, c.lon], [site.lat, site.lon]);
+      if (d > MAX_KM) continue;
+      const u = aV / Math.pow(Math.max(d, D_MIN), beta);
+      /* Artık seçenek terimi mevcut faydaların k katıdır; yeni mağaza
+         eklenince o da büyür. Paydaya u değil u*(1+k) eklenir. */
+      const du = u * (1 + sinkK);
+      const dA = c._sumAll + du, dW = c._sumWide + du;
+      const prNew = wB * (u / dA) + wide * (u / dW);
+      gross += prNew * c.pop;
+      // mevcut Migros mağazalarının kaybı
+      const migAfterB = c._migB * (c._sumAll / dA);
+      const migAfterW = c._sumWide ? c._migW * (c._sumWide / dW) : 0;
+      const lostB = (c._migB - migAfterB) * wB;
+      const lostW = (c._migW - migAfterW) * wide;
+      cannib += (lostB + lostW) * c.pop;
+    }
+    gross *= scale; cannib *= scale;
 
-    // mevcut Migros ağının kaybı = yamyamlaşma (kişi)
     const mig = stores.filter(s => s.chain === 'migros');
-    let cannib = 0, capSum = 0, capN = 0;
+    let capSum = 0, capN = 0;
     for (const s of mig) {
-      const b = before.capture.get(s.id) || 0, a = after.capture.get(s.id) || 0;
-      if (a < b) cannib += (b - a);
+      const b = before.capture.get(s.id) || 0;
       if (b > 0) { capSum += b; capN++; }
     }
-    cannib *= scale;
 
     const net = Math.max(0, gross - cannib);
     const cannibPct = gross > 0 ? cannib / gross * 100 : 0;
@@ -733,9 +816,10 @@ window.MODELS = (function () {
     }).sort((a, b) => b.swing - a.swing);
   }
 
-  const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = ''; };
+  const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = '';
+    BEFORE = null; BEFORE_KEY = ''; clearNB(); };
 
-  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, compareSiting, clearNB, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
            appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();

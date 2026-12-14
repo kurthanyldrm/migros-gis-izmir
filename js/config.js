@@ -62,13 +62,17 @@ window.CFG = (function () {
      Zincirlerin kendi marka renkleri birbirine çok yakın (dört ayrı kırmızı-sarı)
      olduğundan ayırt edilebilir bir kategorik set kullanılır; satırlar zaten
      doğrudan etiketli. Renk körlüğü ayrımı doğrulanmıştır. */
+  /* Zincirler marka renkleriyle gösterilir. Logo dosyası kullanılmaz;
+     ad her zaman renkle birlikte yazılır, böylece renk tek başına
+     bilgi taşımaz (renk körlüğü için de gerekli). */
   const CHAINS = {
-    migros:    { label: 'Migros',      color: '#F36B21', own: true },
-    bim:       { label: 'BİM',         color: '#5B93F0' },
-    a101:      { label: 'A101',        color: '#199077' },
-    sok:       { label: 'ŞOK',         color: '#9A6AD4' },
-    carrefour: { label: 'CarrefourSA', color: '#B8871F' }
+    migros:    { label: 'Migros',      short: 'Migros', color: '#F36B21', ink: '#160800', own: true },
+    bim:       { label: 'BİM',         short: 'BİM',    color: '#E4002B', ink: '#FFFFFF' },
+    a101:      { label: 'A101',        short: 'A101',   color: '#F2A900', ink: '#1A1200' },
+    sok:       { label: 'ŞOK',         short: 'ŞOK',    color: '#FFD500', ink: '#1A1600' },
+    carrefour: { label: 'CarrefourSA', short: 'Carrefour', color: '#2E72C8', ink: '#FFFFFF' }
   };
+
 
   // Overpass aynaları — sırayla denenir
   const OVERPASS = [

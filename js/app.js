@@ -33,7 +33,7 @@
     }).addTo(map);
 
     ['grid', 'huff', 'gaps', 'iso', 'vor', 'alloc', 'heat', 'comp', 'migros',
-     'dc', 'cands', 'labels', 'robust', 'virtual']
+     'dc', 'cands', 'labels', 'lead', 'robust', 'virtual']
       .forEach(k => { L_[k] = L.layerGroup(); L_[k].addTo(map); });
 
     L.tileLayer(ESRI + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
@@ -96,7 +96,7 @@
   let VIEW = 'network';
   let SHOW_TOP = 0.25;        // uygunluk yüzeyinde gösterilen en iyi dilim
   let SUIT_CUT = 0;
-  const THEMATIC = ['grid', 'huff', 'gaps'];
+  const THEMATIC = ['grid', 'huff', 'gaps', 'lead'];
 
   const VIEWS = {
     network: {
@@ -123,6 +123,16 @@
       layers: ['huff'],
       run: () => { if (!huffDrawn) runCompetition(); },
       legend: () => ramp('Migros pazar payı', AN.rampDiv, ['rakip güçlü', 'Migros güçlü'])
+    },
+    lead: {
+      t: 'Baskın zincir',
+      sub: () => 'her hücrede en yüksek paya sahip zincir',
+      layers: ['lead'],
+      run: () => drawLeader(),
+      legend: () => Object.keys(C.CHAINS).map(k => {
+        const ch = C.CHAINS[k];
+        return `<div class="lg-r"><i style="background:${ch.color}"></i>${ch.label}</div>`;
+      }).join('')
     },
     gaps: {
       t: 'Hizmet açığı',
@@ -181,8 +191,8 @@
       const col = C.CHAINS[s.chain]?.color || '#7D90A6';
       const mk = L.circleMarker([s.lat, s.lon], {
         renderer: canvas, radius: own ? 5 : 2.8,
-        color: own ? '#FFC9A3' : col, weight: own ? 1.2 : .7,
-        fillColor: col, fillOpacity: own ? .9 : .42
+        color: own ? '#FFC9A3' : col, weight: own ? 1.2 : .9,
+        fillColor: col, fillOpacity: own ? .92 : .62
       });
       bindInfo(mk,
         `<div class="pp-t">${s.name}</div>
@@ -257,6 +267,26 @@
           html: `<span class="plabel${i < 3 ? ' top' : ''}">${g.place.n}</span>` })
       }).addTo(L_.labels);
     });
+  }
+
+  /* Her hücreyi en yüksek paya sahip zincirin marka rengiyle boyar */
+  function drawLeader() {
+    const beta = +$('#beta').value / 10;
+    const k = M.sinkFor(STORES, beta, wideShare(), finParams().targetShare);
+    const r = M.huff(STORES, beta, wideShare(), k);
+    L_.lead.clearLayers();
+    for (const c of AN.grid()) {
+      if (!c.land || !c.leadChain) continue;
+      const ch = C.CHAINS[c.leadChain] || {};
+      bindInfo(L.rectangle(c.bounds, { renderer: canvas, stroke: false,
+        fillColor: ch.color || '#7E8894', fillOpacity: .18 + (c.leadShare || 0) * .6 }),
+        `<div class="pp-t">${c.place ? c.place.n : 'Hücre'}</div>` +
+        (c.chainShares || []).slice(0, 5).map(x =>
+          `<div class="pp-r"><span>${(C.CHAINS[x.chain] || {}).label || x.chain}</span>` +
+          `<b>%${(x.share * 100).toFixed(1)}</b></div>`).join('')
+      ).addTo(L_.lead);
+    }
+    drawPlaceLabels('score', 10);
   }
 
   /* Aday saha işaretleri */
@@ -1651,6 +1681,10 @@
       else { clearTimeout(t); t = setTimeout(() => { last = Date.now(); fn(...a); }, ms); }
     };
   }
+
+  // doğrulama ve hata ayıklama için
+  window.__DBG = { stores: () => STORES, params: () => finParams(),
+                   wide: () => wideShare(), scored: () => SCORED };
 
   setInterval(U.clock, 1000); U.clock();
   window.addEventListener('load', () => U.boot(start));

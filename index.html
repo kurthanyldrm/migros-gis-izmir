@@ -10,15 +10,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="css/app.css?v=44">
+<link rel="stylesheet" href="css/app.css?v=48">
 </head>
 <body>
 
 <div id="boot">
   <div class="boot-inner">
-    <h1 class="boot-title">İZMİR <span>GIS</span> COMMAND</h1>
-    <p class="boot-sub">Migros Ticaret A.Ş. · İzmir vaka çalışması<br>
-       Mağaza yeri planlama ve teslimat rotası optimizasyonu için mekânsal karar destek sistemi</p>
+    <div class="boot-uni">YAŞAR ÜNİVERSİTESİ</div>
+    <div class="boot-dep">İşletme Fakültesi · Yönetim Bilişim Sistemleri</div>
+    <h1 class="boot-title">Mağaza Yeri <span>Karar Destek Sistemi</span></h1>
+    <div class="boot-meta">
+      <span>MIS 4412</span><em>GIS in Business</em>
+    </div>
+    <div class="boot-case">Migros Ticaret A.Ş. · İzmir vaka çalışması</div>
+    <div class="boot-team">Bora Kalfaoğlu · Kurthan Yıldırım · Kadir Berk Yörük</div>
     <div class="boot-bar"><i id="boot-bar-fill"></i></div>
     <div class="boot-status" id="boot-status" role="status" aria-live="polite"></div>
     <button id="boot-skip" class="boot-skip" type="button">geç</button>
@@ -34,11 +39,6 @@
     </div>
   </div>
 
-  <nav class="steps" id="steps" aria-label="Çalışma akışı">
-    <button class="step done" data-pane="p-site" type="button"><i>1</i>Veri</button>
-    <button class="step active" data-pane="p-site" type="button"><i>2</i>Analiz</button>
-    <button class="step" data-pane="p-site" type="button"><i>3</i>Karar</button>
-  </nav>
 
   <div class="tb-right">
     <button class="tb-btn" id="btn-data" type="button" title="Her girdinin kaynağı">Veri künyesi</button>
@@ -234,6 +234,7 @@
       <button class="mv-b active" data-view="network" type="button">Mağaza ağı</button>
       <button class="mv-b" data-view="suit" type="button">Uygunluk</button>
       <button class="mv-b" data-view="share" type="button">Pazar payı</button>
+      <button class="mv-b" data-view="lead" type="button">Baskın zincir</button>
       <button class="mv-b" data-view="gaps" type="button">Hizmet açığı</button>
     </div>
     <details class="mv-more"><summary>Katmanlar</summary>
@@ -364,15 +365,15 @@
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="js/seed-data.js?v=44"></script>
-<script src="js/places-data.js?v=44"></script>
-<script src="js/izmir-data.js?v=44"></script>
-<script src="js/config.js?v=44"></script>
-<script src="js/api.js?v=44"></script>
-<script src="js/analysis.js?v=44"></script>
-<script src="js/models.js?v=44"></script>
-<script src="js/view3d.js?v=44"></script>
-<script src="js/ui.js?v=44"></script>
-<script src="js/app.js?v=44"></script>
+<script src="js/seed-data.js?v=48"></script>
+<script src="js/places-data.js?v=48"></script>
+<script src="js/izmir-data.js?v=48"></script>
+<script src="js/config.js?v=48"></script>
+<script src="js/api.js?v=48"></script>
+<script src="js/analysis.js?v=48"></script>
+<script src="js/models.js?v=48"></script>
+<script src="js/view3d.js?v=48"></script>
+<script src="js/ui.js?v=48"></script>
+<script src="js/app.js?v=48"></script>
 </body>
 </html>
