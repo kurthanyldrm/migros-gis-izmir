@@ -48,7 +48,7 @@ window.MODELS = (function () {
     const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
     const capture = new Map();            // store.id → yakalanan nüfus endeksi
     const byChain = new Map();            // zincir → toplam yakalama
-    const wBasic = 1 - wideShare;
+
     let migTotal = 0, allTotal = 0;
 
     for (const c of grid) {
@@ -68,12 +68,18 @@ window.MODELS = (function () {
       const denomAll = sumAll + sink;
       const denomWide = sumWide + sink;
 
+      /* Geniş sepet payı hücreye göre değişir: alkol ve yeme-içme
+         yoğunluğu düşük mahallede Migros'un yapısal avantajı da azalır. */
+      const wide = wideShare ? AN.wideAt(c, wideShare) : 0;
+      const wBasic = 1 - wide;
+      c.wideLocal = wide;
+
       let mig = 0;
       for (const [s, u, full] of util) {
         // temel sepet: herkes rakip · geniş sepet: yalnız tam yelpaze
         const prB = u / denomAll;
         const prW = (full && denomWide) ? u / denomWide : 0;
-        const pr = wBasic * prB + wideShare * prW;
+        const pr = wBasic * prB + wide * prW;
         byChain.set(s.chain, (byChain.get(s.chain) || 0) + pr * c.pop);
         if (s.chain === 'migros') {
           mig += pr;
@@ -81,7 +87,7 @@ window.MODELS = (function () {
         }
       }
       c.huff = mig;                       // 0–1, hücredeki Migros pazar payı
-      c.huffBasic = wideShare ? (() => {
+      c.huffBasic = wide ? (() => {
         let m = 0;
         for (const [s, u] of util) if (s.chain === 'migros') m += u / denomAll;
         return m;

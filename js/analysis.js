@@ -41,11 +41,12 @@ window.ANALYSIS = (function () {
   }
 
   /* ── ızgarayı mağaza verisiyle besle ──────────────────────── */
-  let POIS = [];
+  let POIS = [], ALC = [], HOS = [];
   function compute(stores) {
     if (!GRID) GRID = buildGrid();
     if (!PLACE_LIST) PLACE_LIST = (window.PLACES || []).slice();
     if (!POIS.length) POIS = allPoi();
+    if (!ALC.length) { ALC = (window.POI || {}).alcohol || []; HOS = (window.POI || {}).hosp || []; }
     const mig  = stores.filter(s => s.chain === 'migros');
     const comp = stores.filter(s => s.chain !== 'migros');
 
@@ -99,6 +100,27 @@ window.ANALYSIS = (function () {
       c.land = POIS.length ? poiNear >= 3
              : stores.some(s => haversine(p, [s.lat, s.lon]) < 1.25);
 
+      /* Geniş sepet talep endeksi.
+         Mahallelerin inanç ya da siyasi eğilimi hakkında çıkarım YAPILMAZ.
+         Ölçülen şey doğrudan gözlemlenebilir olandır: alkol servisi yapan
+         ya da alkol satan işletme yoğunluğu. Migros'un alkol ruhsatı ve
+         geniş ürün yelpazesi, indirimcilerin olmadığı bu talebe hitap eder;
+         talebin zayıf olduğu yerde yapısal avantaj da zayıflar.
+         Alkol kayıtları seyrek (120 nokta) olduğundan, daha yoğun olan
+         yeme-içme/konaklama katmanı (1.849 nokta) destekleyici sinyal
+         olarak düşük ağırlıkla eklenir. */
+      let alc = 0, hos = 0;
+      for (const q of ALC) {
+        const d = haversine(p, q);
+        if (d < 2.5) alc += Math.exp(-(d * d) / (2 * 1.1 * 1.1));
+      }
+      for (const q of HOS) {
+        if (Math.abs(q[0] - c.lat) > 0.016 || Math.abs(q[1] - c.lon) > 0.021) continue;
+        const d = haversine(p, q);
+        if (d < 1.6) hos += Math.exp(-(d * d) / (2 * 0.8 * 0.8));
+      }
+      c.alc = alc; c.hos = hos;
+
       // en yakın mahalle / semt
       if (PLACE_LIST && PLACE_LIST.length) {
         let bp = null, bd = Infinity;
@@ -119,12 +141,16 @@ window.ANALYSIS = (function () {
     const mCmp = q(land.map(c => c.comp), .98) || 1;
     const mAcc = q(land.map(c => c.acc), .98) || 1;
     const mAccC = q(land.map(c => c.accC), .98) || 1;
+    const mAlc = q(land.map(c => c.alc), .95) || 1;
+    const mHos = q(land.map(c => c.hos), .95) || 1;
 
     for (const c of GRID) {
       c.nPop = Math.min(1, c.pop / mPop);
       c.nComp = Math.min(1, c.comp / mCmp);
       c.nAcc = Math.min(1, c.acc / mAcc);
       c.nAccC = Math.min(1, c.accC / mAccC);
+      // %70 alkol mekânı + %30 yeme-içme yoğunluğu
+      c.wideIdx = Math.min(1, 0.7 * (c.alc / mAlc) + 0.3 * (c.hos / mHos));
       // 1.2 km'den yakın mevcut Migros → yamyamlaşma riski
       c.nCan = Math.exp(-(c.dMig * c.dMig) / (2 * 1.2 * 1.2));
     }
@@ -260,8 +286,15 @@ window.ANALYSIS = (function () {
     return out.sort((a, b) => b.score - a.score);
   }
 
+  /* Hücrenin geniş sepet payı: şehir geneli taban, yerel talebe göre
+     0,45× ile 1,55× arasında ölçeklenir. */
+  function wideAt(cell, base) {
+    const f = 0.45 + 1.10 * (cell.wideIdx ?? 0.5);
+    return Math.max(0.03, Math.min(0.80, base * f));
+  }
+
   const places = () => PLACE_LIST || [];
   const grid = () => GRID;
-  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places,
+  return { compute, score, candidates, gaps, voronoi, allocate, byPlace, places, wideAt,
            ramp, rampDiv, grid, populationAt };
 })();

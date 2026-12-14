@@ -27,6 +27,7 @@ Sunumda internet olmasa bile uygulama açılır — 411 noktalı yerel veri seti
 | **Overpass API** (OpenStreetMap) | Migros ve rakip mağaza konumları, canlı sorgu | Evet, anahtarsız |
 | **Nominatim** (OpenStreetMap) | Yedek mağaza araması + sipariş adreslerinin ters jeokodlanması | Evet, anahtarsız |
 | **OSRM** (Open Source Routing Machine) | Gerçek karayolu ağı üzerinde rota geometrisi, mesafe ve sürüş süresi; çok hedefli süre matrisi | Evet, anahtarsız |
+| **OpenFreeMap vektör döşemeleri** | POI ve mahalle verisi — Overpass çalışmadığında birincil kaynak | Evet, anahtarsız |
 | **Valhalla** | 5/10/15 dakikalık gerçek sürüş izokronları | Evet, anahtarsız |
 | **OpenFreeMap** | 3D görünüm için vektör döşemeler ve bina yükseklikleri | Evet, anahtarsız |
 | **Open-Meteo** | İzmir canlı hava durumu — teslimat süresi katsayısını etkiler | Evet, anahtarsız |
@@ -258,6 +259,26 @@ ilçeler bu gözleme göre sıkıştırıldı ve arayüzde her ilçenin endeksi 
 *Sınır: bu veri ağırlıklı olarak konut kirasıdır. Mağaza kirası için doğrudan
 kullanılmaz; ilçenin göreli konum değerini temsil eder ve ticari kira farklılaşması
 daha geniştir.*
+
+### Geniş sepet talebi mekânsal olarak değişir
+Alkol ve geniş yelpaze avantajı her mahallede aynı değildir. Model bunu ölçer ama
+**mahallelerin inanç ya da siyasi eğilimi hakkında çıkarım yapmaz** — doğrudan
+gözlemlenebilir olanı sayar: alkol servisi yapan ya da alkol satan işletme yoğunluğu
+(%70) ve yeme-içme yoğunluğu (%30).
+
+Hücrenin geniş sepet payı = şehir tabanı × (0,45 … 1,55).
+
+| Mahalle | Geniş sepet payı |
+|---|---|
+| Kılıç Reis, Ali Reis, Fevzi Paşa (Alsancak–Konak) | %59 |
+| Efemçukuru, Belenbaşı, Kavacık (kırsal) | %17 |
+
+Yani aynı büyüklükte iki mağazadan Alsancak'takinin indirimcilere karşı yapısal
+avantajı, kırsaldakinin üç katından fazla.
+
+*Sınır: İzmir genelinde OSM'de 120 alkol mekânı kayıtlı — gerçekte çok daha fazla.
+Bu yüzden daha yoğun olan yeme-içme katmanı (1.849 nokta) destekleyici sinyal olarak
+kullanılıyor. Ölçek göreli, mutlak değil.*
 
 ### Modellenmeyen rekabet — en kritik düzeltme
 Veride yalnızca 414 zincir mağaza var. Bakkallar, yerel zincirler ve semt pazarları
