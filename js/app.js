@@ -38,8 +38,14 @@
 
     const ESRI = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/';
     L.tileLayer(ESRI + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Altlık: Esri · HERE · Garmin · &copy; OpenStreetMap katkıcıları · ' +
-                   'POI: OSM/Overpass (ODbL) · Rota: OSRM · İzokron: Valhalla · Hava: Open-Meteo',
+      /* Telif bilgisi dar ekranda iki satıra taşıp haritayı kapatıyordu.
+         Kısa biçim her yerde görünür kalır, tamamı "Veri künyesi"nde. */
+      attribution:
+        '<span class="atr-full">Altlık: Esri · HERE · Garmin · ' +
+        '&copy; OpenStreetMap katkıcıları · POI: OSM/Overpass (ODbL) · ' +
+        'Rota: OSRM · İzokron: Valhalla · Hava: Open-Meteo</span>' +
+        '<span class="atr-short">&copy; OpenStreetMap · Esri · ' +
+        '<a href="#" id="atr-more">kaynaklar</a></span>',
       maxZoom: 18, maxNativeZoom: 16
     }).addTo(map);
 
