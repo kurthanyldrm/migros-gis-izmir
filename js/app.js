@@ -1704,6 +1704,20 @@
   window.__DBG = { stores: () => STORES, params: () => finParams(),
                    wide: () => wideShare(), scored: () => SCORED };
 
+  /* ?oto=1 — açılışta analizi kendi çalıştırır. Canlı sunumda ekranın
+     hazır gelmesi ve ekran görüntüsü almak için. ?oto=pazar / =format
+     o sekmeyi çalıştırır. */
+  const oto = new URLSearchParams(location.search).get('oto');
+  if (oto) {
+    const b = oto === 'pazar' ? '#btn-comp' : oto === 'format' ? '#btn-fmt' : '#btn-rec';
+    /* Izgara hazır olmadan tıklamanın anlamı yok; hazır olunca çalışır. */
+    const bekle = () => {
+      if (STORES.length && AN.grid().length) { const el = $(b); if (el) el.click(); }
+      else setTimeout(bekle, 300);
+    };
+    setTimeout(bekle, 400);
+  }
+
   setInterval(U.clock, 1000); U.clock();
   window.addEventListener('load', () => U.boot(start));
 })();
