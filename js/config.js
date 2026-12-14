@@ -91,16 +91,42 @@ window.CFG = (function () {
      kurulmuştur. Rapora geçmeden önce kendi kaynaklarınızla güncelleyin. */
   const FIN = {
     area:            800,          // m² satış alanı
-    avgStoreRevenue: 120000000,    // ₺/yıl — Migros ortalama mağaza cirosu (ÇAPA)
-    salesPerM2:      120000,       // ₺/m²/yıl satış kapasitesi tavanı
+    avgStoreRevenue: 113000000,    // ₺/yıl — ÇAPA, Migros 2025 raporundan türetildi
+    salesPerM2:      200000,       // ₺/m²/yıl — Migros 2025 ölçülen ciro yoğunluğu
     margin:          25,           // % brüt marj
     rentBase:        450,          // ₺/m²/ay, ilçe endeksi ile çarpılır
-    staff:           28,           // kişi
+    staff:           21,           // kişi — 2025 personel/m² oranından
     staffCost:       35000,        // ₺/kişi/ay toplam maliyet
     opexM2:          220,          // ₺/m²/ay enerji, bakım, pazarlama, amortisman
-    capexM2:         18000,        // ₺/m² ilk yatırım
+    capexM2:         47000,        // ₺/m² — 2025 yatırım harcamasından türetildi
+    targetShare:     15,           // % Migros'un bölgedeki gerçekçi pazar payı
     discount:        12,           // % reel iskonto oranı
     years:           10            // NPV ufku
+  };
+
+  /* Migros 2025 Entegre Faaliyet Raporu'ndan alınan gerçek rakamlar.
+     Finansal modelin çapası ve doğrulama ölçütü bunlardan türetilir. */
+  const MIGROS_FY2025 = {
+    netSales:   412.8e9,   // ₺ konsolide net satış geliri (TMS 29)
+    ebitda:     27.3e9,    // ₺ FAVÖK
+    stores:     3792,      // yıl sonu mağaza sayısı
+    opened:     259,       // yıl içinde açılan
+    onlineShare: 21.0,     // % ciro payı (tütün ve alkol hariç)
+    salesArea:  2.089e6,   // m² yıl sonu toplam satış alanı
+    salesAreaPrev: 2.032e6,// m² önceki yıl sonu
+    staffCount: 55872,     // kişi (bağlı ortaklıklar dahil, Eylül 2025)
+    get avgArea()     { return (this.salesArea + this.salesAreaPrev) / 2; },
+    get revPerM2()    { return this.netSales / this.avgArea; },        // ~200 bin ₺
+    get areaPerStore(){ return this.avgArea / this.avgStores; },       // ~563 m²
+    get staffPerM2()  { return this.staffCount / this.salesArea; },    // ~0,027
+    capex:       13.8e9,   // ₺ 2025 toplam yatırım harcaması (cironun %3,3'ü)
+    capexEffPct: 20,       // % verimlilik yatırımları (e-etiket, self-checkout)
+    newStoreCapexPct: 50,  // % kalanın yeni mağazalara giden payı — BU BİR VARSAYIM
+    get capexPerNewStore() { return this.capex * (this.newStoreCapexPct / 100) / this.opened; },
+    get capexPerM2() { return this.capexPerNewStore / this.areaPerStore; },
+    get avgStores()   { return this.stores - this.opened / 2; },      // ~3.662
+    get revPerStore() { return this.netSales / this.avgStores; },     // ~113 mn ₺
+    get ebitdaMargin(){ return this.ebitda / this.netSales * 100; }   // ~%6,6
   };
 
   /* İlçe kira endeksi — 1.00 = şehir ortalaması. Göreli ticari cazibeyi
@@ -118,5 +144,5 @@ window.CFG = (function () {
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, MIGROS_FY2025, CO2_PER_KM, GRID_KM };
 })();

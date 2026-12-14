@@ -249,6 +249,27 @@
     U.log(`Voronoi: <u>${mig.length}</u> mağaza için etki alanı çözüldü`, 'inf');
   }
 
+  /* Aday saha işaretleri */
+  function drawCandidates(list) {
+    L_.cands.clearLayers();
+    list.forEach((c, i) => {
+      L.marker([c.lat, c.lon], {
+        icon: L.divIcon({ className: '', iconSize: [16, 14], iconAnchor: [8, 14],
+          html: '<div class="pin-cand"></div>' }), zIndexOffset: 700
+      }).bindPopup(
+        `<div class="pp-t">Aday Saha #${i + 1}</div>
+         <div class="pp-r"><span>uygunluk skoru</span><b>${((c.score || 0) * 100).toFixed(1)} / 100</b></div>
+         <div class="pp-r"><span>nüfus potansiyeli</span><b>${((c.nPop || 0) * 100).toFixed(0)}</b></div>
+         <div class="pp-r"><span>rakip ≤2 km</span><b>${c.compN ?? '—'}</b></div>
+         <div class="pp-r"><span>en yakın Migros</span><b>${c.dMig != null ? fmt(c.dMig, 2) + ' km' : '—'}</b></div>`
+      ).addTo(L_.cands);
+      L.marker([c.lat, c.lon], {
+        icon: L.divIcon({ className: '', iconSize: [20, 12], iconAnchor: [-6, 16],
+          html: `<span class="lbl-rank">#${i + 1}</span>` }), interactive: false
+      }).addTo(L_.cands);
+    });
+  }
+
   /* ═══════════ 04 · UYGUNLUK ═══════════ */
   const weights = () => ({ pop: +$('#w1').value, comp: +$('#w2').value,
                            acc: +$('#w3').value, can: +$('#w4').value });
@@ -275,24 +296,7 @@
     if (V3.ready()) V3.setSurface(surf, AN.ramp, 1500);
 
     const top = AN.candidates(8, 2.5);
-    L_.cands.clearLayers();
-    top.forEach((c, i) => {
-      L.marker([c.lat, c.lon], {
-        icon: L.divIcon({ className: '', iconSize: [16, 14], iconAnchor: [8, 14],
-          html: '<div class="pin-cand"></div>' }), zIndexOffset: 700
-      }).bindPopup(
-        `<div class="pp-t">Aday Saha #${i + 1}</div>
-         <div class="pp-r"><span>uygunluk skoru</span><b>${(c.score * 100).toFixed(1)} / 100</b></div>
-         <div class="pp-r"><span>nüfus potansiyeli</span><b>${(c.nPop * 100).toFixed(0)}</b></div>
-         <div class="pp-r"><span>rekabet</span><b>${c.compN} rakip ≤2 km</b></div>
-         <div class="pp-r"><span>erişilebilirlik</span><b>${(c.nAcc * 100).toFixed(0)}</b></div>
-         <div class="pp-r"><span>en yakın Migros</span><b>${fmt(c.dMig, 2)} km</b></div>`
-      ).addTo(L_.cands);
-      L.marker([c.lat, c.lon], {
-        icon: L.divIcon({ className: '', iconSize: [20, 12], iconAnchor: [-6, 16],
-          html: `<span class="lbl-rank">#${i + 1}</span>` }), interactive: false
-      }).addTo(L_.cands);
-    });
+    drawCandidates(top);
 
     $('#suit-out').hidden = false;
     $('#suit-list').innerHTML = top.map((c, i) =>
@@ -623,8 +627,8 @@
     const clamp = v => Math.max(0, Math.min(1, v));
     const parts = [
       { k: 'Talep gücü',        w: .25, v: clamp(cell ? cell.score : 0) },
-      { k: 'Finansal getiri',   w: .30, v: clamp(r.npv / (r.capex * 2)) },
-      { k: 'Geri dönüş hızı',   w: .20, v: clamp((8 - r.payback) / 6.5) },
+      { k: 'Finansal getiri',   w: .30, v: clamp(r.npv / r.capex) },
+      { k: 'Geri dönüş hızı',   w: .20, v: clamp((8 - r.payback) / 5.5) },
       { k: 'Risk payı',         w: .15, v: clamp(r.safety / 150) },
       { k: 'Rekabet konumu',    w: .10, v: clamp(cell && cell.huff != null ? cell.huff / 0.6 : .5) }
     ];
@@ -647,11 +651,25 @@
     runCompetition();                           // sepet bazlı rekabet konumu
     step(.4);
 
+    /* Aday arama havuzu talebe göre degil ARTAN DEGERE gore elenir.
+       En yogun hucre genelde mevcut Migros'a yakindir ve acilan magaza
+       cironun buyuk kismini kendi agindan calar; o saha talep siralamasinda
+       birinci, yatirim siralamasinda sonuncu olabilir. Bu yuzden genis bir
+       havuz (30 saha) tam finansal degerlendirmeden gecirilip NPV'ye gore
+       siralanir. */
     const p = finParams(), beta = +$('#beta').value / 10;
     M.resetScale();
-    const res = await M.appraiseAll(STORES, window.__CANDS, p, beta,
+    const pool = AN.candidates(30, 1.8);
+    const all = await M.appraiseAll(STORES, pool, p, beta,
       f => step(.4 + f * .55), wideShare());
+    const res = all.slice(0, 8);
     FIN_RESULTS = res;
+    window.__CANDS = res.map(r => pool.find(c =>
+      Math.abs(c.lat - r.site.lat) < 1e-9 && Math.abs(c.lon - r.site.lon) < 1e-9) || r.site);
+    drawCandidates(window.__CANDS);
+    U.log(`aday havuzu: <u>${pool.length}</u> saha değerlendirildi, ` +
+          `artan değere göre ilk <b>8</b> seçildi · ` +
+          `havuzun <u>${all.filter(x => x.npv > 0).length}</u> tanesinde NPV pozitif`, 'inf');
 
     const cellOf = r => AN.grid().find(c =>
       Math.abs(c.lat - r.site.lat) < 1e-6 && Math.abs(c.lon - r.site.lon) < 1e-6) || r.site;
@@ -812,6 +830,7 @@
       staffCost:       +$('#f-sc').value,
       opexM2:          +$('#f-opex').value,
       capexM2:         +$('#f-capex').value,
+      targetShare:     +($o('#f-share')?.value ?? 15),
       discount:        +$('#f-disc').value,
       years:           C.FIN.years
     };
@@ -907,7 +926,10 @@
       ${row('Personel · ' + Math.round(r.staffN) + ' kişi', '−' + TL(cb.staff))}
       ${row('Enerji, bakım, diğer', '−' + TL(cb.opex))}
       ${row('Lojistik · ' + r.dc + ' (' + fmt(r.dcKm) + ' km)', '−' + TL(cb.logistics))}
+      ${row('Diğer gider <small>(amortisman, pazarlama, fire, merkez)</small>',
+            '−' + TL(cb.other) + ' · %' + r.otherPct.toFixed(1))}
       ${row('Yıllık katkı (EBITDA)', TL(r.ebitda), r.ebitda > 0 ? 'ok' : 'wr')}
+      ${marginCheck(r)}
 
       <div class="fin-sec">Yatırım ölçütleri</div>
       ${row('İlk yatırım', TL(r.capex))}
@@ -926,6 +948,21 @@
       <div class="fin-opt" id="fin-opt"></div>
       <div class="fin-tor" id="fin-tor"></div>
     </div>`;
+  }
+
+  /* Modelin kendi kendini sınaması: mağaza düzeyinde çıkan EBITDA marjı,
+     Migros'un yayımladığı konsolide FAVÖK marjıyla aynı mertebede mi?
+     Tutmuyorsa maliyet varsayımları gerçekçi değil demektir. */
+  function marginCheck(r) {
+    const F = C.MIGROS_FY2025;
+    const mine = r.revenue > 0 ? r.ebitda / r.revenue * 100 : 0;
+    const real = F.ebitdaMargin;
+    const diff = Math.abs(mine - real);
+    const verdict = diff <= 2 ? ['tutarlı', 'ok'] : diff <= 4 ? ['kabul edilebilir', ''] : ['sapma var', 'wr'];
+    return `<div class="mcheck ${verdict[1]}">
+      <span>Model EBITDA marjı <b>%${mine.toFixed(1)}</b> ·
+        Migros 2025 konsolide FAVÖK marjı <b>%${real.toFixed(1)}</b></span>
+      <em>${verdict[0]}</em></div>`;
   }
 
   /* Bu saha için en kârlı mağaza boyutu */
@@ -1010,7 +1047,7 @@
     if (!VIRTUAL.length) return;
     const beta = +$('#beta').value / 10;
     const t0 = performance.now();
-    const r = M.scenario(STORES, VIRTUAL, beta, wideShare());
+    const r = M.scenario(STORES, VIRTUAL, beta, wideShare(), finParams().targetShare);
 
     const dShare = (r.shareAfter - r.shareBefore) * 100;
     const dDist = r.avgDistBefore - r.avgDistAfter;
@@ -1370,6 +1407,7 @@
       'f-sc':     v => (+v).toLocaleString('tr-TR') + ' ₺',
       'f-opex':   v => (+v).toLocaleString('tr-TR') + ' ₺',
       'f-capex':  v => (+v).toLocaleString('tr-TR') + ' ₺',
+      'f-share':  v => '%' + v,
       'f-disc':   v => '%' + v
     };
     Object.keys(finLbl).forEach(id => {
@@ -1473,18 +1511,27 @@
     $('#btn-3d').onclick = toggle3D;
 
     // paneller
-    $('#toggle-left').onclick = () => {
-      $('#left').classList.toggle('hide'); $('#toggle-left').classList.toggle('off');
-      $('#mapwrap').classList.toggle('l-hide');
-      $('#toggle-left').textContent = $('#left').classList.contains('hide') ? '›' : '‹';
-      setTimeout(() => map.invalidateSize(), 340);
+    const setPanel = (side, hidden) => {
+      const p = $('#' + side), t = $('#toggle-' + side);
+      p.classList.toggle('hide', hidden);
+      t.classList.toggle('off', hidden);
+      $('#mapwrap').classList.toggle(side === 'left' ? 'l-hide' : 'r-hide', hidden);
+      t.textContent = side === 'left' ? (hidden ? '\u203a' : '\u2039')
+                                      : (hidden ? '\u2039' : '\u203a');
+      setTimeout(() => map.invalidateSize(), 320);
     };
-    $('#toggle-right').onclick = () => {
-      $('#right').classList.toggle('hide'); $('#toggle-right').classList.toggle('off');
-      $('#mapwrap').classList.toggle('r-hide');
-      $('#toggle-right').textContent = $('#right').classList.contains('hide') ? '‹' : '›';
-      setTimeout(() => map.invalidateSize(), 340);
+    $('#toggle-left').onclick  = () => setPanel('left',  !$('#left').classList.contains('hide'));
+    $('#toggle-right').onclick = () => setPanel('right', !$('#right').classList.contains('hide'));
+
+    // Dar ekranda paneller haritanin ustune biner: sag panel kapali baslar,
+    // cok darsa sol panel de kapanir ki harita gorunur kalsin.
+    const fitPanels = () => {
+      const w = innerWidth;
+      setPanel('right', w <= 980);
+      setPanel('left', w <= 620);
     };
+    fitPanels();
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitPanels, 200); });
 
     document.addEventListener('keydown', e => {
       if (e.target.matches('input, textarea')) return;

@@ -456,16 +456,25 @@ b,strong{font-weight:600}
 .maplibregl-ctrl-attrib,.maplibregl-ctrl-attrib a{color:var(--ink4)!important;font-size:11px!important}
 
 @media (max-width:1180px){
-  :root{--lw:296px;--rw:280px}
+  :root{--lw:300px;--rw:286px}
   .tb-sub{display:none}
 }
-@media (max-width:860px){
-  #left,#right{width:85vw}
-  #left{transform:translateX(-100%)} #right{transform:translateX(100%)}
-  #left.show,#right.show{transform:none}
-  #mapwrap{left:0;right:0}
-  .pt-l{left:0} .pt-r{right:0}
-  .tb-feeds{display:none}
+/* Dar ekranda paneller haritanin ustune binen cekmecelere donusur.
+   Ayni .hide sinifi kullanilir; ikinci bir .show mekanizmasi yok. */
+@media (max-width:980px){
+  :root{--lw:min(86vw,360px);--rw:min(86vw,320px)}
+  #mapwrap{left:0!important;right:0!important}
+  #left,#right{box-shadow:0 0 44px rgba(0,0,0,.65);z-index:1180}
+  .pt{z-index:1190}
+  .maptitle{display:none}
+  .legend{bottom:92px;width:190px}
+}
+@media (max-width:620px){
+  .tb-feeds,.tb-sub,.tb-sep{display:none}
+  .mv{flex-wrap:wrap}
+  .mv-b{flex:1 0 44%}
+  .map-hud{max-width:100%}
+  .hud-src{display:none}
 }
 
 /* ═══ şube açma önerileri — ana çıktı ═══ */
@@ -632,3 +641,16 @@ b,strong{font-weight:600}
   .mv-b{padding:0 10px;font-size:12px}
   .maptitle{display:none}
 }
+
+/* kaynak kutusu ve model-gerçek karşılaştırması */
+.cite{background:var(--sunk);border:1px solid var(--line2);border-left:2px solid var(--brand);
+  border-radius:3px;padding:9px 11px;font-size:11.5px;line-height:1.6;color:var(--ink3)}
+.cite b{display:block;color:var(--ink2);font-size:11px;letter-spacing:.04em;margin-bottom:4px}
+.cite b:last-of-type{display:inline;letter-spacing:0;color:var(--ink);font-size:11.5px}
+.cite em{font-style:normal;color:var(--ink4)}
+.cite span{display:block;margin-top:6px;color:var(--ink4);font-size:11px}
+.mcheck{display:flex;align-items:baseline;gap:9px;margin:7px 0 2px;padding:7px 9px;
+  background:var(--panel2);border-radius:3px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+.mcheck b{color:var(--ink);font-family:var(--mono)}
+.mcheck em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--ink4);white-space:nowrap}
+.mcheck.ok em{color:var(--good)} .mcheck.wr em{color:var(--warn)}

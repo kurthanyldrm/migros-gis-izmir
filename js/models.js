@@ -33,7 +33,14 @@ window.MODELS = (function () {
 
   /* wideShare: harcamanın geniş sepete (alkol, şarküteri, taze ürün,
      marka çeşidi) giden payı. 0 verilirse tek sepetli klasik Huff. */
-  function huff(stores, beta = 2.0, wideShare = 0) {
+  /* sink: modellenmeyen perakende arzı. OSM'deki 414 zincir mağaza,
+     İzmir'deki gıda satış noktalarının küçük bir kısmıdır — bakkallar,
+     yerel zincirler, semt pazarları ve kasap/manav veride yoktur.
+     Bunlar modele girmezse Migros'un payı olduğundan çok yüksek çıkar
+     ve açılan her yeni mağaza "kendi ağından çalıyor" gibi görünür.
+     Her hücrede mevcut seçeneklerin toplam faydasının k katı kadar
+     bir artık seçenek eklenir. */
+  function huff(stores, beta = 2.0, wideShare = 0, sinkK = 0) {
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
     const pool = stores.map(s => ({ s, a: attractiveness(s), full: FULL_RANGE.has(s.chain) }));
     const capture = new Map();            // store.id → yakalanan nüfus endeksi
@@ -54,12 +61,15 @@ window.MODELS = (function () {
         if (o.full) sumWide += u;
       }
       if (!sumAll) { c.huff = 0; continue; }
+      const sink = sumAll * sinkK;
+      const denomAll = sumAll + sink;
+      const denomWide = sumWide + sink;
 
       let mig = 0;
       for (const [s, u, full] of util) {
         // temel sepet: herkes rakip · geniş sepet: yalnız tam yelpaze
-        const prB = u / sumAll;
-        const prW = (full && sumWide) ? u / sumWide : 0;
+        const prB = u / denomAll;
+        const prW = (full && denomWide) ? u / denomWide : 0;
         const pr = wBasic * prB + wideShare * prW;
         byChain.set(s.chain, (byChain.get(s.chain) || 0) + pr * c.pop);
         if (s.chain === 'migros') {
@@ -70,7 +80,7 @@ window.MODELS = (function () {
       c.huff = mig;                       // 0–1, hücredeki Migros pazar payı
       c.huffBasic = wideShare ? (() => {
         let m = 0;
-        for (const [s, u] of util) if (s.chain === 'migros') m += u / sumAll;
+        for (const [s, u] of util) if (s.chain === 'migros') m += u / denomAll;
         return m;
       })() : mig;
       migTotal += mig * c.pop;
@@ -284,15 +294,16 @@ window.MODELS = (function () {
      öncesi/sonrası farkı raporlanır.
      ───────────────────────────────────────────────────────── */
 
-  function scenario(stores, virtuals, beta = 2.0, wide = 0) {
+  function scenario(stores, virtuals, beta = 2.0, wide = 0, targetPct = 15) {
+    const k = sinkFor(stores, beta, wide, targetPct);
     const grid = AN.grid().filter(c => c.land && c.nPop > 0.02);
 
-    const before = huff(stores, beta, wide);
+    const before = huff(stores, beta, wide, k);
     const bCap = new Map(before.capture);
     const bCell = new Map(grid.map(c => [c, c.huff]));
 
     const withNew = [...stores, ...virtuals];
-    const after = huff(withNew, beta, wide);
+    const after = huff(withNew, beta, wide, k);
 
     // kapsama: nüfus ağırlıklı ortalama "en yakın Migros" mesafesi
     const migB = stores.filter(s => s.chain === 'migros');
@@ -435,6 +446,7 @@ window.MODELS = (function () {
 
   /* Tek bir saha için tam değerlendirme */
   function appraise(stores, site, p, beta = 2.0, wide = 0) {
+    const k = sinkFor(stores, beta, wide, p.targetShare ?? 15);
     const scale = peopleScale();
     const REF_AREA = 800;                     // referans mağaza alanı (m²)
     const virt = {
@@ -445,8 +457,8 @@ window.MODELS = (function () {
       attr: Math.sqrt(p.area / REF_AREA)
     };
 
-    const before = huff(stores, beta, wide);
-    const after  = huff([...stores, virt], beta, wide);
+    const before = huff(stores, beta, wide, k);
+    const after  = huff([...stores, virt], beta, wide, k);
 
     // yeni mağazanın topladığı brüt talep (kişi)
     const gross = (after.capture.get(virt.id) || 0) * scale;
@@ -502,7 +514,13 @@ window.MODELS = (function () {
     }
     const logistics = dcKm * 2 * 310 * 24;      // günde 1 sefer gidiş-dönüş, ₺24/km
 
-    const costs = rent + staff + opex + logistics;
+    /* Kalan işletme giderleri — amortisman, pazarlama, fire, kart komisyonu,
+       merkez payı. Tek tek tahmin edilmez: ortalama bir Migros mağazası
+       şirketin YAYIMLADIĞI FAVÖK marjını üretecek şekilde kalibre edilir.
+       Böylece konuma göre değişen kalemler (kira, lojistik, alan) serbest
+       kalırken toplam maliyet yapısı gerçek ekonomiyle tutarlı olur.     */
+    const other = revenue * otherCostPct(p);
+    const costs = rent + staff + opex + logistics + other;
     const ebitda = grossProfit - costs;
 
     // ── yatırım ölçütleri ──
@@ -526,7 +544,7 @@ window.MODELS = (function () {
     }
 
     // ── başabaş: kârlılık için gereken en düşük net müşteri sayısı ──
-    const contribPerPerson = revPerPerson * (p.margin / 100);
+    const contribPerPerson = revPerPerson * (p.margin / 100 - otherCostPct(p));
     const breakEvenPeople = contribPerPerson > 0 ? costs / contribPerPerson : Infinity;
     const safety = breakEvenPeople > 0 ? (net / breakEvenPeople - 1) * 100 : -100;
 
@@ -539,12 +557,47 @@ window.MODELS = (function () {
       gross, cannib, cannibPct, net,
       avgCapture, revPerPerson, demandRevenue, capacityRevenue, capped,
       revenue, grossProfit, salesPerM2Real: p.area ? revenue / p.area : 0,
-      costs: { rent, staff, opex, logistics, total: costs }, staffN, densityDecay,
+      costs: { rent, staff, opex, logistics, other, total: costs },
+      otherPct: otherCostPct(p) * 100, staffN, densityDecay,
       dcKm, dc: dc ? dc.n : '—',
       ebitda, capex, payback, npv, irr,
       breakEvenPeople, safety, verdict
     };
   }
+
+  /* Artık seçenek katsayısı: Migros'un bölge genelindeki modellenmiş payı
+     hedeflenen gerçekçi paya inecek şekilde çözülür. Ölçekleme her hücrede
+     aynı oranda uygulandığından tek adımda tam sonuç verir. */
+  let SINK = null, SINK_KEY = '';
+  function sinkFor(stores, beta, wide, targetPct) {
+    const key = [stores.length, beta, wide, targetPct].join('|');
+    if (SINK != null && SINK_KEY === key) return SINK;
+    const raw = huff(stores, beta, wide, 0).share;
+    const t = Math.max(0.01, targetPct / 100);
+    SINK = raw > t ? raw / t - 1 : 0;
+    SINK_KEY = key;
+    return SINK;
+  }
+
+  /* Kalan gider oranının kalibrasyonu — referans mağaza üzerinden tek sefer */
+  let OTHER_PCT = null, OTHER_KEY = '';
+  function otherCostPct(p) {
+    const key = [p.margin, p.rentBase, p.staff, p.staffCost, p.opexM2, p.salesPerM2].join('|');
+    if (OTHER_PCT != null && OTHER_KEY === key) return OTHER_PCT;
+    const F = C.MIGROS_FY2025;
+    const A0 = F.areaPerStore;                       // ~563 m² ortalama mağaza
+    const rev0 = F.revPerStore;                      // ~113 mn ₺
+    const gp0 = rev0 * (p.margin / 100);
+    const rent0 = A0 * p.rentBase * 1.0 * 12;        // ortalama kira endeksi
+    const staff0 = p.staff * Math.pow(A0 / 800, 0.8) * p.staffCost * 12;
+    const opex0 = A0 * p.opexM2 * 12;
+    const log0 = 15 * 2 * 310 * 24;                  // ortalama DM mesafesi ~15 km
+    const target = rev0 * (F.ebitdaMargin / 100);
+    OTHER_PCT = Math.max(0, (gp0 - rent0 - staff0 - opex0 - log0 - target) / rev0);
+    OTHER_KEY = key;
+    return OTHER_PCT;
+  }
+  const otherPctOf = p => otherCostPct(p);
 
   /* Birden çok adayı değerlendirip NPV'ye göre sıralar */
   function appraiseAll(stores, sites, p, beta = 2.0, onProgress, wide = 0) {
@@ -601,9 +654,9 @@ window.MODELS = (function () {
     }).sort((a, b) => b.swing - a.swing);
   }
 
-  const resetScale = () => { PEOPLE_SCALE = null; };
+  const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = ''; };
 
-  return { huff, attractiveness, FULL_RANGE, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
            appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();
