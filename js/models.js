@@ -13,16 +13,19 @@ window.MODELS = (function () {
   const MAX_KM = 10;        // seçim kümesi yarıçapı
   const D_MIN  = 0.25;      // sıfıra bölünmeyi önleyen taban mesafe
 
-  // Çekicilik (A_j) — OSM alan verisi güvenilir olmadığından tür vekili
+  /* Çekicilik (A_j) = zincirin mağaza başına gerçekleşen cirosu (Migros = 1.00)
+     × mağazanın format çarpanı. Zincir tabanı artık tahmin değil, şirketlerin
+     yayımladığı 2025 rakamlarından geliyor. Format çarpanı, aynı zincir
+     içindeki büyük/küçük format farkını temsil eder. */
   function attractiveness(s) {
     if (s.attr != null) return s.attr;      // satış alanından türetilen çekicilik
+    const base = (C.CHAINS_FY2025[s.chain] || {}).attract ?? 0.5;
     const n = (s.name || '').toLowerCase();
-    if (/macrocenter|maccenter/.test(n)) return 1.60;
-    if (s.kind === 'mall' || /avm|mall|park|forum|point/.test(n)) return 1.40;
-    if (s.kind === 'convenience' || /jet|hemen|express/.test(n)) return 0.70;
-    if (s.chain === 'carrefour') return 1.25;
-    if (s.chain === 'bim' || s.chain === 'a101' || s.chain === 'sok') return 0.80;
-    return 1.00;            // standart süpermarket
+    let fmt = 1.0;
+    if (/macrocenter|maccenter/.test(n)) fmt = 1.60;
+    else if (s.kind === 'mall' || /avm|mall|park|forum|point/.test(n)) fmt = 1.40;
+    else if (s.kind === 'convenience' || /jet|hemen|express|kiosk/.test(n)) fmt = 0.70;
+    return base * fmt;
   }
 
   /* Tam yelpazeli formatlar. Sert indirimciler (BİM, A101, ŞOK) dar
@@ -497,7 +500,8 @@ window.MODELS = (function () {
 
     // ── giderler ──
     const d = districtOf(site.lat, site.lon);
-    const rentIdx = C.RENT_IDX[d.n] || 1.0;
+    const ri     = C.rentIdx(d.n);
+    const rentIdx = ri.v;
     const rent   = p.area * p.rentBase * rentIdx * 12;
     /* Personel alanla birlikte artar; ölçek ekonomisi nedeniyle
        doğrusalın altında (üs 0,8). Sabit tutulursa model, büyük
@@ -553,7 +557,7 @@ window.MODELS = (function () {
                   : ['AÇMA', 'no'];
 
     return {
-      site, district: d.n, rentIdx,
+      site, district: d.n, rentIdx, rentSrc: ri.src,
       gross, cannib, cannibPct, net,
       avgCapture, revPerPerson, demandRevenue, capacityRevenue, capped,
       revenue, grossProfit, salesPerM2Real: p.area ? revenue / p.area : 0,

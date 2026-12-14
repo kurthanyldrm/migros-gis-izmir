@@ -926,7 +926,7 @@
       ${row('Net yeni ciro', TL(r.revenue), 'ok')}
       ${row('m² başına satış', NUM(r.salesPerM2Real) + ' ₺')}
       ${row('Brüt kâr', TL(r.grossProfit), 'ok')}
-      ${row('Kira · endeks ×' + r.rentIdx.toFixed(2), '−' + TL(cb.rent))}
+      ${row('Kira · endeks ×' + r.rentIdx.toFixed(2) + ' <small>(' + r.rentSrc + ')</small>', '−' + TL(cb.rent))}
       ${row('Personel · ' + Math.round(r.staffN) + ' kişi', '−' + TL(cb.staff))}
       ${row('Enerji, bakım, diğer', '−' + TL(cb.opex))}
       ${row('Lojistik · ' + r.dc + ' (' + fmt(r.dcKm) + ' km)', '−' + TL(cb.logistics))}

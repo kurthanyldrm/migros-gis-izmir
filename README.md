@@ -221,6 +221,44 @@ oranları ve bunlar arayüzde açıkça işaretli.
 Önceki sürümde ciro yoğunluğu 120.000 ₺/m² varsayılmıştı; gerçek değer 200.000 çıktı,
 yani model ciroyu sistematik olarak %40 eksik hesaplıyordu.
 
+
+### Rakip zincirlerin gerçek verisi
+Huff çekicilik katsayıları artık tahmin değil, zincirlerin yayımladığı 2025
+rakamlarından türetiliyor:
+
+| Zincir | 2025 cirosu | Mağaza | Mağaza başına | Ham oran | Çekicilik |
+|---|---|---|---|---|---|
+| Migros | 412,8 mlr ₺ | 3.662 | 113 mn ₺ | 1,00 | **1,00** |
+| CarrefourSA | 83,6 mlr ₺ | ~1.250 | 67 mn ₺ | 0,59 | **0,77** |
+| BİM | 721 mlr ₺ | 14.473 | 50 mn ₺ | 0,44 | **0,66** |
+| ŞOK | 279 mlr ₺ | 11.074 | 25 mn ₺ | 0,22 | **0,47** |
+| A101 | ~300 mlr ₺ | ~13.550 | 22 mn ₺ | 0,20 | **0,44** |
+
+Önceki sürümde indirimciler için 0,80 yazıyordu — gerçeğin yaklaşık iki katı.
+
+**Neden ham oran değil, karekökü?** Mağaza başına ciroyu doğrudan çekicilik yapmak
+ağ yoğunluğunu iki kez sayar: BİM'in mağaza başına cirosu düşüktür çünkü 14.473
+mağazası vardır ve her birinin hizmet alanı küçüktür — Huff bu küçük alanı zaten
+mesafe terimiyle cezalandırır. Bu yüzden 0,5 üssü uygulanır (0 = bütün zincirler eşit,
+1 = ham oran).
+
+*Not: A101'in cirosu ikincil kaynaktan, teyit edilemedi. BİM'in cirosu Mısır ve Fas
+operasyonlarını da içeriyor. A101'in sahibi Yeni Mağazacılık, 2025'te CarrefourSA'nın
+%89,28'ini satın aldı.*
+
+### İlçe konum değeri endeksi
+Kira endeksi de elle yazılmış bir tahmindi. Dört ilçe için ödenen medyan kira/m²
+verisi bulundu (İzmir geneli 275 ₺/m² = 1,00): Karşıyaka 1,08 · Konak 1,04 ·
+Buca 0,97 · Bornova 0,96.
+
+Ölçülen fark (0,96–1,08), ilk tahminimden (0,65–1,70) **çok daha dar**. Veri olmayan
+ilçeler bu gözleme göre sıkıştırıldı ve arayüzde her ilçenin endeksi `veri` ya da
+`tahmin` etiketiyle gösteriliyor.
+
+*Sınır: bu veri ağırlıklı olarak konut kirasıdır. Mağaza kirası için doğrudan
+kullanılmaz; ilçenin göreli konum değerini temsil eder ve ticari kira farklılaşması
+daha geniştir.*
+
 ### Modellenmeyen rekabet — en kritik düzeltme
 Veride yalnızca 414 zincir mağaza var. Bakkallar, yerel zincirler ve semt pazarları
 yok. Bu yüzden Huff modeli Migros'a **%52** pay veriyor, açılan her yeni mağaza

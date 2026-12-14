@@ -129,20 +129,86 @@ window.CFG = (function () {
     get ebitdaMargin(){ return this.ebitda / this.netSales * 100; }   // ~%6,6
   };
 
-  /* İlçe kira endeksi — 1.00 = şehir ortalaması. Göreli ticari cazibeyi
-     temsil eder; mutlak kira kaydırıcıdan verilir. */
-  const RENT_IDX = {
-    'Konak': 1.55, 'Karşıyaka': 1.45, 'Bornova': 1.20, 'Bayraklı': 1.25,
-    'Alsancak': 1.70, 'Buca': 1.00, 'Karabağlar': 0.95, 'Çiğli': 0.90,
-    'Gaziemir': 1.05, 'Balçova': 1.15, 'Narlıdere': 1.10, 'Güzelbahçe': 1.05,
-    'Menemen': 0.75, 'Torbalı': 0.75, 'Menderes': 0.75, 'Kemalpaşa': 0.70,
-    'Urla': 1.10, 'Çeşme': 1.35, 'Seferihisar': 0.85, 'Foça': 0.90,
-    'Aliağa': 0.80, 'Bergama': 0.65, 'Ödemiş': 0.65, 'Tire': 0.65, 'Dikili': 0.75
+  /* Rakip zincirlerin 2025 yayımlanmış rakamları.
+     Huff çekicilik katsayıları artık tahmin değil, mağaza başına yıllık
+     cirodan türetiliyor: gerçekleşen ciro, mağazanın çekim gücünün
+     doğrudan ölçüsüdür.
+       BİM   : 721 mlr ₺ / 14.473 mağaza  (ciro Mısır ve Fas'ı da içerir)
+       ŞOK   : 279 mlr ₺ / 11.074 mağaza  (KAP)
+       A101  : ~300 mlr ₺ / ~13.550 mağaza (ikincil kaynak, teyit edilemedi)
+       CRFSA : 83,6 mlr ₺ / ~1.250 mağaza (KAP; 2025'te 6,54 mlr ₺ zarar)
+     Not: A101'in sahibi Yeni Mağazacılık, 2025'te CarrefourSA'nın %89,28'ini
+     satın aldı; markalar ayrı yürüyor.                                     */
+  const CHAINS_FY2025 = {
+    migros:    { rev: 412.8e9, stores: 3662,  src: 'Entegre Faaliyet Raporu' },
+    carrefour: { rev:  83.6e9, stores: 1250,  src: 'KAP' },
+    bim:       { rev: 721.0e9, stores: 14473, src: 'ikincil kaynak' },
+    a101:      { rev: 300.0e9, stores: 13550, src: 'ikincil, teyitsiz' },
+    sok:       { rev: 279.0e9, stores: 11074, src: 'KAP' }
   };
+  /* Mağaza başına ciro → göreli çekicilik (Migros = 1.00).
+
+     YUMUŞATMA: ham oran kullanılamaz, çünkü ağ yoğunluğunu iki kez sayar.
+     BİM'in mağaza başına cirosu düşüktür çünkü 14.473 mağazası vardır ve
+     her birinin hizmet alanı küçüktür — ama Huff bu küçük alanı zaten
+     mesafe terimiyle hesaba katar. Ham oranı doğrudan çekicilik yapmak,
+     aynı etkiyi ikinci kez cezalandırır. Bu yüzden üs uygulanır:
+       0.0 = bütün zincirler eşit çekici (mesafe tek belirleyici)
+       1.0 = ham ciro oranı (ağ yoğunluğu iki kez sayılır)
+       0.5 = varsayılan, ikisinin geometrik ortası                        */
+  const ATTRACT_EXP = 0.5;
+  (function () {
+    const base = CHAINS_FY2025.migros.rev / CHAINS_FY2025.migros.stores;
+    for (const k in CHAINS_FY2025) {
+      const c2 = CHAINS_FY2025[k];
+      c2.revPerStore = c2.rev / c2.stores;
+      c2.ratio   = c2.revPerStore / base;
+      c2.attract = Math.pow(c2.ratio, ATTRACT_EXP);
+    }
+  })();
+
+  /* İlçe konum değeri endeksi — kira ve yerel harcama gücü vekili.
+     'veri' işaretli ilçeler kirametre.com'un ÖDENEN medyan kira/m²
+     verisinden türetildi (İzmir geneli 275 ₺/m² = 1.00):
+        Karşıyaka 297 · Konak 286 · Buca 267 · Bornova 263
+     Bu veri ağırlıklı olarak KONUT kirasıdır; mağaza kirası için
+     doğrudan kullanılmaz, ilçenin göreli konum değerini temsil eder.
+     Ölçülen fark (0,96–1,08) elle yapılan ilk tahminden (0,65–1,70)
+     çok daha dardır; 'tahmin' işaretli ilçeler bu gözleme göre
+     sıkıştırıldı: yeni = 1 + (eski − 1) × 0,35.                      */
+  const RENT_IDX = {
+    'Karşıyaka':   { v: 1.08, src: 'veri' },
+    'Konak':       { v: 1.04, src: 'veri' },
+    'Buca':        { v: 0.97, src: 'veri' },
+    'Bornova':     { v: 0.96, src: 'veri' },
+    'Alsancak':    { v: 1.25, src: 'tahmin' },
+    'Bayraklı':    { v: 1.09, src: 'tahmin' },
+    'Balçova':     { v: 1.05, src: 'tahmin' },
+    'Gaziemir':    { v: 1.02, src: 'tahmin' },
+    'Narlıdere':   { v: 1.04, src: 'tahmin' },
+    'Güzelbahçe':  { v: 1.02, src: 'tahmin' },
+    'Karabağlar':  { v: 0.98, src: 'tahmin' },
+    'Çiğli':       { v: 0.97, src: 'tahmin' },
+    'Urla':        { v: 1.04, src: 'tahmin' },
+    'Çeşme':       { v: 1.12, src: 'tahmin' },
+    'Foça':        { v: 0.97, src: 'tahmin' },
+    'Seferihisar': { v: 0.95, src: 'tahmin' },
+    'Menemen':     { v: 0.91, src: 'tahmin' },
+    'Torbalı':     { v: 0.91, src: 'tahmin' },
+    'Menderes':    { v: 0.91, src: 'tahmin' },
+    'Aliağa':      { v: 0.93, src: 'tahmin' },
+    'Kemalpaşa':   { v: 0.90, src: 'tahmin' },
+    'Dikili':      { v: 0.91, src: 'tahmin' },
+    'Bergama':     { v: 0.88, src: 'tahmin' },
+    'Ödemiş':      { v: 0.88, src: 'tahmin' },
+    'Tire':        { v: 0.88, src: 'tahmin' }
+  };
+  const rentIdx = d => (RENT_IDX[d] || { v: 1.0, src: 'varsayılan' });
+
 
   const CO2_PER_KM = 0.192;          // kg CO₂ / km, hafif ticari araç
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, MIGROS_FY2025, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, rentIdx, MIGROS_FY2025, CHAINS_FY2025, ATTRACT_EXP, CO2_PER_KM, GRID_KM };
 })();
