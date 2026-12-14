@@ -1,7 +1,7 @@
 # İZMİR GIS COMMAND
 ### Migros Ticaret A.Ş. — CBS Tabanlı Mağaza Yeri Planlama ve Teslimat Rotası Optimizasyonu
 
-MIS 4402 / GIS in Business · Yaşar Üniversitesi
+MIS 4412 / GIS in Business · Yaşar Üniversitesi
 Bora Kalfaoğlu · Kurthan Yıldırım · Kadir Berk Yörük
 
 Sunumdaki öneriyi çalışan bir karar destek sistemine dönüştüren tek sayfalık web uygulaması.
