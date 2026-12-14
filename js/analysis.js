@@ -58,12 +58,28 @@ window.ANALYSIS = (function () {
   }
 
   /* ── ızgarayı mağaza verisiyle besle ──────────────────────── */
-  let POIS = [], ALC = [], HOS = [], MAH = null, PAZAR = [];
+  let POIS = [], ALC = [], HOS = [], MAH = null, PAZAR = [], TRANSIT = [], PARK = [];
+  let SEGE_BY = {};
+  function nearestDistrictName(lat, lon) {
+    let best = null, bd = Infinity;
+    for (const d of C.DISTRICTS) {
+      const km = haversine([lat, lon], [d.lat, d.lon]);
+      if (km < bd) { bd = km; best = d.n; }
+    }
+    return best;
+  }
   function compute(stores) {
     if (!GRID) GRID = buildGrid();
     if (!PLACE_LIST) PLACE_LIST = (window.PLACES || []).slice();
-    if (!MAH) { MAH = window.IZ_MAHALLE || []; PAZAR = window.IZ_PAZAR || []; }
-    if (!POIS.length) POIS = allPoi();
+    if (!MAH) {
+      MAH = window.IZ_MAHALLE || []; PAZAR = window.IZ_PAZAR || [];
+      for (const s of (window.IZ_SEGE || [])) SEGE_BY[s.n] = s.score;
+    }
+    if (!POIS.length) {
+      POIS = allPoi();
+      TRANSIT = (window.POI || {}).transit || [];
+      PARK = (window.POI || {}).parking || [];
+    }
     if (!ALC.length) { ALC = (window.POI || {}).alcohol || []; HOS = (window.POI || {}).hosp || []; }
     const mig  = stores.filter(s => s.chain === 'migros');
     const comp = stores.filter(s => s.chain !== 'migros');
@@ -150,6 +166,44 @@ window.ANALYSIS = (function () {
       }
       c.pazar = pz;
 
+      /* ── Yeni değişkenler: hepsi ölçülmüş veriden ──
+         Erişilebilirlik artık perakende yoğunluğu vekili değil, GERÇEK
+         toplu taşıma durağı ve otopark yoğunluğu. Bu, eski modeldeki
+         "rekabet" ile "erişilebilirlik" arasındaki örtüşmeyi de bitirir. */
+      let tr = 0, pk = 0;
+      for (const q of TRANSIT) {
+        if (Math.abs(q[0] - c.lat) > 0.010 || Math.abs(q[1] - c.lon) > 0.013) continue;
+        const d = haversine(p, q);
+        if (d < 0.9) tr += 1;
+      }
+      for (const q of PARK) {
+        if (Math.abs(q[0] - c.lat) > 0.012 || Math.abs(q[1] - c.lon) > 0.016) continue;
+        const d = haversine(p, q);
+        if (d < 1.1) pk += 1;
+      }
+      c.transit = tr; c.park = pk;
+
+      /* Hane yoğunluğu ve harcama gücü — İZSU konut aboneliği verisinden.
+         Abone adedi = hane sayısı; hane başına tüketim refah vekilidir
+         (büyük konut, bahçe, havuz daha çok su demektir).
+         Dağılım çok çarpık olduğundan logaritmik alınır. */
+      let hane = 0, afl = 0, aw = 0;
+      for (const m of MAH) {
+        if (Math.abs(m.lat - c.lat) > 0.022 || Math.abs(m.lon - c.lon) > 0.028) continue;
+        const d = haversine(p, [m.lat, m.lon]);
+        if (d > 2.2) continue;
+        const k = Math.exp(-(d * d) / SIG2);
+        if (m.h) hane += m.h * k;
+        if (m.w) { afl += Math.log1p(m.w) * k; aw += k; }
+      }
+      c.hane = hane;
+      c.afflu = aw ? afl / aw : 0;
+
+      /* SEGE-2022 ilçe sosyo-ekonomik gelişmişlik endeksi (resmî).
+         İlçe düzeyinde harcama gücü; mahalle düzeyindeki su tüketimi
+         ile birlikte "yerel harcama gücü" bileşenini oluşturur. */
+      c.sege = SEGE_BY[nearestDistrictName(c.lat, c.lon)] ?? 0;
+
       // en yakın mahalle — önce resmî mahalle listesi
       if (MAH && MAH.length) {
         let bm = null, bd = Infinity;
@@ -181,6 +235,13 @@ window.ANALYSIS = (function () {
     const mAccC = q(land.map(c => c.accC), .98) || 1;
     const mAlc = q(land.map(c => c.alc), .95) || 1;
     const mHos = q(land.map(c => c.hos), .95) || 1;
+    const mTr = q(land.map(c => c.transit), .95) || 1;
+    const mPk = q(land.map(c => c.park), .95) || 1;
+    const mHane = q(land.map(c => c.hane), .98) || 1;
+    const aflV = land.map(c => c.afflu).filter(v => v > 0);
+    const aLo = aflV.length ? q(aflV, .05) : 0, aHi = aflV.length ? q(aflV, .95) : 1;
+    const sgV = land.map(c => c.sege);
+    const sLo = Math.min(...sgV), sHi = Math.max(...sgV);
 
     for (const c of GRID) {
       c.nPop = Math.min(1, c.pop / mPop);
@@ -189,6 +250,15 @@ window.ANALYSIS = (function () {
       c.nAccC = Math.min(1, c.accC / mAccC);
       // %70 alkol mekânı + %30 yeme-içme yoğunluğu
       c.wideIdx = Math.min(1, 0.7 * (c.alc / mAlc) + 0.3 * (c.hos / mHos));
+      c.nTransit = Math.min(1, c.transit / mTr);
+      c.nPark    = Math.min(1, c.park / mPk);
+      c.nHane    = Math.min(1, c.hane / mHane);
+      c.nAfflu   = aHi > aLo ? Math.max(0, Math.min(1, (c.afflu - aLo) / (aHi - aLo))) : 0.5;
+      c.nPazar   = c.pazar || 0;
+      c.nSege    = sHi > sLo ? (c.sege - sLo) / (sHi - sLo) : 0.5;
+      /* Yerel harcama gücü: ilçe SEGE'si (%50) + mahalle su tüketimi (%50).
+         Biri resmî ilçe endeksi, diğeri mahalle düzeyinde ölçüm. */
+      c.nSpend   = 0.5 * c.nSege + 0.5 * c.nAfflu;
       // 1.2 km'den yakın mevcut Migros → yamyamlaşma riski
       c.nCan = Math.exp(-(c.dMig * c.dMig) / (2 * 1.2 * 1.2));
     }

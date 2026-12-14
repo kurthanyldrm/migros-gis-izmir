@@ -92,13 +92,26 @@ def main():
     except Exception as e:
         print("bina sayıları okunamadı:", e)
 
+    # 3b · su aboneliği: hane sayısı ve hane başına tüketim (refah vekili)
+    su = {}
+    try:
+        raw = json.load(open(D + "su_ozet.json", encoding="utf-8"))
+        for k, v in raw.items():
+            a, b = k.split("|")
+            su[(a, b)] = v
+        print(f"su verisi mahalle   : {len(su):5d}")
+    except Exception as e:
+        print("su verisi yok:", e)
+
     # 4 · birleştir
     out, miss_c, miss_p = [], [], []
     for k, p in pop.items():
         if k in coord:
             lat, lon, ilce, mah = coord[k]
+            sv = su.get(k) or {}
             out.append({"n": tr_title(mah), "d": tr_title(ilce), "p": p,
-                        "lat": lat, "lon": lon, "b": bina.get(k)})
+                        "lat": lat, "lon": lon, "b": bina.get(k),
+                        "h": sv.get("hane"), "w": sv.get("tuk")})
         else:
             miss_c.append(k)
     for k in coord:
@@ -130,6 +143,16 @@ def main():
         pazar.append({"n": (r.get("ADI") or "").strip(), "d": tr_title((r.get("ILCE") or "").strip()),
                       "lat": round(lat, 5), "lon": round(lon, 5), "g": gun})
     print(f"semt pazarı         : {len(pazar):5d}")
+    withH = sum(1 for o in out if o.get("h"))
+    print(f"hane verisi eşleşen : {withH:5d} / {len(out)}")
+
+    # 6 · SEGE-2022 ilçe sosyo-ekonomik gelişmişlik endeksi
+    sege = []
+    try:
+        sege = json.load(open(D + "sege.json", encoding="utf-8"))
+        print(f"SEGE ilçe           : {len(sege):5d}")
+    except Exception as e:
+        print("SEGE yok:", e)
 
     with open("js/izmir-data.js", "w", encoding="utf-8") as f:
         f.write("// İzmir Büyükşehir Belediyesi Açık Veri Portalı (acikveri.bizizmir.com)\n")
@@ -138,6 +161,9 @@ def main():
         f.write("// Semt pazarları: 'Semt Pazar Yerleri'\n")
         f.write(f"window.IZ_MAHALLE = {json.dumps(out, ensure_ascii=False, separators=(',', ':'))};\n")
         f.write(f"window.IZ_PAZAR = {json.dumps(pazar, ensure_ascii=False, separators=(',', ':'))};\n")
+        f.write("// SEGE-2022: Sanayi ve Teknoloji Bakanlığı, İlçelerin Sosyo-Ekonomik\n")
+        f.write("// Gelişmişlik Sıralaması 2022 — ilçe bazlı resmî endeks.\n")
+        f.write(f"window.IZ_SEGE = {json.dumps(sege, ensure_ascii=False, separators=(',', ':'))};\n")
         f.write(f"window.IZ_META = {json.dumps({'matched': len(out), 'pop': matched, 'coverage': round(matched / total * 100, 1), 'pazar': len(pazar)}, ensure_ascii=False)};\n")
     print("\njs/izmir-data.js yazıldı")
 

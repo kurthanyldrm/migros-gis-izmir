@@ -128,9 +128,28 @@ window.MODELS = (function () {
 
   /* Ağırlıklar işaretli olabilir: kalibrasyon, bir kriterin yönünü de
      veriden öğrenir. Normalizasyon mutlak değer toplamıyla yapılır. */
+  /* Doğrulama ve kalibrasyonda kullanılan değişken seti.
+     Hepsi ölçülmüş veriden gelir; ağırlıkları veriden öğrenilir.      */
+  const VARS = [
+    ['pop',     'Nüfus yoğunluğu',       c => c.nPop],
+    ['hane',    'Hane yoğunluğu',        c => c.nHane ?? 0],
+    ['comp',    'Rekabetten uzaklık',    c => 1 - c.nComp],
+    ['transit', 'Toplu taşıma erişimi',  c => c.nTransit ?? 0],
+    ['park',    'Otopark erişimi',       c => c.nPark ?? 0],
+    ['spend',   'Harcama gücü',          c => c.nSpend ?? 0.5],
+    ['wide',    'Geniş sepet talebi',    c => c.wideIdx ?? 0],
+    ['pazar',   'Semt pazarı yakınlığı', c => c.nPazar ?? 0],
+    ['acc',     'Ticari yoğunluk',       c => c.nAccC]
+  ];
+
   function vScore(c, w) {
-    const t = (Math.abs(w.pop) + Math.abs(w.comp) + Math.abs(w.acc)) || 1;
-    return (w.pop * c.nPop + w.comp * (1 - c.nComp) + w.acc * c.nAccC) / t;
+    let s = 0, t = 0;
+    for (const [k, , get] of VARS) {
+      const wk = w[k];
+      if (!wk) continue;
+      s += wk * get(c); t += Math.abs(wk);
+    }
+    return t ? s / t : 0;
   }
 
   // Mağaza hücreleri bir kez bulunur, sonraki çağrılar için saklanır
@@ -175,11 +194,9 @@ window.MODELS = (function () {
     const auc = aucOf(sScores, bScores);
 
     // tek tek kriterlerin açıklayıcılığı
-    const solo = {
-      pop:  aucOf(cl.store.map(c => c.nPop),      cl.bg.map(c => c.nPop)),
-      comp: aucOf(cl.store.map(c => 1 - c.nComp), cl.bg.map(c => 1 - c.nComp)),
-      acc:  aucOf(cl.store.map(c => c.nAccC),     cl.bg.map(c => c.nAccC))
-    };
+    const solo = {};
+    for (const [k, label, get] of VARS)
+      solo[k] = { label, auc: aucOf(cl.store.map(get), cl.bg.map(get)) };
 
     const sorted = [...bScores].sort((a, b) => a - b);
     const cut = sorted[Math.floor(sorted.length * 0.80)];
@@ -224,23 +241,22 @@ window.MODELS = (function () {
       const step = () => {
         const until = Math.min(iters, i + 25);
         for (; i < until; i++) {
-          const w = {
-            pop:  Math.random(),                       // nüfus daima pozitif
-            comp: Math.random() * 2 - 1,               // işaret serbest
-            acc:  Math.random() * 2 - 1
-          };
+          // nüfus pozitif kabul edilir, diğerlerinin yönü veriden öğrenilir
+          const w = { pop: Math.random() };
+          for (const [k] of VARS) if (k !== 'pop') w[k] = Math.random() * 2 - 1;
           const auc = aucOf(sCache.map(c => vScore(c, w)), bCache.map(c => vScore(c, w)));
           if (!best || auc > best.auc) best = { w, auc };
         }
         onProgress && onProgress(i / iters);
         if (i < iters) setTimeout(step, 0);
         else {
-          const t = Math.abs(best.w.pop) + Math.abs(best.w.comp) + Math.abs(best.w.acc);
+          let t = 0;
+          for (const [k] of VARS) t += Math.abs(best.w[k] || 0);
+          t = t || 1;
+          const pct = {};
+          for (const [k, label] of VARS) pct[k] = { label, v: (best.w[k] || 0) / t * 100 };
           resolve({
-            weights: best.w, auc: best.auc,
-            pct: { pop:  best.w.pop / t * 100,
-                   comp: best.w.comp / t * 100,
-                   acc:  best.w.acc / t * 100 },
+            weights: best.w, auc: best.auc, pct,
             baseline: base ? base.auc : null,
             full: validate(stores, best.w, cl),
             iters
@@ -670,7 +686,7 @@ window.MODELS = (function () {
 
   const resetScale = () => { PEOPLE_SCALE = null; SINK = null; SINK_KEY = ''; };
 
-  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, validate, calibrate, vScore, aucOf,
+  return { huff, attractiveness, FULL_RANGE, otherPctOf, sinkFor, VARS, validate, calibrate, vScore, aucOf,
            sensitivity, scenario, fleet,
            appraise, appraiseAll, finSensitivity, optimalArea, peopleScale, resetScale };
 })();

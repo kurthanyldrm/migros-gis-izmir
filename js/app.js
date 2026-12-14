@@ -451,18 +451,19 @@
       <div class="val-leg"><i style="background:#FF6B1A"></i>gerçek mağaza hücreleri (${r.n})
         <i style="background:#2d4357"></i>boş hücreler (${r.nBg})</div>
       <div class="solo">
-        <div class="solo-h">Kriterlerin tek başına açıklayıcılığı (AUC)</div>
-        ${soloRow('Nüfus potansiyeli', r.solo.pop)}
-        ${soloRow('Rekabetten uzaklık', r.solo.comp)}
-        ${soloRow('Erişilebilirlik', r.solo.acc)}
+        <div class="solo-h">Her değişkenin tek başına açıklayıcılığı (AUC)</div>
+        ${Object.values(r.solo).sort((x, y) => Math.abs(y.auc - .5) - Math.abs(x.auc - .5))
+            .map(s => soloRow(s.label, s.auc)).join('')}
       </div>
       <div class="kpi-mini">
         ilk %20'lik dilimde <b>${r.inTop}/${r.n}</b> mağaza
         (%${(r.topPct * 100).toFixed(0)}) · rastgelede beklenen %20
       </div>` + (calInfo || '');
+    const strongest = Object.values(r.solo)
+      .sort((x, y) => Math.abs(y.auc - .5) - Math.abs(x.auc - .5)).slice(0, 3)
+      .map(s => `${s.label} ${s.auc.toFixed(2)}`).join(' · ');
     U.log(`model doğrulama: AUC <b>${r.auc.toFixed(3)}</b> (${verdict[0]}) · ` +
-          `tek başına: nüfus ${r.solo.pop.toFixed(2)} · rekabet ${r.solo.comp.toFixed(2)} · ` +
-          `erişim ${r.solo.acc.toFixed(2)} · ilk %20'de ${r.inTop}/${r.n}`, verdict[1]);
+          `en açıklayıcı: ${strongest} · ilk %20'de ${r.inTop}/${r.n}`, verdict[1]);
   }
 
   /* ── grafikler ──────────────────────────────────────────
@@ -580,10 +581,10 @@
     if (!r) return U.log('kalibrasyon başarısız', 'er');
 
     const sign = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0);
-    const compDir = r.pct.comp >= 0
+    const list = Object.values(r.pct).sort((x, y) => Math.abs(y.v) - Math.abs(x.v));
+    const compDir = r.pct.comp.v >= 0
       ? 'rakipten <b>uzak durmak</b> lehine'
       : 'rakibin <b>yanında olmak</b> lehine — ticari aglomerasyon';
-    const accDir = r.pct.acc >= 0 ? 'ticari yoğunluk <b>olumlu</b>' : 'ticari yoğunluk <b>olumsuz</b>';
 
     const info = `
       <div class="cal-box">
@@ -591,19 +592,20 @@
         <p class="val-x">${r.iters} rastgele ağırlık kombinasyonu denendi. Elle seçilen
           ağırlıkların AUC'si <u>${r.baseline.toFixed(3)}</u> iken, veriye en iyi uyan
           kombinasyon <b>${r.auc.toFixed(3)}</b>.</p>
-        <div class="cal-w">
-          <span>nüfus <b>${sign(r.pct.pop)}</b></span>
-          <span>rekabet <b>${sign(r.pct.comp)}</b></span>
-          <span>erişim <b>${sign(r.pct.acc)}</b></span>
+        <div class="cal-list">
+          ${list.map(x => `<div class="cal-r"><span>${x.label}</span>
+             <i><b class="${x.v >= 0 ? '' : 'neg'}"
+                style="width:${Math.min(100, Math.abs(x.v) * 3.2).toFixed(0)}%"></b></i>
+             <u class="${x.v >= 0 ? '' : 'neg'}">${sign(x.v)}</u></div>`).join('')}
         </div>
-        <p class="val-x">Model, Migros'un gerçek yerleşimini açıklarken rekabet terimini
-          ${compDir}, ${accDir} buluyor.</p>
+        <p class="val-x">Ağırlıklar elle seçilmedi; Migros'un gerçek yerleşimini en iyi
+          açıklayan kombinasyon arandı. İşaretler de serbest bırakıldı, yani her
+          kriterin yönü veriden öğrenildi. Model rekabet terimini ${compDir} buluyor.</p>
       </div>`;
 
     runValidation(r.full, info);
     U.log(`kalibrasyon tamam · AUC ${r.baseline.toFixed(3)} → <b>${r.auc.toFixed(3)}</b> · ` +
-          `ağırlıklar nüfus ${sign(r.pct.pop)} / rekabet ${sign(r.pct.comp)} / ` +
-          `erişim ${sign(r.pct.acc)}`, 'ok');
+          `en güçlü: ${list.slice(0, 3).map(x => x.label + ' ' + sign(x.v)).join(' · ')}`, 'ok');
   }
 
   /* ═══════════ 06 · HUFF ═══════════ */
