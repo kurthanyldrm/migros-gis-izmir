@@ -158,6 +158,19 @@ window.CFG = (function () {
   ];
   const formatFor = m2 => FORMATS.find(f => m2 <= f.max) || FORMATS[FORMATS.length - 1];
 
+  /* Mevcut mağazanın formatı yalnızca ADINDAN okunabiliyor. OSM'de
+     109 Migros'un 94'ü düz "Migros" olarak kayıtlı; o mağazalar için
+     format bilinmiyor ve tahmin edilmiyor. */
+  function formatOfName(name) {
+    const x = (name || '').toLowerCase();
+    if (/macrocenter|maccenter/.test(x)) return 'Macrocenter';
+    if (/\bmmm\b/.test(x)) return 'MMM';
+    if (/\bmm\b/.test(x)) return 'MM';
+    if (/jet/.test(x)) return 'Jet';
+    if (/^m\s+migros|\bm\s+migros/.test(x)) return 'M';
+    return null;
+  }
+
   /* Rakip zincirlerin 2025 yayımlanmış rakamları.
      Huff çekicilik katsayıları artık tahmin değil, mağaza başına yıllık
      cirodan türetiliyor: gerçekleşen ciro, mağazanın çekim gücünün
@@ -239,5 +252,5 @@ window.CFG = (function () {
   const GRID_KM    = 1.0;            // analiz hücre boyu
 
   return { CORE, WIDE, DISTRICTS, DCS, CHAINS, OVERPASS, OSRM, METEO,
-           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, rentIdx, MIGROS_FY2025, CHAINS_FY2025, ATTRACT_EXP, FORMATS, formatFor, CO2_PER_KM, GRID_KM };
+           CENTER, TRAFFIC, DEMAND, FIN, RENT_IDX, rentIdx, MIGROS_FY2025, CHAINS_FY2025, ATTRACT_EXP, FORMATS, formatFor, formatOfName, CO2_PER_KM, GRID_KM };
 })();

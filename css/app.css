@@ -928,3 +928,58 @@ body.present .legend .lg-t{font-size:13.5px}
 /* marka işaretleri */
 .chip{display:inline-flex;align-items:center;gap:0;font-size:11.5px;font-weight:700;
   padding:3px 8px;border-radius:3px;letter-spacing:.01em;white-space:nowrap}
+/* format rozetleri ve marka çipleri */
+.fmt-badge{background:rgba(11,14,19,.9)!important;border:1px solid var(--brand-sub)!important;
+  color:var(--brand)!important;font-size:11px!important;font-weight:700;padding:1px 5px!important;
+  border-radius:3px!important;box-shadow:none!important;white-space:nowrap}
+.fmt-badge::before{display:none!important}
+body.far .fmt-badge{display:none}
+.bar-r .bn .chip{font-size:10.5px;padding:2px 6px}
+.cmp-n .chip{font-size:11px;padding:2px 7px}
+
+/* ═══ mobil ═══ */
+@media (max-width:860px){
+  :root{--tb:52px}
+  #topbar{padding:0 10px;gap:8px}
+  .tb-name strong{font-size:12.5px} .tb-name small{display:none}
+  .tb-status{display:none}
+  .tb-btn{padding:6px 10px;font-size:12px}
+
+  #left,#right{width:min(94vw,420px);box-shadow:0 0 50px rgba(0,0,0,.7);z-index:1180}
+  #mapwrap{left:0!important;right:0!important}
+  .pt{width:40px;height:40px;top:auto;bottom:18px;border-radius:50%;
+    display:grid;place-items:center;font-size:17px;z-index:1190;
+    background:var(--brand);color:#160800;border:0;box-shadow:0 3px 14px rgba(0,0,0,.5)}
+  .pt-l{left:14px} .pt-r{right:14px}
+  .pt-l.off,.pt-r.off{left:auto;right:auto}
+  .pt-l.off{left:14px} .pt-r.off{right:14px}
+
+  .mapbar{top:8px;left:8px;right:8px}
+  .mv{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr}
+  .mv-b{min-height:40px;font-size:12px;padding:0 6px;border-bottom:1px solid var(--line2)}
+  .maptitle{display:none}
+  .legend{left:8px;right:8px;width:auto;bottom:72px}
+  .map-hud{left:8px;bottom:8px}
+  .hud-src,.hud-scale,.hud-coord{display:none}
+  .hud-btn{min-height:34px}
+
+  .insp-h{padding:12px}
+  .ib{padding:12px}
+  .ib-big b{font-size:19px}
+  .rec-pct b{font-size:38px}
+  .rec-loc{font-size:21px}
+  .rec-kpis{grid-template-columns:1fr 1fr}
+  .task{padding:12px}
+  .drawer>summary{min-height:48px;font-size:13.5px}
+  .sldrow{grid-template-columns:1fr}
+  .dtab td:nth-child(3){display:none}
+  .modal{padding:0}
+  .modal-box{max-height:100vh;border-radius:0;border:0}
+}
+@media (max-width:420px){
+  .mv{grid-template-columns:1fr 1fr}
+  .boot-title{font-size:21px}
+  .boot-inner{width:92vw}
+  .rec-kpis{grid-template-columns:1fr}
+  .ib-big{grid-template-columns:1fr}
+}

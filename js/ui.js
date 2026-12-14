@@ -62,7 +62,7 @@ window.UI = (function () {
     $('#chain-bars').innerHTML = Object.keys(C)
       .filter(k => cnt[k])
       .sort((a, b) => cnt[b] - cnt[a])
-      .map(k => `<div class="bar-r"><span class="bn">${C[k].label}</span>
+      .map(k => `<div class="bar-r"><span class="bn"><b class="chip" style="background:${C[k].color};color:${C[k].ink || '#fff'}">${C[k].short || C[k].label}</b></span>
         <span class="bt"><i style="--c:${C[k].color};width:${cnt[k] / max * 100}%"></i></span>
         <span class="bv">${cnt[k]}</span></div>`).join('');
 

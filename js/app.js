@@ -42,7 +42,10 @@
 
     map.on('mousemove', e =>
       $('#hud-coord').textContent = `${e.latlng.lat.toFixed(4)} N · ${e.latlng.lng.toFixed(4)} E`);
-    map.on('zoomend', () => $('#hud-zoom').textContent = 'z' + map.getZoom());
+    map.on('zoomend', () => {
+      $('#hud-zoom').textContent = 'z' + map.getZoom();
+      document.body.classList.toggle('far', map.getZoom() < 13);
+    });
     map.on('click', e => handleClick(e.latlng));
   }
 
@@ -201,6 +204,11 @@
          <div class="pp-r"><span>konum</span><b>${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}</b></div>
          <div class="pp-r"><span>kaynak</span><b>OSM ${s.id}</b></div>`,
         own ? (ll) => clickMode === 'iso' ? runIsochrone(s) : handleClick(ll) : null);
+      if (own) {
+        const f = C.formatOfName(s.name);
+        if (f) mk.bindTooltip(f, { permanent: true, direction: 'right',
+                                   className: 'fmt-badge', offset: [6, 0] });
+      }
       mk.addTo(own ? L_.migros : L_.comp);
       if (!own) heatPts.push([s.lat, s.lon, .85]);
     }
@@ -762,7 +770,7 @@
       const cc = C.CHAINS[c.chain] || { label: c.chain, color: '#7E8894' };
       const d = ref ? (c.share - (ref.find(x => x.chain === c.chain)?.share || 0)) * 100 : null;
       return `<div class="cmp-r">
-        <span class="cmp-n"><i style="background:${cc.color}"></i>${cc.label}</span>
+        <span class="cmp-n"><b class="chip" style="background:${cc.color};color:${cc.ink || '#fff'}">${cc.short || cc.label}</b></span>
         <span class="cmp-t"><b style="width:${(c.share * 100).toFixed(1)}%;
           background:${cc.color}"></b></span>
         <span class="cmp-v">%${(c.share * 100).toFixed(1)}</span>
@@ -791,14 +799,14 @@
     $('#comp-out').hidden = false;
     $('#comp-out').innerHTML = `
       <div class="cmp-hero">
-        <div><b>%${(mB.share * 100).toFixed(1)}</b><span>temel sepet payı</span></div>
+        <div><b>%${(mB.share * 100).toFixed(1)}</b><span>tüm zincirlere karşı</span></div>
         <div class="cmp-arrow">→</div>
-        <div><b class="ok">%${(mS.share * 100).toFixed(1)}</b><span>birleşik pay</span></div>
+        <div><b class="ok">%${(mS.share * 100).toFixed(1)}</b><span>alkol ve geniş ürün dahil</span></div>
         <div class="cmp-lift ok">+${lift.toFixed(1)} puan</div>
       </div>
-      <div class="fin-sec">Temel sepet · herkes rakip</div>
+      <div class="fin-sec">Tüm zincirler rakip</div>
       ${basic.chains.map(c => bar(c)).join('')}
-      <div class="fin-sec">Birleşik · sepet ağırlıklı</div>
+      <div class="fin-sec">Alkol ve geniş ürün dahil</div>
       ${seg.chains.map(c => bar(c, basic.chains)).join('')}`;
 
     U.log(`rakip konumlandırma: temel sepet payı <b>%${(mB.share * 100).toFixed(1)}</b> → ` +
@@ -1506,10 +1514,10 @@
     $('#btn-scn').onclick = () => {
       const on = clickMode !== 'scenario';
       clickMode = on ? 'scenario' : 'order';
-      $('#btn-scn').textContent = on ? 'Mağaza açma modu — AÇIK' : 'Mağaza açma modu — kapalı';
+      $('#btn-scn').textContent = on ? 'Deneme mağazası: haritaya tıklayın' : 'Haritaya deneme mağazası koy';
       $('#btn-scn').classList.toggle('live', on);
       const sh = $o('#scn-hint'); if (sh) sh.hidden = !on;
-      if (on) { $('#btn-iso').classList.remove('live'); $('#btn-iso').textContent = 'İzokron modu — kapalı'; const x = $o('#iso-hint'); if (x) x.hidden = true; }
+      if (on) { $('#btn-iso').classList.remove('live'); $('#btn-iso').textContent = 'Erişim alanını göster'; const x = $o('#iso-hint'); if (x) x.hidden = true; }
       showTip(on ? 'haritaya tıkla → oraya sanal Migros aç' : 'haritaya tıkla → sipariş oluştur', on);
     };
     $('#btn-scn-clear').onclick = clearScenario;
@@ -1522,10 +1530,10 @@
     $('#btn-iso').onclick = () => {
       const on = clickMode !== 'iso';
       clickMode = on ? 'iso' : 'order';
-      $('#btn-iso').textContent = on ? 'İzokron modu — AÇIK' : 'İzokron modu — kapalı';
+      $('#btn-iso').textContent = on ? 'Bir Migros mağazasına tıklayın' : 'Erişim alanını göster';
       $('#btn-iso').classList.toggle('live', on);
       const ih = $o('#iso-hint'); if (ih) ih.hidden = !on;
-      if (on) { $('#btn-scn').classList.remove('live'); $('#btn-scn').textContent = 'Mağaza açma modu — kapalı'; const x = $o('#scn-hint'); if (x) x.hidden = true; }
+      if (on) { $('#btn-scn').classList.remove('live'); $('#btn-scn').textContent = 'Haritaya deneme mağazası koy'; const x = $o('#scn-hint'); if (x) x.hidden = true; }
       showTip(on ? 'bir Migros mağazasına tıkla → 5/10/15 dk erişim alanı' : 'haritaya tıkla → sipariş oluştur', on);
     };
     $('#btn-iso-clear').onclick = () => {
@@ -1598,6 +1606,9 @@
     $('#dq').innerHTML =
       row('Mahalle nüfusu', NUM(meta.pop || 0), `${meta.matched || 0} mahalle · kapsama %${meta.coverage || 0}`) +
       row('Perakende noktası', STORES.length, `${mig} Migros · ${STORES.length - mig} rakip`) +
+      row('Formatı bilinen Migros',
+          STORES.filter(s => s.chain === 'migros' && C.formatOfName(s.name)).length + ' / ' + mig,
+          'OSM kaydında format yazanlar') +
       row('POI yoğunluk verisi', NUM(poi), 'durak, otopark, okul, eczane, alkol…') +
       row('Semt pazarı', (AN.pazar ? AN.pazar().length : 0), 'İZBB açık verisi') +
       row('Finansal çapa', NUM(M.revPerStore / 1e6) + ' mn ₺', 'Migros 2025 raporu · mağaza başına');
