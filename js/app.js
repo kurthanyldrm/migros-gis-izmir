@@ -73,6 +73,15 @@
     layer.on('click', e => {
       L.DomEvent.stopPropagation(e);
       if (clickMode === 'order') {
+        /* Analiz yüzeyleri (uygunluk, pazar payı, baskın zincir, hizmet
+           açığı) dikdörtgen hücrelerden oluşur ve bütün haritayı kaplar.
+           Kendi balonlarını açtıklarında tıklamayı yutuyorlardı: analizden
+           sonra haritada nereye tıklanırsa tıklansın küçük bir balon
+           çıkıyor, sağ panel ilk adayda takılı kalıyordu.
+           Artık tıklamayı ana işleyiciye devrediyorlar: mağazaysa mağaza
+           raporu, boş noktaysa oraya açmanın analizi panele gelir.
+           Hücrenin değişkenleri panelde ayrıca gösteriliyor. */
+        if (layer instanceof L.Rectangle) { handleClick(e.latlng); return; }
         L.popup().setLatLng(e.latlng).setContent(html).openOn(map);
       } else if (altHandler) {
         altHandler(e.latlng);
@@ -140,7 +149,7 @@
       icon: L.divIcon({ className: '', iconSize: [26, 26],
         html: '<div class="pin-point"></div>' }), zIndexOffset: 1000
     }).addTo(map);
-    showAdHoc({ r, s });
+    showAdHoc({ r, s, cell });
     openRight();
   }
 
@@ -1810,13 +1819,33 @@
       </div>`;
   }
 
+  /* Hücrenin ham değişkenleri — eskiden haritada balonda gösteriliyordu */
+  function cellCard(c) {
+    if (!c) return '';
+    const pct = v => v == null ? '—' : '%' + Math.round(v * 100);
+    return `
+      <div class="ib">
+        <div class="ib-t">SAHA DEĞİŞKENLERİ</div>
+        ${ibRow('Uygunluk skoru', c.score == null ? '—' : Math.round(c.score * 100) + ' / 100')}
+        ${ibRow('Çevre nüfus (1 km²)', NUM(c.pop || 0))}
+        ${ibRow('Nüfus yoğunluğu', pct(c.nPop))}
+        ${ibRow('Ticari yoğunluk', pct(c.nAccC))}
+        ${ibRow('Merkezîlik (giyim/AVM)', pct(c.nFashion))}
+        ${ibRow('Otopark erişimi', pct(c.nPark))}
+        ${ibRow('Toplu taşıma erişimi', pct(c.nTransit))}
+        ${ibRow('Rakip yoğunluğu', pct(c.nComp))}
+        ${ibRow('En yakın Migros', c.dMig == null ? '—' : c.dMig.toFixed(2) + ' km')}
+        ${ibRow('Buradaki Migros payı', c.huff == null ? '—' : '%' + (c.huff * 100).toFixed(1))}
+      </div>`;
+  }
+
   /* Haritada tıklanan nokta */
   function showAdHoc(x) {
     const r = x.r;
     inspHead(placeName(r.site) || 'Seçilen nokta',
              `${r.district} · ${r.site.lat.toFixed(4)}, ${r.site.lon.toFixed(4)}`,
              ['BURAYA AÇARSAK', 'q']);
-    $('#insp-body').innerHTML = siteCard(r, x.s);
+    $('#insp-body').innerHTML = siteCard(r, x.s) + cellCard(x.cell);
   }
 
   /* Mevcut Migros mağazası */
