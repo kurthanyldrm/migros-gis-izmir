@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 ofm.json
 tj.json
+data/izmir/su_tuketimi.csv
