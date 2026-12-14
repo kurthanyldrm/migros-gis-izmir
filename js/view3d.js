@@ -37,27 +37,28 @@ window.VIEW3D = (function () {
     // ── yükseltilmiş binalar ──
     map.addLayer({
       id: '3d-buildings', source: 'openmaptiles', 'source-layer': 'building',
-      type: 'fill-extrusion', minzoom: 13,
+      type: 'fill-extrusion', minzoom: 14,
       paint: {
         'fill-extrusion-color': [
           'interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6],
-          0, '#16202c', 30, '#1d2d3e', 80, '#27405a'
+          0, '#36506B', 20, '#44627F', 50, '#577896', 100, '#6B8DAC'
         ],
         'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
         'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-        'fill-extrusion-opacity': 0.82
+        'fill-extrusion-opacity': 1
       }
     });
 
     // ── analiz yüzeyi: veri sütunları ──
+    /* Analiz yüzeyi 3D'de SÜTUN DEĞİL, zemine boyanır. Sütun olarak
+       çizildiğinde 1.500 m'lik bloklar 30 m'lik binaları eziyor ve
+       şehir görünmüyordu. Yükseklik binalara, renk analize ait. */
     map.addSource('surface', { type: 'geojson', data: EMPTY });
     map.addLayer({
-      id: 'surface-ext', source: 'surface', type: 'fill-extrusion',
+      id: 'surface-fill', source: 'surface', type: 'fill',
       paint: {
-        'fill-extrusion-color': ['get', 'color'],
-        'fill-extrusion-height': ['get', 'h'],
-        'fill-extrusion-base': 0,
-        'fill-extrusion-opacity': 0.55
+        'fill-color': ['get', 'color'],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.52, 14, 0.38, 16.5, 0.14]
       }
     });
 
@@ -133,6 +134,24 @@ window.VIEW3D = (function () {
     });
 
     // ── sanal (senaryo) mağazalar ──
+    map.addSource('cands', { type: 'geojson', data: EMPTY });
+    map.addLayer({
+      id: 'cands-col', source: 'cands', type: 'fill-extrusion',
+      paint: {
+        'fill-extrusion-color': '#F36B21',
+        'fill-extrusion-height': ['get', 'h'],
+        'fill-extrusion-base': 0,
+        'fill-extrusion-opacity': 0.9
+      }
+    });
+    map.addLayer({
+      id: 'cands-label', source: 'cands', type: 'symbol',
+      layout: { 'text-field': ['get', 'label'], 'text-size': 14,
+                'text-offset': [0, -1.6], 'text-font': ['Noto Sans Bold'],
+                'text-allow-overlap': true },
+      paint: { 'text-color': '#FFD9BC', 'text-halo-color': '#0B0E13', 'text-halo-width': 1.6 }
+    });
+
     map.addSource('virtual', { type: 'geojson', data: EMPTY });
     map.addLayer({
       id: 'virtual-pillar', source: 'virtual', type: 'circle',
@@ -169,7 +188,7 @@ window.VIEW3D = (function () {
   }
 
   /* cells: {bounds, value 0–1}; maxH metre cinsinden sütun yüksekliği */
-  function setSurface(cells, ramp, maxH = 1400) {
+  function setSurface(cells, ramp) {
     if (!ready) return;
     src('surface').setData({
       type: 'FeatureCollection',
@@ -178,7 +197,7 @@ window.VIEW3D = (function () {
         return {
           type: 'Feature',
           geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] },
-          properties: { h: Math.max(12, c.value * maxH), color: ramp(c.value) }
+          properties: { color: ramp(c.value) }
         };
       })
     });
@@ -188,6 +207,23 @@ window.VIEW3D = (function () {
   function setIso(features) {
     if (!ready) return;
     src('iso').setData({ type: 'FeatureCollection', features: features || [] });
+  }
+
+  /* Aday sahalar 3D'de turuncu sütun: hangi noktadan söz ettiğimiz
+     eğimli görünümde de belli olsun. */
+  function setCands(list) {
+    if (!ready) return;
+    const d = 0.00022;
+    src('cands').setData({
+      type: 'FeatureCollection',
+      features: (list || []).map((c, i) => ({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: [[
+          [c.lon - d, c.lat - d], [c.lon + d, c.lat - d],
+          [c.lon + d, c.lat + d], [c.lon - d, c.lat + d], [c.lon - d, c.lat - d]]] },
+        properties: { h: 170 - i * 10, label: '#' + (i + 1) }
+      }))
+    });
   }
 
   function setVirtual(list) {
@@ -238,11 +274,13 @@ window.VIEW3D = (function () {
 
   /* ── görünürlük ve kamera ───────────────────────────────── */
 
+  /* 3D'de binaların görünmesi için yeterince yakın başlanır (z≥14),
+     yoksa sahne boş bir zemin gibi duruyordu. */
   function show(center, zoom) {
     visible = true;
     if (map) {
       map.resize();
-      map.jumpTo({ center: [center[1], center[0]], zoom: Math.max(11.5, zoom) });
+      map.jumpTo({ center: [center[1], center[0]], zoom: Math.max(15.2, zoom), pitch: 58, bearing: -24 });
     }
   }
   function hide() { visible = false; stopSpin(); }
@@ -267,6 +305,6 @@ window.VIEW3D = (function () {
     if (map) map.flyTo({ center: [lon, lat], zoom, pitch: 60, duration: 1600 });
   }
 
-  return { init, show, hide, isVisible, getView, setStores, setSurface, clearSurface,
+  return { init, show, hide, isVisible, getView, setStores, setSurface, clearSurface, setCands,
            setIso, setVirtual, syncSim, toggleSpin, flyTo, ready: () => ready };
 })();

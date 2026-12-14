@@ -864,3 +864,50 @@ body.present .legend .lg-t{font-size:13.5px}
 .cmp-row em.neg{color:var(--d1)}
 .cmp-row u{font-family:var(--mono);font-size:11.5px;color:var(--ink4);text-decoration:none;text-align:right}
 .cmp-row u.big{color:var(--brand);font-weight:600}
+
+/* ═══ v6 — sadeleştirme ve inspector ═══ */
+.hintless{display:none}
+.task{padding:14px}
+.task .btn-lg{width:100%}
+.sldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* sağ panel: seçilen sahanın detayı */
+#right{display:flex;flex-direction:column}
+.insp-h{padding:14px 15px 12px;border-bottom:1px solid var(--line);background:var(--sunk);flex:none}
+.insp-t{font-size:17px;font-weight:600;color:var(--ink);line-height:1.25}
+.insp-s{font-size:12.5px;color:var(--ink4);margin-top:3px}
+.insp-h.on{border-left:3px solid var(--brand)}
+
+.ib{padding:14px 15px;border-bottom:1px solid var(--line2)}
+.ib-t{font-size:11.5px;letter-spacing:.08em;color:var(--ink4);margin-bottom:9px}
+.ib-big{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);
+  border:1px solid var(--line2)}
+.ib-big>div{background:var(--sunk);padding:11px 12px}
+.ib-big b{display:block;font-family:var(--mono);font-size:21px;font-weight:600;color:var(--ink);
+  line-height:1.1;letter-spacing:-.01em}
+.ib-big span{display:block;font-size:11.5px;color:var(--ink4);margin-top:4px}
+.ib-big .go b{color:var(--good)} .ib-big .wr b{color:var(--crit)}
+.ib-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:6px 0;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.ib-row:last-child{border-bottom:0}
+.ib-row b{font-family:var(--mono);font-size:13px;color:var(--ink);font-weight:500;white-space:nowrap}
+.ib-row b.ok{color:var(--good)} .ib-row b.wr{color:var(--crit)}
+.ib-verdict{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.07em;
+  padding:5px 11px;border-radius:3px;border:1px solid}
+.ib-verdict.go{color:var(--good);border-color:#1F5A3C}
+.ib-verdict.maybe{color:var(--warn);border-color:#5A4518}
+.ib-verdict.no{color:var(--crit);border-color:#5E2029}
+.ib-empty{padding:22px 15px;font-size:13px;color:var(--ink4);text-align:center}
+
+.foot-btn{width:100%;background:transparent;border:0;border-top:1px solid var(--line);
+  color:var(--ink3);padding:13px;font-size:12.5px;cursor:pointer}
+.foot-btn:hover{color:var(--ink);background:var(--panel2)}
+
+/* okunurluk: tablolar ve rakamlar büyüdü */
+.fin-r{font-size:13px;padding:4px 0}
+.fin-r b{font-size:13px}
+.dq-r{font-size:12.5px;padding:9px 11px}
+.dq-r b{font-size:13px}
+.suit-list li{min-height:44px;font-size:12.5px}
+.rec-row .rec-sc{font-size:16px}
+.rec-row .rec-pf{font-size:13px}
